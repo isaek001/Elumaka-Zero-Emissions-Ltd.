@@ -4,30 +4,22 @@ import {
   ArrowRight,
   Bell,
   CaretDown,
-  EnvelopeSimple,
   Heart,
-  List,
   MagnifyingGlass,
-  Phone,
-  ShieldCheck,
   ShoppingCart,
   SignOut,
   SquaresFour,
-  Storefront,
   Sun,
   Truck,
   UserCircle,
-  Wrench,
   X,
 } from '@phosphor-icons/react'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
-import { useSettings } from '../../context/SettingsContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { api } from '../../data'
 import { cn, initials } from '../../lib/utils'
 import { SearchBar } from '../commerce/SearchBar'
-import { Drawer } from '../ui/Modal'
 
 const PRIMARY_NAV = [
   { to: '/', label: 'Home', end: true },
@@ -99,14 +91,11 @@ export function Logo({ size = 'md', className, showTagline = false, tone = 'dark
 }
 
 export function Header() {
-  const { settings } = useSettings()
   const { count } = useCart()
   const { ids } = useWishlist()
   const { isAuthenticated, profile, isAdmin, signOut } = useAuth()
-  const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
-  const [categories, setCategories] = useState([])
   const [unread, setUnread] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const accountRef = useRef(null)
@@ -116,11 +105,6 @@ export function Header() {
   const isHome = location.pathname === '/'
 
   useEffect(() => {
-    api.catalog.listCategories().then(setCategories).catch(() => setCategories([]))
-  }, [])
-
-  useEffect(() => {
-    setMenuOpen(false)
     setAccountOpen(false)
     setSearchOpen(false)
   }, [location.pathname, location.search])
@@ -169,10 +153,9 @@ export function Header() {
     navigate('/')
   }
 
-  const overlay = isHome && !scrolled && !searchOpen && !menuOpen
+  const overlay = isHome && !scrolled && !searchOpen
   const clear = overlay
 
-  const navCategories = categories.slice(0, 6)
   const searchValue = new URLSearchParams(location.search).get('search') ?? ''
 
   const navLinkClass = ({ isActive }) =>
@@ -200,19 +183,6 @@ export function Header() {
       <div className="page-container">
         {/* Top bar */}
         <div className="flex h-14 items-center gap-3 lg:h-[76px] lg:gap-6">
-          {/* Mobile menu */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            className={cn(
-              '-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-btn transition-colors lg:hidden',
-              clear ? 'text-cream hover:bg-cream/10' : 'text-ink hover:bg-mint',
-            )}
-            aria-label="Open menu"
-          >
-            <List size={22} />
-          </button>
-
           <Logo tone={clear ? 'light' : 'dark'} className="shrink-0" />
 
           {/* Desktop primary nav */}
@@ -387,22 +357,6 @@ export function Header() {
               )}
             </div>
 
-            {/* Mobile cart quick link */}
-            <Link
-              to="/cart"
-              className={cn(
-                'relative flex h-10 w-10 items-center justify-center rounded-btn transition-colors sm:hidden',
-                clear ? 'text-cream hover:bg-cream/10' : 'text-ink hover:bg-mint',
-              )}
-              aria-label={`Shopping cart${count ? `, ${count} items` : ''}`}
-            >
-              <ShoppingCart size={21} />
-              {count > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold leading-none text-brand-deep tnum">
-                  {count > 99 ? '99+' : count}
-                </span>
-              )}
-            </Link>
           </div>
         </div>
       </div>
@@ -413,94 +367,6 @@ export function Header() {
           <SearchBar initialValue={searchValue} autoFocus />
         </div>
       )}
-
-      {/* Mobile navigation drawer */}
-      <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu" side="left" width="max-w-[330px]">
-        <nav className="space-y-1" aria-label="Mobile navigation">
-          {isAuthenticated ? (
-            <div className="mb-4 flex items-center gap-3 border border-line bg-paper px-3.5 py-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-[12px] font-bold text-brand-deep">
-                {initials(profile?.full_name) || <UserCircle size={18} />}
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-small font-semibold text-ink">{profile?.full_name}</p>
-                <p className="truncate text-caption text-muted">{profile?.email}</p>
-              </div>
-            </div>
-          ) : (
-            <div className="mb-4 grid grid-cols-2 gap-2">
-              <Link
-                to="/login"
-                className="flex h-11 items-center justify-center rounded-btn bg-brand text-small font-semibold text-cream"
-              >
-                Sign in
-              </Link>
-              <Link
-                to="/register"
-                className="flex h-11 items-center justify-center rounded-btn border border-ink/40 text-small font-semibold text-ink"
-              >
-                Register
-              </Link>
-            </div>
-          )}
-
-          <p className="px-1 pb-1.5 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Explore</p>
-          <MobileLink to="/" icon={Storefront} label="Home" onClick={() => setMenuOpen(false)} />
-          <MobileLink to="/shop" icon={SquaresFour} label="Shop all products" onClick={() => setMenuOpen(false)} />
-          {navCategories.map((category) => (
-            <MobileLink
-              key={category.id}
-              to={`/category/${category.slug}`}
-              icon={Sun}
-              label={category.name}
-              onClick={() => setMenuOpen(false)}
-            />
-          ))}
-          <MobileLink to="/shop?offer=true" icon={ShieldCheck} label="Special offers" onClick={() => setMenuOpen(false)} />
-          <MobileLink to="/services" icon={Wrench} label="Services" onClick={() => setMenuOpen(false)} />
-          <MobileLink to="/about" icon={Sun} label="About Elumaka" onClick={() => setMenuOpen(false)} />
-          <MobileLink to="/contact" icon={Phone} label="Contact us" onClick={() => setMenuOpen(false)} />
-
-          <div className="my-3 h-px bg-line" />
-          <p className="px-1 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Account</p>
-          {isAuthenticated ? (
-            <>
-              <MobileLink to="/account" icon={UserCircle} label="My account" onClick={() => setMenuOpen(false)} />
-              <MobileLink to="/account/orders" icon={Truck} label="My orders" onClick={() => setMenuOpen(false)} />
-              <MobileLink to="/account/pickup" icon={Storefront} label="Ready for pickup" onClick={() => setMenuOpen(false)} />
-              <MobileLink to="/account/wishlist" icon={Heart} label="Wishlist" onClick={() => setMenuOpen(false)} />
-              <MobileLink to="/account/notifications" icon={Bell} label="Notifications" onClick={() => setMenuOpen(false)} />
-              {isAdmin && <MobileLink to="/admin" icon={ShieldCheck} label="Admin dashboard" onClick={() => setMenuOpen(false)} />}
-              <button
-                type="button"
-                onClick={async () => {
-                  setMenuOpen(false)
-                  await handleSignOut()
-                }}
-                className="flex w-full items-center gap-2.5 rounded-btn px-2.5 py-2.5 text-small text-danger transition-colors hover:bg-danger-soft/60"
-              >
-                <SignOut size={18} /> Sign out
-              </button>
-            </>
-          ) : (
-            <>
-              <MobileLink to="/cart" icon={ShoppingCart} label="My cart" onClick={() => setMenuOpen(false)} />
-              <MobileLink to="/account/orders" icon={Truck} label="Track an order" onClick={() => setMenuOpen(false)} />
-              <MobileLink to="/contact" icon={EnvelopeSimple} label="Support" onClick={() => setMenuOpen(false)} />
-            </>
-          )}
-
-          <div className="mt-4 border-t border-line px-1 pt-4 text-caption text-muted">
-            <p className="flex items-center gap-2">
-              <Phone size={14} />
-              <a href={`tel:${settings.phone}`} className="tnum hover:text-ink">
-                {settings.phone}
-              </a>
-            </p>
-            <p className="mt-1.5">{settings.support_hours}</p>
-          </div>
-        </nav>
-      </Drawer>
     </header>
   )
 }
@@ -513,18 +379,6 @@ function MenuLink({ to, icon: Icon, label }) {
       className="flex items-center gap-2.5 px-4 py-2.5 text-small text-body transition-colors hover:bg-mint hover:text-ink"
     >
       <Icon size={17} /> {label}
-    </Link>
-  )
-}
-
-function MobileLink({ to, icon: Icon, label, onClick }) {
-  return (
-    <Link
-      to={to}
-      onClick={onClick}
-      className="flex items-center gap-2.5 rounded-btn px-2.5 py-2.5 text-small text-body transition-colors hover:bg-mint hover:text-ink"
-    >
-      <Icon size={18} /> {label}
     </Link>
   )
 }

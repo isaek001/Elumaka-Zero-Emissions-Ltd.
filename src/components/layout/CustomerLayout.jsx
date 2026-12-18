@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { List, SignOut, Storefront, UserCircle } from '@phosphor-icons/react'
+import { SignOut, Storefront, UserCircle } from '@phosphor-icons/react'
 import { useAuth } from '../../context/AuthContext'
 import { api } from '../../data'
 import { CUSTOMER_NAV } from '../../lib/constants'
@@ -9,7 +9,6 @@ import { Icon } from '../ui/Icon'
 import { Header } from './Header'
 import { Footer } from './Footer'
 import { MobileTabBar } from './StoreLayout'
-import { Drawer } from '../ui/Modal'
 
 const NAV_GROUPS = [
   {
@@ -24,12 +23,10 @@ const NAV_GROUPS = [
 
 export function CustomerLayout() {
   const { profile, signOut, user } = useAuth()
-  const [drawerOpen, setDrawerOpen] = useState(false)
   const [unread, setUnread] = useState(0)
   const location = useLocation()
 
   useEffect(() => {
-    setDrawerOpen(false)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [location.pathname])
 
@@ -64,26 +61,16 @@ export function CustomerLayout() {
       <Header />
       <div className="page-container w-full flex-1 py-5 pb-28 md:py-8 lg:pb-10">
         {/* Mobile app bar for the account area */}
-        <div className="mb-4 flex items-center justify-between gap-3 lg:hidden">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-small font-bold text-cream">
-              {initials(profile?.full_name) || <UserCircle size={20} />}
-            </span>
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">My account</p>
-              <p className="truncate font-display text-[18px] font-semibold leading-tight tracking-[-0.025em] text-ink">
-                {profile?.full_name}
-              </p>
-            </div>
+        <div className="mb-4 flex items-center gap-3 lg:hidden">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-small font-bold text-cream">
+            {initials(profile?.full_name) || <UserCircle size={20} />}
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">My account</p>
+            <p className="truncate font-display text-[18px] font-semibold leading-tight tracking-[-0.025em] text-ink">
+              {profile?.full_name}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Open account menu"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-paper text-ink transition-colors hover:border-ink active:scale-95"
-          >
-            <List size={18} weight="bold" />
-          </button>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-[250px_1fr] xl:gap-7">
@@ -180,63 +167,6 @@ export function CustomerLayout() {
       </div>
       <Footer />
       <MobileTabBar />
-
-      <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="My account" side="left" width="max-w-[300px]">
-        <div className="space-y-4">
-          <div className="flex items-center gap-3 rounded-card bg-mint p-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-small font-bold text-cream">
-              {initials(profile?.full_name) || <UserCircle size={20} />}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-small font-semibold text-ink">{profile?.full_name}</p>
-              <p className="truncate text-caption text-muted">{profile?.email}</p>
-            </div>
-          </div>
-
-          <nav className="space-y-3" aria-label="Account navigation">
-            {groups.map((group) => (
-              <div key={group.label}>
-                <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{group.label}</p>
-                <div className="space-y-0.5">
-                  {group.items.map((item) => (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      end={item.end}
-                      className={({ isActive }) =>
-                        cn(
-                          'flex items-center gap-2.5 rounded-btn px-2.5 py-3 text-small transition-colors',
-                          isActive ? 'bg-ink font-semibold text-cream' : 'text-body hover:bg-mint',
-                        )
-                      }
-                    >
-                      <Icon name={item.icon} size={18} />
-                      {item.label}
-                      {badgeFor(item)}
-                    </NavLink>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </nav>
-
-          <div className="border-t border-line pt-3">
-            <button
-              type="button"
-              onClick={signOut}
-              className="flex w-full items-center gap-2.5 rounded-btn px-2.5 py-3 text-left text-small text-danger hover:bg-danger-soft/60"
-            >
-              <SignOut size={18} /> Sign out
-            </button>
-            <Link
-              to="/shop"
-              className="mt-2 flex h-11 items-center justify-center rounded-btn bg-ink text-small font-semibold text-cream hover:bg-brand-dark"
-            >
-              Continue shopping
-            </Link>
-          </div>
-        </div>
-      </Drawer>
     </div>
   )
 }

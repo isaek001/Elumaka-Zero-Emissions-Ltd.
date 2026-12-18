@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { House, Info, ShoppingCart, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import {
+  Buildings,
+  House,
+  Info,
+  Phone,
+  ShoppingCart,
+  Storefront,
+  UserCircle,
+  Wrench,
+  X,
+} from '@phosphor-icons/react'
 import { Header } from './Header'
 import { Footer } from './Footer'
 import { IS_LOCAL } from '../../data'
@@ -15,12 +25,15 @@ export function MobileTabBar() {
   const path = location.pathname
   const tabs = [
     { to: '/', label: 'Home', icon: House, active: path === '/' },
+    { to: '/about', label: 'About', icon: Buildings, active: path.startsWith('/about') },
     {
       to: '/shop',
       label: 'Shop',
       icon: Storefront,
       active: path.startsWith('/shop') || path.startsWith('/category') || path.startsWith('/product'),
     },
+    { to: '/services', label: 'Services', icon: Wrench, active: path.startsWith('/services') },
+    { to: '/contact', label: 'Contact', icon: Phone, active: path.startsWith('/contact') },
     {
       to: '/cart',
       label: 'Cart',
@@ -42,7 +55,7 @@ export function MobileTabBar() {
 
   return (
     <nav className="app-tabbar lg:hidden" aria-label="Mobile app navigation">
-      <div className="mx-auto flex max-w-md items-stretch px-1">
+      <div className="mx-auto flex max-w-lg items-stretch px-0.5">
         {tabs.map(({ to, label, icon: Icon, active, badge }) => (
           <Link
             key={label}
@@ -51,14 +64,14 @@ export function MobileTabBar() {
             aria-current={active ? 'page' : undefined}
           >
             <span className="relative">
-              <Icon size={22} weight={active ? 'fill' : 'regular'} aria-hidden="true" />
+              <Icon size={21} weight={active ? 'fill' : 'regular'} aria-hidden="true" />
               {badge > 0 && (
                 <span className="absolute -right-2.5 -top-1.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none text-cream tnum">
                   {badge > 99 ? '99+' : badge}
                 </span>
               )}
             </span>
-            <span>{label}</span>
+            <span className="max-w-full truncate">{label}</span>
           </Link>
         ))}
       </div>

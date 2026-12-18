@@ -6,6 +6,7 @@ import {
   Heart,
   MapPin,
   Package,
+  ShieldCheck,
   ShoppingCart,
   Truck,
   UserCircle,
@@ -32,7 +33,7 @@ const QUICK_LINKS = [
 ]
 
 export default function Overview() {
-  const { profile } = useAuth()
+  const { profile, isAdmin, isStaff } = useAuth()
   const { data, loading, error, reload } = useAsync(async () => {
     const [stats, orders, pickup, notifications] = await Promise.all([
       api.orders.statsForCustomer(),
@@ -198,6 +199,24 @@ export default function Overview() {
                       </Link>
                     </li>
                   ))}
+                  {isStaff && (
+                    <li>
+                      <Link
+                        to={isAdmin ? '/admin' : '/admin/pickup'}
+                        className="flex items-start gap-2.5 rounded-card border border-line p-2.5 transition-colors hover:border-brand/40 hover:bg-mint/40"
+                      >
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-mint text-brand-dark">
+                          <ShieldCheck size={17} aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-small font-semibold text-ink">Admin dashboard</span>
+                          <span className="block text-caption text-body">
+                            Review orders, products, payments and fulfilment.
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  )}
                 </ul>
               </Panel>
 
