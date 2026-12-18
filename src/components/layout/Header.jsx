@@ -9,7 +9,6 @@ import {
   ShoppingCart,
   SignOut,
   SquaresFour,
-  Sun,
   Truck,
   UserCircle,
   X,
@@ -31,18 +30,13 @@ const PRIMARY_NAV = [
 
 export function LogoMark({ size = 34 }) {
   return (
-    <span
-      className="relative inline-flex shrink-0 items-center justify-center"
-      style={{
-        width: size,
-        height: size,
-        clipPath: 'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)',
-        background: 'linear-gradient(150deg, #f1d8b2 0%, #d9b98a 55%, #c09a63 100%)',
-      }}
+    <img
+      src="/logo.png"
+      alt=""
+      className="shrink-0 object-contain"
+      style={{ width: size, height: size }}
       aria-hidden="true"
-    >
-      <Sun size={Math.round(size * 0.56)} weight="fill" className="text-brand-deep" />
-    </span>
+    />
   )
 }
 
