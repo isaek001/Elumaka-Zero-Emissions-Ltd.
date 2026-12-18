@@ -87,11 +87,7 @@ export function ProductListing({ lockedCategory = null, title, description }) {
   const resetFilters = () => {
     const updated = new URLSearchParams()
     if (search) updated.set('search', search)
-    if (lockedCategory) {
-      setParams(updated, { replace: true })
-    } else {
-      setParams(updated, { replace: true })
-    }
+    setParams(updated, { replace: true })
     setDrawerOpen(false)
   }
 
@@ -126,53 +122,60 @@ export function ProductListing({ lockedCategory = null, title, description }) {
   )
 
   return (
-    <div className="page-container py-5 md:py-7">
-      <nav aria-label="Breadcrumb" className="mb-2 text-caption text-muted">
-        <a href="/" className="hover:text-brand-dark">Home</a>
+    <div className="page-container py-6 md:py-10">
+      <nav aria-label="Breadcrumb" className="mb-4 text-caption text-muted">
+        <a href="/" className="transition-colors hover:text-ink">
+          Home
+        </a>
         <span className="mx-1.5">/</span>
         <span className="text-ink">{title ?? 'Shop'}</span>
       </nav>
 
-      <div className="mb-4">
-        <h1 className="text-[26px] font-bold leading-tight tracking-[-0.015em] text-ink md:text-[32px]">
-          {title ?? 'All solar products'}
-        </h1>
-        <p className="mt-1 max-w-3xl text-small text-body">
-          {description ??
-            'Search by product name, brand, model or specification. Every price and stock figure comes from the live catalogue.'}
-        </p>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-8">
+        <div className="min-w-0 max-w-3xl">
+          <p className="eyebrow mb-3 inline-flex items-center gap-2.5">
+            <span className="h-px w-6 bg-brand-dark" aria-hidden="true" />
+            {lockedCategory ? 'Category' : 'Catalogue'}
+          </p>
+          <h1 className="font-display text-[34px] font-semibold leading-[0.98] tracking-[-0.045em] text-ink md:text-[48px]">
+            {title ?? 'All solar products'}
+          </h1>
+          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-body">
+            {description ??
+              'Search by product name, brand, model or specification. Every price and stock figure comes from the live catalogue.'}
+          </p>
+        </div>
       </div>
 
       <div className="mb-4 lg:hidden">
         <SearchBar initialValue={search} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[248px_1fr] xl:gap-6">
+      <div className="grid gap-6 lg:grid-cols-[252px_1fr] xl:gap-8">
         <aside className="hidden lg:block">
-          <div className="sticky top-[160px] max-h-[calc(100vh-180px)] overflow-y-auto rounded-card border border-line bg-white p-4 scrollbar-thin">
+          <div className="sticky top-[150px] max-h-[calc(100vh-180px)] overflow-y-auto rounded-card border border-line bg-paper p-4 scrollbar-thin">
             {filterContent}
           </div>
         </aside>
 
         <div className="min-w-0">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                className="flex h-9 items-center gap-1.5 rounded-btn border border-line bg-white px-3 text-nav font-semibold text-ink lg:hidden"
-              >
-                <SlidersHorizontal size={16} /> Filters
-                {activeChips.length > 0 && (
-                  <span className="rounded-full bg-brand px-1.5 text-[10px] font-bold text-white tnum">
-                    {activeChips.length}
-                  </span>
-                )}
-              </button>
-              <p className="text-caption text-muted tnum" aria-live="polite">
-                {loading ? 'Loading products…' : `${data?.total ?? 0} product${data?.total === 1 ? '' : 's'}`}
-              </p>
-            </div>
+          {/* App-style control bar: sticky under the header on mobile */}
+          <div className="sticky top-14 z-20 -mx-[18px] mb-3 flex items-center justify-between gap-2 border-y border-line bg-cream/95 px-4 py-2.5 backdrop-blur-md md:-mx-8 md:px-8 lg:static lg:mx-0 lg:mb-4 lg:border-y-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-caption font-semibold text-cream transition-colors active:scale-[0.98] lg:hidden"
+            >
+              <SlidersHorizontal size={15} weight="bold" /> Filters
+              {activeChips.length > 0 && (
+                <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold leading-none text-brand-deep tnum">
+                  {activeChips.length}
+                </span>
+              )}
+            </button>
+            <p className="hidden text-caption text-muted tnum lg:block" aria-live="polite">
+              {loading ? 'Loading products…' : `${data?.total ?? 0} product${data?.total === 1 ? '' : 's'}`}
+            </p>
 
             <label className="flex items-center gap-2 text-caption text-muted">
               <span className="hidden sm:inline">Sort by</span>
@@ -180,7 +183,7 @@ export function ProductListing({ lockedCategory = null, title, description }) {
                 <select
                   value={sort}
                   onChange={(event) => updateParams({ sort: event.target.value })}
-                  className="h-9 appearance-none rounded-input border border-line bg-white pl-2.5 pr-8 text-[13px] font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
+                  className="h-10 appearance-none rounded-full border border-line bg-paper pl-3.5 pr-8 text-[12.5px] font-semibold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 lg:rounded-input"
                   aria-label="Sort products"
                 >
                   {PRODUCT_SORT_OPTIONS.map((option) => (
@@ -189,36 +192,41 @@ export function ProductListing({ lockedCategory = null, title, description }) {
                     </option>
                   ))}
                 </select>
-                <CaretDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
+                <CaretDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
               </span>
             </label>
           </div>
 
+          <p className="mb-3 text-caption text-muted tnum lg:hidden" aria-live="polite">
+            {loading ? 'Loading products…' : `${data?.total ?? 0} product${data?.total === 1 ? '' : 's'}`}
+            {category ? ` in ${categories.find((item) => item.slug === category)?.name ?? 'category'}` : ''}
+          </p>
+
           {activeChips.length > 0 && (
-            <div className="mb-3 flex flex-wrap items-center gap-1.5">
+            <div className="mb-4 flex flex-wrap items-center gap-1.5">
               {activeChips.map((chip) => (
                 <button
                   key={chip.label}
                   type="button"
                   onClick={chip.clear}
-                  className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-medium text-body hover:border-danger/40 hover:text-danger"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-[11.5px] font-medium text-body transition-colors hover:border-danger/40 hover:text-danger"
                 >
                   {chip.label}
                   <X size={11} weight="bold" />
                 </button>
               ))}
-              <button type="button" onClick={resetFilters} className="text-[11px] font-semibold text-brand-dark hover:underline">
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="ml-1 text-[11.5px] font-semibold text-brand-dark underline-offset-4 hover:text-ink hover:underline"
+              >
                 Clear all
               </button>
             </div>
           )}
 
           {error ? (
-            <ErrorState
-              title="Could not load products"
-              message={error.message}
-              onRetry={reload}
-            />
+            <ErrorState title="Could not load products" message={error.message} onRetry={reload} />
           ) : loading ? (
             <CardSkeleton count={8} />
           ) : data?.items.length ? (
@@ -251,11 +259,17 @@ export function ProductListing({ lockedCategory = null, title, description }) {
         onClose={() => setDrawerOpen(false)}
         title="Filters"
         side="left"
-        width="max-w-[320px]"
+        width="max-w-[380px]"
+        sheet
         footer={
-          <Button fullWidth onClick={() => setDrawerOpen(false)}>
-            Show {data?.total ?? 0} results
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" onClick={resetFilters} className="flex-1">
+              Reset
+            </Button>
+            <Button onClick={() => setDrawerOpen(false)} className="flex-[1.4]">
+              Show {data?.total ?? 0} results
+            </Button>
+          </div>
         }
       >
         {filterContent}

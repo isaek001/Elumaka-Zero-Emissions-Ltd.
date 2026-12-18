@@ -59,8 +59,8 @@ export function AdminLayout() {
   const roleLabel = isAdmin ? ROLE_LABELS.admin : ROLE_LABELS.collection_officer
 
   const sidebar = (
-    <div className="flex h-full flex-col bg-white">
-      <div className="flex h-16 shrink-0 items-center border-b border-line/80 px-4">
+    <div className="flex h-full flex-col bg-paper">
+      <div className="flex h-16 shrink-0 items-center border-b border-line px-4">
         <Logo size="sm" />
       </div>
 
@@ -78,11 +78,11 @@ export function AdminLayout() {
                   end={item.end}
                   className={({ isActive }) =>
                     cn(
-                      'group relative flex items-center gap-2.5 rounded-xl px-3 py-[8px] text-[13px] leading-snug',
-                      'transition-all duration-150',
+                      'group relative flex items-center gap-2.5 rounded-btn px-3 py-2 text-[13px] leading-snug',
+                      'transition-colors duration-150',
                       isActive
-                        ? 'bg-gradient-to-r from-soft/80 to-mint font-semibold text-brand-dark shadow-[inset_3px_0_0_var(--color-brand)]'
-                        : 'text-body hover:bg-surface hover:text-ink hover:pl-3.5',
+                        ? 'bg-ink font-semibold text-cream'
+                        : 'text-body hover:bg-mint hover:text-ink',
                     )
                   }
                 >
@@ -93,7 +93,7 @@ export function AdminLayout() {
                         size={17}
                         className={cn(
                           'shrink-0 transition-colors',
-                          isActive ? 'text-brand' : 'text-muted group-hover:text-body',
+                          isActive ? 'text-gold' : 'text-muted group-hover:text-body',
                         )}
                       />
                       <span className="truncate">{item.label}</span>
@@ -107,8 +107,8 @@ export function AdminLayout() {
       </nav>
 
       <div className="shrink-0 border-t border-line p-3">
-        <div className="mb-2.5 flex items-center gap-2.5 rounded-xl bg-gradient-to-br from-surface to-mint/30 px-3 py-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-soft to-mint text-[11px] font-bold text-brand-dark ring-2 ring-white shadow-sm">
+        <div className="mb-2.5 flex items-center gap-2.5 rounded-card bg-cream px-3 py-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-[11px] font-bold text-brand-deep">
             {initials(profile?.full_name) || <UserCircle size={18} />}
           </span>
           <div className="min-w-0 flex-1">
@@ -136,20 +136,20 @@ export function AdminLayout() {
   )
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-cream">
       <a
         href="#admin-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-btn focus:bg-brand focus:px-4 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-cream"
       >
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[250px] border-r border-line/80 bg-white lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[250px] border-r border-line bg-paper lg:block">
         {sidebar}
       </aside>
 
       <div className="lg:pl-[250px]">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line/80 bg-white/95 px-3 backdrop-blur-md md:gap-3 md:px-5">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-paper/95 px-3 backdrop-blur-md md:gap-3 md:px-5">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
@@ -190,7 +190,7 @@ export function AdminLayout() {
           )}
 
           <div className="flex shrink-0 items-center gap-2.5 border-l border-line pl-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-soft to-mint text-[11px] font-bold text-brand-dark ring-2 ring-white shadow-sm">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-[11px] font-bold text-brand-deep">
               {initials(profile?.full_name) || <UserCircle size={18} />}
             </span>
             <div className="hidden md:block">

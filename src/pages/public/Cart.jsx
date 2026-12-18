@@ -76,24 +76,30 @@ export default function Cart() {
   }
 
   return (
-    <div className="page-container py-5 md:py-7">
-      <h1 className="text-[26px] font-bold leading-tight text-ink md:text-[32px]">Shopping cart</h1>
-      <p className="mt-1 text-small text-body tnum">
+    <div className="page-container py-6 md:py-10">
+      <p className="eyebrow mb-3 inline-flex items-center gap-2.5">
+        <span className="h-px w-6 bg-brand-dark" aria-hidden="true" />
+        Your bag
+      </p>
+      <h1 className="font-display text-[34px] font-semibold leading-[0.98] tracking-[-0.045em] text-ink md:text-[48px]">
+        Shopping cart
+      </h1>
+      <p className="mt-2 text-small text-body tnum">
         {count} item{count === 1 ? '' : 's'} in your cart
       </p>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="mt-6 grid gap-5 lg:grid-cols-[1.6fr_1fr] lg:gap-7">
         <div className="space-y-3">
           {items.map((item) => {
             const stockIssue = item.quantity > item.product.stock_quantity
             return (
-              <article key={item.id} className="rounded-card border border-line bg-white p-3 md:p-4">
+              <article key={item.id} className="rounded-card border border-line bg-paper p-3 md:p-4">
                 <div className="flex gap-3">
                   <Link to={`/product/${item.product.slug}`} className="shrink-0">
                     <ProductImage
                       src={item.product.images?.[0]?.url}
                       alt={item.product.name}
-                      className="h-20 w-20 rounded-md border border-line bg-surface md:h-24 md:w-24"
+                      className="h-20 w-20 border border-line bg-surface md:h-24 md:w-24"
                     />
                   </Link>
                   <div className="min-w-0 flex-1">
@@ -136,7 +142,7 @@ export default function Cart() {
                           </p>
                         )}
                       </div>
-                      <p className="text-[17px] font-bold text-ink tnum">{formatNaira(item.line_total)}</p>
+                      <p className="font-display text-[18px] font-semibold text-ink tnum">{formatNaira(item.line_total)}</p>
                     </div>
                   </div>
                 </div>
@@ -150,8 +156,8 @@ export default function Cart() {
         </div>
 
         <aside className="lg:sticky lg:top-[170px] lg:self-start">
-          <div className="rounded-card border border-line bg-white p-4">
-            <h2 className="text-[16px] font-semibold text-ink">Order summary</h2>
+          <div className="rounded-card border border-line bg-paper p-5">
+            <h2 className="font-display text-[22px] font-semibold tracking-[-0.025em] text-ink">Order summary</h2>
             <dl className="mt-3 space-y-2 text-small">
               <div className="flex justify-between gap-2">
                 <dt className="text-body">Subtotal</dt>
@@ -181,19 +187,36 @@ export default function Cart() {
               Discount codes and the final delivery charge are confirmed at checkout. Prices and stock are validated
               again when the order is placed.
             </p>
-            <Button fullWidth className="mt-3" onClick={() => navigate('/checkout')} iconRight={ArrowRight}>
+            <Button fullWidth size="lg" className="mt-4" onClick={() => navigate('/checkout')} iconRight={ArrowRight}>
               Continue to checkout
             </Button>
-            <div className="mt-3 space-y-1.5 border-t border-line pt-3 text-[11px] text-body">
-              <p className="flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-brand" /> Payments verified before approval
+            <div className="mt-4 space-y-1.5 border-t border-line pt-3.5 text-[12px] text-body">
+              <p className="flex items-center gap-2">
+                <ShieldCheck size={15} className="text-brand-dark" /> Payments verified before approval
               </p>
-              <p className="flex items-center gap-1.5">
-                <Truck size={14} className="text-brand" /> Batch tracking for every unit
+              <p className="flex items-center gap-2">
+                <Truck size={15} className="text-brand-dark" /> Batch tracking for every unit
               </p>
             </div>
           </div>
         </aside>
+      </div>
+
+      {/* Sticky mobile checkout bar */}
+      <div className="app-sticky-bar -mx-[18px] mt-6 px-[18px] py-3 lg:hidden">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+              Estimated total
+            </p>
+            <p className="font-display text-[20px] font-semibold leading-tight tracking-[-0.02em] text-ink tnum">
+              {formatNaira(subtotal + deliveryFee)}
+            </p>
+          </div>
+          <Button size="lg" onClick={() => navigate('/checkout')} iconRight={ArrowRight} className="min-w-[190px]">
+            Continue to checkout
+          </Button>
+        </div>
       </div>
     </div>
   )

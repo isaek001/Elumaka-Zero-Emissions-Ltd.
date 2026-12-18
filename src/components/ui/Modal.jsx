@@ -77,14 +77,17 @@ export function Modal({
         aria-labelledby="modal-title"
         tabIndex={-1}
         className={cn(
-          'relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-modal border border-line bg-white shadow-modal',
-          'sm:rounded-modal',
+          'relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-modal border border-line bg-paper shadow-modal animate-slide-up',
+          'sm:rounded-modal sm:animate-scale-in',
           widths[size],
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div className="min-w-0">
-            <h2 id="modal-title" className="text-[17px] font-semibold text-ink">
+            <h2
+              id="modal-title"
+              className="font-display text-[20px] font-semibold leading-tight tracking-[-0.025em] text-ink"
+            >
               {title}
             </h2>
             {description && <p className="mt-1 text-small text-body">{description}</p>}
@@ -93,20 +96,24 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-md p-1.5 text-muted transition-colors hover:bg-surface hover:text-ink"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-body transition-colors hover:border-ink hover:text-ink"
           >
-            <X size={18} weight="bold" />
+            <X size={15} weight="bold" />
           </button>
         </div>
         <div className="px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-4">{footer}</div>}
+        {footer && (
+          <div className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] sm:pb-4">
+            {footer}
+          </div>
+        )}
       </div>
     </div>,
     document.body,
   )
 }
 
-export function Drawer({ open, onClose, title, children, footer, side = 'right', width = 'max-w-md' }) {
+export function Drawer({ open, onClose, title, children, footer, side = 'right', width = 'max-w-md', sheet = false }) {
   useLockBody(open)
 
   useEffect(() => {
@@ -121,31 +128,43 @@ export function Drawer({ open, onClose, title, children, footer, side = 'right',
   if (!open) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex">
-      <div className="absolute inset-0 bg-ink/45" onClick={onClose} aria-hidden="true" />
+    <div className={cn('fixed inset-0 z-50 flex', sheet ? 'items-end sm:items-stretch' : 'items-stretch')}>
+      <div className="absolute inset-0 bg-ink/50 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'relative z-10 flex h-full w-full flex-col bg-white shadow-modal',
+          'relative z-10 flex w-full flex-col bg-paper shadow-modal',
+          sheet
+            ? 'max-h-[88vh] animate-slide-up rounded-t-modal sm:ml-auto sm:h-full sm:max-h-none sm:animate-none sm:rounded-none'
+            : 'h-full animate-slide-right',
           width,
-          side === 'right' ? 'ml-auto' : 'mr-auto',
+          sheet ? 'sm:ml-auto' : side === 'right' ? 'ml-auto' : 'mr-auto',
         )}
       >
+        {sheet && (
+          <div className="flex justify-center pb-1 pt-2.5 sm:hidden" aria-hidden="true">
+            <span className="h-1 w-9 rounded-full bg-line-strong" />
+          </div>
+        )}
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5">
-          <h2 className="text-[16px] font-semibold text-ink">{title}</h2>
+          <h2 className="font-display text-[18px] font-semibold tracking-[-0.025em] text-ink">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close panel"
-            className="rounded-md p-1.5 text-muted hover:bg-surface hover:text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-body transition-colors hover:border-ink hover:text-ink"
           >
-            <X size={18} weight="bold" />
+            <X size={15} weight="bold" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
-        {footer && <div className="border-t border-line px-4 py-3">{footer}</div>}
+        {footer && (
+          <div className="border-t border-line bg-paper px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:pb-3">
+            {footer}
+          </div>
+        )}
       </div>
     </div>,
     document.body,

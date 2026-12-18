@@ -39,14 +39,16 @@ export function PriceTag({ price, compareAtPrice, size = 'md', className, showDi
   const chosen = sizes[size] ?? sizes.md
   return (
     <div className={cn('flex flex-wrap items-baseline gap-x-2 gap-y-0.5', className)}>
-      <span className={cn('tnum font-bold leading-tight text-ink', chosen.current)}>{formatNaira(price)}</span>
+      <span className={cn('tnum font-display font-semibold leading-tight tracking-[-0.02em] text-ink', chosen.current)}>
+        {formatNaira(price)}
+      </span>
       {discount > 0 && (
         <>
           <span className={cn('tnum text-muted line-through', chosen.previous)}>
             {formatNaira(compareAtPrice)}
           </span>
           {showDiscount && (
-            <span className="rounded-badge bg-soft px-1.5 py-0.5 text-[11px] font-bold text-brand-dark">
+            <span className="rounded-full bg-gold px-2 py-0.5 text-[10.5px] font-bold text-brand-deep">
               -{discount}%
             </span>
           )}

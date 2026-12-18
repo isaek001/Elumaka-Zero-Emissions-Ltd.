@@ -16,7 +16,7 @@ export function StatCard({
   const tones = {
     brand: 'bg-mint text-brand-dark',
     success: 'bg-success-soft text-success',
-    warning: 'bg-warning-soft text-[#92400e]',
+    warning: 'bg-warning-soft text-warning',
     danger: 'bg-danger-soft text-danger',
     info: 'bg-info-soft text-info',
     neutral: 'bg-surface text-body',

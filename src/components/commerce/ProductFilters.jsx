@@ -1,6 +1,5 @@
 import { Star, Check } from '@phosphor-icons/react'
 import { cn, formatNaira } from '../../lib/utils'
-import { Button } from '../ui/Button'
 import { Checkbox, Input } from '../ui/Form'
 
 export function ProductFilters({ filters, options, categories, onChange, onReset, activeCategory, onCategoryChange, resultCount }) {
@@ -11,34 +10,36 @@ export function ProductFilters({ filters, options, categories, onChange, onReset
     onChange({ brands: next })
   }
 
+  const sectionTitle = 'mb-3 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted'
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[15px] font-semibold text-ink">Filters</h2>
+        <h2 className="font-display text-[20px] font-semibold tracking-[-0.025em] text-ink">Refine</h2>
         <button
           type="button"
           onClick={onReset}
-          className="text-caption font-semibold text-brand-dark hover:underline"
+          className="text-caption font-semibold text-brand-dark underline-offset-4 hover:text-ink hover:underline"
         >
           Reset all
         </button>
       </div>
 
       {resultCount !== undefined && (
-        <p className="rounded-md bg-mint px-2.5 py-1.5 text-caption font-medium text-brand-dark tnum">
+        <p className="rounded-card bg-ink px-3 py-2 text-caption font-medium text-cream tnum">
           {resultCount} product{resultCount === 1 ? '' : 's'} match
         </p>
       )}
 
-      <section>
-        <h3 className="mb-2 text-nav font-semibold uppercase tracking-wide text-muted">Category</h3>
-        <div className="space-y-1">
+      <section className="border-t border-line pt-5">
+        <h3 className={sectionTitle}>Category</h3>
+        <div className="space-y-0.5">
           <button
             type="button"
             onClick={() => onCategoryChange('')}
             className={cn(
-              'flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-small transition-colors',
-              !activeCategory ? 'bg-soft font-semibold text-brand-dark' : 'text-body hover:bg-surface',
+              'flex w-full items-center justify-between rounded-btn px-2.5 py-2 text-left text-small transition-colors',
+              !activeCategory ? 'bg-ink font-semibold text-cream' : 'text-body hover:bg-mint hover:text-ink',
             )}
           >
             All categories
@@ -49,21 +50,23 @@ export function ProductFilters({ filters, options, categories, onChange, onReset
               type="button"
               onClick={() => onCategoryChange(category.slug)}
               className={cn(
-                'flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-small transition-colors',
+                'flex w-full items-center justify-between gap-2 rounded-btn px-2.5 py-2 text-left text-small transition-colors',
                 activeCategory === category.slug
-                  ? 'bg-soft font-semibold text-brand-dark'
-                  : 'text-body hover:bg-surface',
+                  ? 'bg-ink font-semibold text-cream'
+                  : 'text-body hover:bg-mint hover:text-ink',
               )}
             >
               <span className="truncate">{category.name}</span>
-              <span className="text-caption text-muted tnum">{category.product_count ?? ''}</span>
+              <span className={cn('text-caption tnum', activeCategory === category.slug ? 'text-cream/65' : 'text-muted')}>
+                {category.product_count ?? ''}
+              </span>
             </button>
           ))}
         </div>
       </section>
 
-      <section>
-        <h3 className="mb-2 text-nav font-semibold uppercase tracking-wide text-muted">Price range</h3>
+      <section className="border-t border-line pt-5">
+        <h3 className={sectionTitle}>Price range</h3>
         <div className="flex items-center gap-2">
           <Input
             type="number"
@@ -87,13 +90,13 @@ export function ProductFilters({ filters, options, categories, onChange, onReset
             className="h-10 py-2 text-small"
           />
         </div>
-        <p className="mt-1.5 text-caption text-muted">
+        <p className="mt-2 text-caption text-muted">
           Catalogue range: {formatNaira(options.minPrice)} – {formatNaira(options.maxPrice)}
         </p>
       </section>
 
-      <section>
-        <h3 className="mb-2 text-nav font-semibold uppercase tracking-wide text-muted">Brand</h3>
+      <section className="border-t border-line pt-5">
+        <h3 className={sectionTitle}>Brand</h3>
         <div className="max-h-[190px] space-y-2 overflow-y-auto pr-1 scrollbar-thin">
           {options.brands.length === 0 && <p className="text-caption text-muted">No brands listed yet.</p>}
           {options.brands.map((brand) => (
@@ -107,8 +110,8 @@ export function ProductFilters({ filters, options, categories, onChange, onReset
         </div>
       </section>
 
-      <section>
-        <h3 className="mb-2 text-nav font-semibold uppercase tracking-wide text-muted">Availability</h3>
+      <section className="border-t border-line pt-5">
+        <h3 className={sectionTitle}>Availability</h3>
         <Checkbox
           label="In stock only"
           checked={filters.inStock}
@@ -116,17 +119,17 @@ export function ProductFilters({ filters, options, categories, onChange, onReset
         />
       </section>
 
-      <section>
-        <h3 className="mb-2 text-nav font-semibold uppercase tracking-wide text-muted">Customer rating</h3>
-        <div className="space-y-1">
+      <section className="border-t border-line pt-5">
+        <h3 className={sectionTitle}>Customer rating</h3>
+        <div className="space-y-0.5">
           {[4, 3, 2, 1].map((rating) => (
             <button
               key={rating}
               type="button"
               onClick={() => onChange({ minRating: filters.minRating === rating ? 0 : rating })}
               className={cn(
-                'flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-small transition-colors',
-                filters.minRating === rating ? 'bg-soft text-brand-dark' : 'text-body hover:bg-surface',
+                'flex w-full items-center gap-1.5 rounded-btn px-2.5 py-2 text-left text-small transition-colors',
+                filters.minRating === rating ? 'bg-ink text-cream' : 'text-body hover:bg-mint hover:text-ink',
               )}
             >
               <span className="flex">
@@ -135,12 +138,12 @@ export function ProductFilters({ filters, options, categories, onChange, onReset
                     key={star}
                     size={13}
                     weight={star <= rating ? 'fill' : 'regular'}
-                    className={star <= rating ? 'text-warning' : 'text-line-strong'}
+                    className={star <= rating ? 'text-gold' : filters.minRating === rating ? 'text-cream/40' : 'text-line-strong'}
                   />
                 ))}
               </span>
               <span>{rating} &amp; above</span>
-              {filters.minRating === rating && <Check size={14} className="ml-auto text-brand" />}
+              {filters.minRating === rating && <Check size={14} className="ml-auto text-gold" />}
             </button>
           ))}
         </div>

@@ -50,26 +50,29 @@ export default function Contact() {
 
   return (
     <div>
-      <section className="border-b border-line bg-mint">
-        <div className="page-container py-8 md:py-10">
-          <p className="eyebrow mb-2">Customer support</p>
-          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-brand-deep sm:text-[34px]">
+      <section className="border-b border-line bg-paper">
+        <div className="page-container py-10 md:py-16">
+          <p className="eyebrow mb-4 inline-flex items-center gap-2.5">
+            <span className="h-px w-6 bg-brand-dark" aria-hidden="true" />
+            Customer support
+          </p>
+          <h1 className="font-display text-[36px] font-semibold leading-[0.98] tracking-[-0.045em] text-ink sm:text-[48px] lg:text-[60px]">
             How can we help?
           </h1>
-          <p className="mt-2 max-w-2xl text-small leading-relaxed text-body">
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-body">
             Questions about a product, an order, a payment or a service request? Send us a message and our team
             will respond during support hours.
           </p>
         </div>
       </section>
 
-      <div className="page-container grid gap-6 py-8 lg:grid-cols-[1.2fr_1fr]">
-        <section className="rounded-card border border-line bg-white p-5">
+      <div className="page-container grid gap-5 py-10 lg:grid-cols-[1.2fr_1fr] lg:gap-7">
+        <section className="rounded-card border border-line bg-paper p-5 md:p-7">
           <SectionHeader
             eyebrow="Send a message"
             title="Contact form"
             description="Fields marked with * are required. We will reply using the contact details you provide."
-            className="mb-4"
+            className="mb-5"
           />
 
           {submitted ? (
@@ -146,9 +149,11 @@ export default function Contact() {
         </section>
 
         <aside className="space-y-4">
-          <section className="rounded-card border border-line bg-white p-5">
-            <h2 className="text-[16px] font-semibold text-ink">Reach us directly</h2>
-            <ul className="mt-3 space-y-3 text-small">
+          <section className="rounded-card border border-line bg-paper p-5 md:p-6">
+            <h2 className="font-display text-[22px] font-semibold tracking-[-0.025em] text-ink">
+              Reach us directly
+            </h2>
+            <ul className="mt-4 space-y-4 text-small">
               <li className="flex items-start gap-2.5">
                 <Phone size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                 <div>
@@ -200,8 +205,10 @@ export default function Contact() {
             </ul>
           </section>
 
-          <section className="rounded-card border border-line bg-white p-5">
-            <h2 className="text-[16px] font-semibold text-ink">Collection locations</h2>
+          <section className="rounded-card border border-line bg-paper p-5 md:p-6">
+            <h2 className="font-display text-[22px] font-semibold tracking-[-0.025em] text-ink">
+              Collection locations
+            </h2>
             <p className="mt-1 text-caption text-muted">
               Exact collection addresses are confirmed in your pickup notification before you travel.
             </p>

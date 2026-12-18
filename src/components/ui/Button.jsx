@@ -4,28 +4,34 @@ import { cn } from '../../lib/utils'
 
 const VARIANTS = {
   primary:
-    'bg-brand text-white border border-brand hover:bg-brand-dark hover:border-brand-dark hover:shadow-[0_4px_14px_rgba(22,163,74,0.3)] active:bg-brand-deep active:shadow-none disabled:bg-brand/45 disabled:border-brand/30 disabled:shadow-none',
+    'bg-brand text-cream border border-brand hover:bg-brand-dark hover:border-brand-dark active:bg-[#5f4929] disabled:bg-brand/40 disabled:border-brand/30',
   secondary:
-    'bg-white text-brand-dark border border-line hover:border-brand hover:bg-mint hover:shadow-[0_2px_8px_rgba(22,163,74,0.1)] active:bg-soft disabled:text-muted disabled:hover:bg-white disabled:hover:border-line disabled:shadow-none',
+    'bg-white text-ink border border-line hover:border-ink/55 hover:bg-paper active:bg-mint disabled:text-muted disabled:hover:border-line',
   outline:
-    'bg-transparent text-ink border border-line-strong hover:border-brand hover:text-brand-dark hover:shadow-[0_2px_8px_rgba(22,163,74,0.08)] disabled:text-muted disabled:shadow-none',
+    'bg-transparent text-ink border border-ink/45 hover:border-ink hover:bg-ink hover:text-cream disabled:text-muted disabled:hover:bg-transparent disabled:hover:text-muted',
   ghost:
     'bg-transparent text-body border border-transparent hover:bg-mint hover:text-ink disabled:text-muted',
+  gold:
+    'bg-gold text-brand-deep border border-gold hover:bg-gold-soft hover:border-gold-soft active:bg-fresh disabled:bg-gold/50 disabled:border-gold/40',
+  light:
+    'bg-cream text-ink border border-cream hover:bg-gold hover:border-gold active:bg-fresh disabled:bg-cream/50 disabled:border-cream/30',
+  'outline-light':
+    'bg-transparent text-cream border border-cream/45 hover:border-cream hover:bg-cream hover:text-ink disabled:text-cream/50',
   danger:
-    'bg-danger text-white border border-danger hover:bg-[#b91c1c] hover:border-[#b91c1c] hover:shadow-[0_4px_14px_rgba(220,38,38,0.25)] disabled:bg-danger/45 disabled:shadow-none',
+    'bg-danger text-white border border-danger hover:bg-[#883027] hover:border-[#883027] disabled:bg-danger/45',
   'danger-outline':
-    'bg-white text-danger border border-danger/40 hover:bg-danger-soft hover:shadow-[0_2px_8px_rgba(220,38,38,0.1)] disabled:text-danger/50 disabled:shadow-none',
+    'bg-white text-danger border border-danger/40 hover:bg-danger-soft disabled:text-danger/50',
   success:
-    'bg-success text-white border border-success hover:bg-brand-dark hover:shadow-[0_4px_14px_rgba(21,128,61,0.25)] disabled:bg-success/45 disabled:shadow-none',
-  link: 'bg-transparent text-brand-dark border-0 hover:text-brand hover:underline px-0 hover:shadow-none',
+    'bg-success text-white border border-success hover:bg-[#32593c] hover:border-[#32593c] disabled:bg-success/45',
+  link: 'bg-transparent text-brand-dark border-0 hover:text-ink hover:underline px-0',
 }
 
 const SIZES = {
-  sm: 'h-9 px-3.5 text-nav gap-1.5 rounded-lg',
-  md: 'h-11 px-4.5 text-small gap-2 rounded-xl',
-  lg: 'h-12 px-6 text-md gap-2 rounded-xl',
-  icon: 'h-10 w-10 justify-center rounded-xl',
-  'icon-sm': 'h-8 w-8 justify-center rounded-lg',
+  sm: 'h-9 px-4 text-nav gap-1.5 rounded-btn',
+  md: 'h-11 px-5 text-small gap-2 rounded-btn',
+  lg: 'h-[52px] px-7 text-md gap-2 rounded-btn',
+  icon: 'h-10 w-10 justify-center rounded-btn',
+  'icon-sm': 'h-8 w-8 justify-center rounded-btn',
 }
 
 /**
@@ -48,14 +54,14 @@ export function Button({
   ...rest
 }) {
   const classes = cn(
-    'inline-flex select-none items-center justify-center font-semibold',
-    'transition-all duration-200 ease-out',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2',
-    'active:translate-y-px active:scale-[0.98]',
+    'inline-flex select-none items-center justify-center whitespace-nowrap font-semibold tracking-[0.01em]',
+    'transition-[background-color,border-color,color,transform] duration-200 ease-out',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream',
+    'active:translate-y-px',
     VARIANTS[variant] ?? VARIANTS.primary,
     SIZES[size] ?? SIZES.md,
     fullWidth && 'w-full',
-    (disabled || loading) && 'pointer-events-none opacity-70 shadow-none',
+    (disabled || loading) && 'pointer-events-none opacity-60',
     className,
   )
 
@@ -69,7 +75,7 @@ export function Button({
             size={size === 'sm' ? 15 : 18}
             weight="bold"
             aria-hidden="true"
-            className="transition-transform duration-200 group-hover:scale-110"
+            className="shrink-0"
           />
         )
       )}
@@ -79,7 +85,7 @@ export function Button({
           size={16}
           weight="bold"
           aria-hidden="true"
-          className="transition-transform duration-200 group-hover:translate-x-0.5"
+          className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
         />
       )}
     </>
@@ -114,10 +120,10 @@ export function IconButton({ label, children, className, size = 'icon', ...rest 
       title={label}
       className={cn(
         'inline-flex items-center justify-center border border-line bg-white text-body',
-        'transition-all duration-200 ease-out',
-        'hover:border-brand hover:text-brand-dark hover:shadow-[0_2px_8px_rgba(22,163,74,0.1)]',
-        'active:scale-95',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
+        'transition-[border-color,color,background-color] duration-200 ease-out',
+        'hover:border-ink hover:text-ink',
+        'active:translate-y-px',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2',
         SIZES[size],
         className,
       )}

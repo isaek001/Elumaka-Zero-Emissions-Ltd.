@@ -84,7 +84,7 @@ export default function Pickup() {
       </div>
 
       {summary.arrivedLines > 0 && (
-        <div className="mb-4 rounded-card border border-warning/30 bg-warning-soft/50 p-3.5 text-small text-[#92400e]">
+        <div className="mb-4 rounded-card border border-warning/30 bg-warning-soft/60 p-3.5 text-small text-warning">
           {summary.arrivedLines} line(s) are on arrived batches that have not been marked ready for pickup yet. Open the
           batch and choose <strong className="font-semibold">Mark ready for pickup</strong> so customers receive their
           pickup notification.

@@ -136,11 +136,11 @@ export const DATE_RANGE_OPTIONS = [
 
 export const TONE_CLASSES = {
   success: 'bg-success-soft text-success',
-  warning: 'bg-warning-soft text-[#92400e]',
-  danger: 'bg-danger-soft text-[#991b1b]',
-  info: 'bg-info-soft text-[#1e40af]',
+  warning: 'bg-warning-soft text-warning',
+  danger: 'bg-danger-soft text-danger',
+  info: 'bg-info-soft text-info',
   neutral: 'bg-surface text-ink',
-  brand: 'bg-soft text-brand-dark',
+  brand: 'bg-soft text-ink',
 }
 
 export const ADMIN_NAV = [

@@ -153,11 +153,11 @@ export default function ProductDetail() {
       <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr] xl:gap-10">
         {/* Gallery */}
         <div>
-          <div className="rounded-card border border-line bg-white p-3 md:p-5">
+          <div className="rounded-card border border-line bg-paper p-3 md:p-5">
             <ProductImage
               src={images[activeImage]?.url}
               alt={images[activeImage]?.alt || product.name}
-              className="aspect-square w-full rounded-md bg-surface"
+              className="aspect-square w-full bg-surface"
             />
             {images.length > 1 && (
               <div className="mt-3 flex gap-2 overflow-x-auto scrollbar-thin">
@@ -197,15 +197,15 @@ export default function ProductDetail() {
 
         {/* Purchase panel */}
         <div>
-          <p className="text-caption font-semibold uppercase tracking-wide text-muted">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
             {product.brand}
             {product.model ? ` · ${product.model}` : ''}
           </p>
-          <h1 className="mt-1 text-[24px] font-bold leading-tight tracking-[-0.015em] text-ink md:text-[28px]">
+          <h1 className="mt-2 font-display text-[30px] font-semibold leading-[1.02] tracking-[-0.04em] text-ink md:text-[40px]">
             {product.name}
           </h1>
 
-          <div className="mt-2 flex flex-wrap items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             {reviews.length > 0 ? (
               <RatingStars value={averageRating} count={reviews.length} />
             ) : (
@@ -214,7 +214,7 @@ export default function ProductDetail() {
             <span className="text-caption text-muted">SKU: {product.sku}</span>
           </div>
 
-          <div className="mt-4 rounded-card border border-line bg-white p-4">
+          <div className="mt-5 rounded-card border border-line bg-paper p-4 md:p-5">
             <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="lg" showDiscount />
             {discount > 0 && (
               <p className="mt-1 text-caption text-danger">
@@ -446,6 +446,27 @@ export default function ProductDetail() {
           <ProductGrid products={related} />
         </section>
       )}
+
+      {/* Sticky mobile purchase bar (sits above the app tab bar) */}
+      <div className="app-sticky-bar -mx-[18px] mt-8 px-[18px] py-3 pb-3 lg:hidden">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+              {outOfStock ? 'Out of stock' : `${product.stock_quantity} in stock`}
+            </p>
+            <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="md" />
+          </div>
+          <Button
+            onClick={() => addToCart(product, quantity)}
+            disabled={outOfStock}
+            loading={pendingId === product.id}
+            icon={ShoppingCart}
+            className="h-12 min-w-[148px] px-5"
+          >
+            Add to Cart
+          </Button>
+        </div>
+      </div>
     </div>
   )
 }

@@ -1,9 +1,70 @@
 import { useEffect, useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
-import { Info, X } from '@phosphor-icons/react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { House, Info, ShoppingCart, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { Header } from './Header'
 import { Footer } from './Footer'
 import { IS_LOCAL } from '../../data'
+import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
+import { cn } from '../../lib/utils'
+
+export function MobileTabBar() {
+  const location = useLocation()
+  const { count } = useCart()
+  const { isAuthenticated } = useAuth()
+  const path = location.pathname
+  const tabs = [
+    { to: '/', label: 'Home', icon: House, active: path === '/' },
+    {
+      to: '/shop',
+      label: 'Shop',
+      icon: Storefront,
+      active: path.startsWith('/shop') || path.startsWith('/category') || path.startsWith('/product'),
+    },
+    {
+      to: '/cart',
+      label: 'Cart',
+      icon: ShoppingCart,
+      active: path.startsWith('/cart') || path.startsWith('/checkout'),
+      badge: count,
+    },
+    {
+      to: isAuthenticated ? '/account' : '/login',
+      label: isAuthenticated ? 'Account' : 'Sign in',
+      icon: UserCircle,
+      active:
+        path.startsWith('/account') ||
+        path.startsWith('/admin') ||
+        path.startsWith('/login') ||
+        path.startsWith('/register'),
+    },
+  ]
+
+  return (
+    <nav className="app-tabbar lg:hidden" aria-label="Mobile app navigation">
+      <div className="mx-auto flex max-w-md items-stretch px-1">
+        {tabs.map(({ to, label, icon: Icon, active, badge }) => (
+          <Link
+            key={label}
+            to={to}
+            className={cn('app-tab', active && 'is-active')}
+            aria-current={active ? 'page' : undefined}
+          >
+            <span className="relative">
+              <Icon size={22} weight={active ? 'fill' : 'regular'} aria-hidden="true" />
+              {badge > 0 && (
+                <span className="absolute -right-2.5 -top-1.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none text-cream tnum">
+                  {badge > 99 ? '99+' : badge}
+                </span>
+              )}
+            </span>
+            <span>{label}</span>
+          </Link>
+        ))}
+      </div>
+    </nav>
+  )
+}
 
 export function StoreLayout() {
   const location = useLocation()
@@ -29,12 +90,11 @@ export function StoreLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <Header />
+    <div className="flex min-h-screen flex-col bg-cream">
       {IS_LOCAL && showNotice && (
-        <div className="border-b border-warning/20 bg-gradient-to-r from-warning-soft/60 via-warning-soft/40 to-warning-soft/60" role="status">
-          <div className="page-container flex items-center justify-center gap-2 py-2 text-center text-[12px] leading-snug text-[#78350f]">
-            <Info size={14} weight="fill" className="hidden shrink-0 sm:block" aria-hidden="true" />
+        <div className="border-b border-night-line bg-night text-cream/85" role="status">
+          <div className="page-container flex items-center justify-center gap-2 py-2 text-center text-[11.5px] leading-snug">
+            <Info size={14} weight="fill" className="hidden shrink-0 text-gold sm:block" aria-hidden="true" />
             <span>
               Demo mode: data is saved in this browser only.
               <span className="hidden md:inline"> Connect Supabase to go live.</span>
@@ -43,17 +103,19 @@ export function StoreLayout() {
               type="button"
               onClick={dismissNotice}
               aria-label="Dismiss demo notice"
-              className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#92400e] transition-all hover:bg-warning/15 active:scale-95"
+              className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-btn text-cream/70 transition-colors hover:bg-cream/10 hover:text-cream"
             >
               <X size={13} weight="bold" />
             </button>
           </div>
         </div>
       )}
+      <Header />
       <main className="flex-1 page-enter" key={location.pathname}>
         <Outlet />
       </main>
       <Footer />
+      <MobileTabBar />
     </div>
   )
 }

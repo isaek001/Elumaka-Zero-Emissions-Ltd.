@@ -193,15 +193,21 @@ export default function Checkout() {
   }
 
   return (
-    <div className="page-container py-5 md:py-7">
+    <div className="page-container py-6 md:py-10">
       <Link
         to="/cart"
-        className="mb-3 inline-flex items-center gap-1.5 text-small font-medium text-body hover:text-brand-dark"
+        className="mb-5 flex w-fit items-center gap-1.5 text-small font-medium text-body transition-colors hover:text-ink"
       >
         <ArrowLeft size={15} /> Back to cart
       </Link>
-      <h1 className="text-[26px] font-bold leading-tight tracking-[-0.015em] text-ink md:text-[32px]">Checkout</h1>
-      <p className="mt-1 text-small text-body">
+      <p className="eyebrow mb-3 inline-flex items-center gap-2.5">
+        <span className="h-px w-6 bg-brand-dark" aria-hidden="true" />
+        Secure checkout
+      </p>
+      <h1 className="font-display text-[34px] font-semibold leading-[0.98] tracking-[-0.045em] text-ink md:text-[48px]">
+        Checkout
+      </h1>
+      <p className="mt-2 text-small text-body">
         Confirm your delivery or collection details and choose how you want to pay.
       </p>
 
@@ -214,12 +220,12 @@ export default function Checkout() {
           )}
 
           {/* Contact details */}
-          <section className="rounded-card border border-line bg-white p-4 md:p-5">
+          <section className="rounded-card border border-line bg-paper p-4 md:p-6">
             <div className="mb-3 flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-soft text-caption font-bold text-brand-dark">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-caption font-bold text-cream tnum">
                 1
               </span>
-              <h2 className="text-[16px] font-semibold text-ink">Contact details</h2>
+              <h2 className="font-display text-[19px] font-semibold tracking-[-0.025em] text-ink">Contact details</h2>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
@@ -255,12 +261,14 @@ export default function Checkout() {
           </section>
 
           {/* Fulfilment */}
-          <section className="rounded-card border border-line bg-white p-4 md:p-5">
+          <section className="rounded-card border border-line bg-paper p-4 md:p-6">
             <div className="mb-3 flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-soft text-caption font-bold text-brand-dark">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-caption font-bold text-cream tnum">
                 2
               </span>
-              <h2 className="text-[16px] font-semibold text-ink">Delivery or collection</h2>
+              <h2 className="font-display text-[19px] font-semibold tracking-[-0.025em] text-ink">
+                Delivery or collection
+              </h2>
             </div>
 
             <div className="grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Fulfilment method">
@@ -370,12 +378,12 @@ export default function Checkout() {
           </section>
 
           {/* Payment */}
-          <section className="rounded-card border border-line bg-white p-4 md:p-5">
+          <section className="rounded-card border border-line bg-paper p-4 md:p-6">
             <div className="mb-3 flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-soft text-caption font-bold text-brand-dark">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-caption font-bold text-cream tnum">
                 3
               </span>
-              <h2 className="text-[16px] font-semibold text-ink">Payment method</h2>
+              <h2 className="font-display text-[19px] font-semibold tracking-[-0.025em] text-ink">Payment method</h2>
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Payment provider">
               {PAYMENT_PROVIDERS.map((provider) => {
@@ -422,8 +430,8 @@ export default function Checkout() {
 
         {/* Summary */}
         <aside className="lg:sticky lg:top-[150px]">
-          <div className="rounded-card border border-line bg-white p-4">
-            <h2 className="text-[16px] font-semibold text-ink">Order summary</h2>
+          <div className="rounded-card border border-line bg-paper p-4 md:p-5">
+            <h2 className="font-display text-[22px] font-semibold tracking-[-0.025em] text-ink">Order summary</h2>
             <ul className="mt-3 max-h-[260px] space-y-2.5 overflow-y-auto pr-1 scrollbar-thin">
               {items.map((item) => (
                 <li key={item.id} className="flex items-center gap-2.5">
@@ -511,8 +519,10 @@ export default function Checkout() {
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-2 border-t border-line pt-2.5">
-                <dt className="text-[15px] font-semibold text-ink">Total</dt>
-                <dd className="text-[20px] font-bold text-ink tnum">{formatNaira(total)}</dd>
+                <dt className="font-display text-[17px] font-semibold text-ink">Total</dt>
+                <dd className="font-display text-[24px] font-semibold tracking-[-0.02em] text-ink tnum">
+                  {formatNaira(total)}
+                </dd>
               </div>
             </dl>
 

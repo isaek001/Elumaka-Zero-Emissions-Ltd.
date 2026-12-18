@@ -31,25 +31,36 @@ export default function About() {
 
   return (
     <div>
-      <section className="border-b border-line bg-mint">
-        <div className="page-container py-10 md:py-14">
-          <p className="eyebrow mb-2">About us</p>
-          <h1 className="max-w-3xl text-[30px] font-bold leading-[1.12] tracking-[-0.02em] text-brand-deep sm:text-[38px]">
+      <section className="relative overflow-hidden bg-night text-cream">
+        <img
+          src="/hero-solar.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-[#14110e]/70" aria-hidden="true" />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-[#14110e]/90 via-[#14110e]/55 to-[#14110e]/20"
+          aria-hidden="true"
+        />
+        <div className="page-container relative z-10 py-14 md:py-24">
+          <p className="eyebrow-light mb-4">About us</p>
+          <h1 className="max-w-3xl font-display text-[36px] font-semibold leading-[0.98] tracking-[-0.045em] text-cream sm:text-[52px] lg:text-[64px]">
             {settings.company_name}
           </h1>
-          <p className="mt-3 max-w-2xl text-body leading-relaxed text-body">{settings.about_short}</p>
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <Button to="/shop" size="lg" icon={Sun}>
+          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-cream/75">{settings.about_short}</p>
+          <div className="mt-7 flex flex-wrap gap-2.5">
+            <Button to="/shop" size="lg" variant="gold" className="rounded-full px-7" icon={Sun}>
               Shop solar products
             </Button>
-            <Button to="/contact" size="lg" variant="secondary" icon={EnvelopeSimple}>
+            <Button to="/contact" size="lg" variant="outline-light" className="rounded-full px-7" icon={EnvelopeSimple}>
               Talk to our team
             </Button>
           </div>
         </div>
       </section>
 
-      <section className="page-container grid items-start gap-8 py-8 md:py-12 lg:grid-cols-[1.1fr_1fr]">
+      <section className="page-container grid items-start gap-8 py-10 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
         <div>
           <SectionHeader eyebrow="Who we are" title="Reliable solar power for Nigerian homes and businesses" />
           <div className="space-y-3 text-small leading-relaxed text-body">
@@ -82,14 +93,14 @@ export default function About() {
             ))}
           </div>
         </div>
-        <div className="overflow-hidden rounded-panel border border-line bg-white">
+        <div className="overflow-hidden rounded-panel border border-line bg-paper">
           <img
             src="/products/installation.jpg"
             alt="Technician carrying a solar panel at an installation site"
             className="aspect-[4/3] w-full object-cover"
             loading="lazy"
           />
-          <div className="p-4">
+          <div className="p-5">
             <p className="text-small font-semibold text-ink">Solar installation site</p>
             <p className="mt-0.5 text-caption text-muted">
               A ground-mounted array under construction. Photos on this website are illustrative of the equipment
@@ -99,26 +110,26 @@ export default function About() {
         </div>
       </section>
 
-      <section className="border-y border-line bg-surface py-8 md:py-10">
+      <section className="border-y border-line bg-paper py-12 md:py-16">
         <div className="page-container">
           <SectionHeader eyebrow="What we stand for" title="How we work" />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {VALUES.map(({ icon: Icon, title, text }) => (
-              <article key={title} className="rounded-card border border-line bg-white p-4">
-                <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-md bg-mint text-brand-dark">
+              <article key={title} className="rounded-card border border-line bg-cream p-5">
+                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-ink text-gold">
                   <Icon size={19} weight="fill" />
                 </span>
-                <h3 className="text-small font-semibold text-ink">{title}</h3>
-                <p className="mt-1 text-caption leading-relaxed text-body">{text}</p>
+                <h3 className="font-display text-[18px] font-semibold tracking-[-0.02em] text-ink">{title}</h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-body">{text}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="page-container grid gap-6 py-8 md:py-12 lg:grid-cols-2">
-        <div className="rounded-card border border-line bg-white p-5">
-          <h2 className="text-[18px] font-semibold text-ink">Company information</h2>
+      <section className="page-container grid gap-5 py-12 md:py-16 lg:grid-cols-2">
+        <div className="rounded-card border border-line bg-paper p-5 md:p-6">
+          <h2 className="font-display text-[24px] font-semibold tracking-[-0.03em] text-ink">Company information</h2>
           <p className="mt-1 text-caption text-muted">
             Some company details below are placeholders pending confirmation and should be updated in the
             administration settings before launch.
@@ -148,15 +159,15 @@ export default function About() {
           </dl>
         </div>
 
-        <div className="rounded-card border border-line bg-white p-5">
-          <h2 className="text-[18px] font-semibold text-ink">Collection locations</h2>
-          <p className="mt-1 text-small text-body">
+        <div className="rounded-card border border-line bg-paper p-5 md:p-6">
+          <h2 className="font-display text-[24px] font-semibold tracking-[-0.03em] text-ink">Collection locations</h2>
+          <p className="mt-1.5 text-small text-body">
             Choose a collection location at checkout. You will be notified when your items arrive and are ready
             for pickup.
           </p>
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-4 space-y-2.5">
             {(settings.collection_locations ?? []).map((location) => (
-              <li key={location.id ?? location.name} className="rounded-md border border-line bg-surface p-3">
+              <li key={location.id ?? location.name} className="rounded-card border border-line bg-cream p-3.5">
                 <p className="text-small font-semibold text-ink">{location.name}</p>
                 <p className="mt-0.5 text-caption text-body">{location.address}</p>
                 <p className="text-caption text-muted">

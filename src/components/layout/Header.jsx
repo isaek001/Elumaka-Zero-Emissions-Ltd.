@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
+  ArrowRight,
   Bell,
   CaretDown,
   EnvelopeSimple,
   Heart,
   List,
+  MagnifyingGlass,
   Phone,
   ShieldCheck,
   ShoppingCart,
   SignOut,
   SquaresFour,
+  Storefront,
+  Sun,
   Truck,
   UserCircle,
-  X,
-  ArrowRight,
-  Sparkle,
   Wrench,
+  X,
 } from '@phosphor-icons/react'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
@@ -27,20 +29,69 @@ import { cn, initials } from '../../lib/utils'
 import { SearchBar } from '../commerce/SearchBar'
 import { Drawer } from '../ui/Modal'
 
-export function Logo({ size = 'md', className, showTagline = false }) {
-  const sizes = { sm: 'h-8', md: 'h-10', lg: 'h-14' }
+const PRIMARY_NAV = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/about', label: 'About' },
+  { to: '/shop', label: 'Shop' },
+  { to: '/services', label: 'Services' },
+  { to: '/contact', label: 'Contact' },
+]
+
+export function LogoMark({ size = 34 }) {
   return (
-    <Link to="/" className={cn('group flex items-center gap-2.5 transition-transform duration-200 hover:scale-[1.02]', className)} aria-label="Elumaka Zero Emissions Ltd. home">
-      <img src="/logo.png" alt="" className={cn('w-auto shrink-0 object-contain transition-all duration-300 group-hover:drop-shadow-sm', sizes[size])} />
+    <span
+      className="relative inline-flex shrink-0 items-center justify-center"
+      style={{
+        width: size,
+        height: size,
+        clipPath: 'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)',
+        background: 'linear-gradient(150deg, #f1d8b2 0%, #d9b98a 55%, #c09a63 100%)',
+      }}
+      aria-hidden="true"
+    >
+      <Sun size={Math.round(size * 0.56)} weight="fill" className="text-brand-deep" />
+    </span>
+  )
+}
+
+export function Logo({ size = 'md', className, showTagline = false, tone = 'dark' }) {
+  const sizes = {
+    sm: { mark: 26, word: 'text-[17px]', tag: 'text-[7px]', gap: 'gap-2' },
+    md: { mark: 34, word: 'text-[22px]', tag: 'text-[8px]', gap: 'gap-2.5' },
+    lg: { mark: 42, word: 'text-[27px]', tag: 'text-[9px]', gap: 'gap-3' },
+  }
+  const chosen = sizes[size] ?? sizes.md
+  const light = tone === 'light'
+  return (
+    <Link
+      to="/"
+      className={cn('group inline-flex items-center', chosen.gap, className)}
+      aria-label="Elumaka Zero Emissions Ltd. home"
+    >
+      <LogoMark size={chosen.mark} />
       <span className="min-w-0">
-        <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.02em] text-brand-deep md:text-[17px]">
+        <span
+          className={cn(
+            'block font-display font-bold leading-none tracking-[-0.045em]',
+            chosen.word,
+            light ? 'text-cream' : 'text-ink',
+          )}
+        >
           Elumaka
         </span>
-        <span className="block truncate text-[9px] font-semibold uppercase leading-tight tracking-[0.12em] text-muted md:text-[10px]">
+        <span
+          className={cn(
+            'mt-1 block whitespace-nowrap font-semibold uppercase leading-none tracking-[0.22em]',
+            chosen.tag,
+            light ? 'text-cream/60' : 'text-muted',
+          )}
+        >
           Zero Emissions Ltd.
         </span>
         {showTagline && (
-          <span className="mt-0.5 hidden text-[11px] text-body md:block">Solar energy you can plan around</span>
+          <span className={cn('mt-1.5 block text-[11px]', light ? 'text-cream/70' : 'text-body')}>
+            Solar energy you can plan around
+          </span>
         )}
       </span>
     </Link>
@@ -53,6 +104,7 @@ export function Header() {
   const { ids } = useWishlist()
   const { isAuthenticated, profile, isAdmin, signOut } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [categories, setCategories] = useState([])
   const [unread, setUnread] = useState(0)
@@ -61,6 +113,8 @@ export function Header() {
   const navigate = useNavigate()
   const location = useLocation()
 
+  const isHome = location.pathname === '/'
+
   useEffect(() => {
     api.catalog.listCategories().then(setCategories).catch(() => setCategories([]))
   }, [])
@@ -68,6 +122,7 @@ export function Header() {
   useEffect(() => {
     setMenuOpen(false)
     setAccountOpen(false)
+    setSearchOpen(false)
   }, [location.pathname, location.search])
 
   useEffect(() => {
@@ -102,9 +157,9 @@ export function Header() {
     return () => document.removeEventListener('mousedown', onClick)
   }, [])
 
-  // Scroll shadow effect
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4)
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -114,102 +169,172 @@ export function Header() {
     navigate('/')
   }
 
+  const overlay = isHome && !scrolled && !searchOpen && !menuOpen
+  const clear = overlay
+
   const navCategories = categories.slice(0, 6)
+  const searchValue = new URLSearchParams(location.search).get('search') ?? ''
+
+  const navLinkClass = ({ isActive }) =>
+    cn(
+      'relative inline-flex h-10 items-center px-1 text-[13px] font-medium tracking-[0.01em] transition-colors duration-200',
+      'after:absolute after:bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100',
+      clear
+        ? isActive
+          ? 'text-cream after:scale-x-100 after:bg-gold'
+          : 'text-cream/75 after:bg-cream hover:text-cream'
+        : isActive
+          ? 'text-ink after:scale-x-100 after:bg-ink'
+          : 'text-body after:bg-ink hover:text-ink',
+    )
 
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 bg-white transition-shadow duration-200',
-        scrolled ? 'shadow-[0_2px_16px_rgba(15,23,42,0.08)]' : '',
+        'sticky top-0 z-40 transition-[background-color,border-color,color] duration-300',
+        overlay
+          ? 'border-b border-transparent bg-transparent'
+          : 'border-b border-line bg-cream/95 backdrop-blur-md supports-[backdrop-filter]:bg-cream/85',
       )}
     >
-      {/* Utility strip */}
-      <div className="hidden bg-gradient-to-r from-mint via-soft/30 to-mint md:block">
-        <div className="page-container flex h-9 items-center justify-between gap-4 text-[12px] text-body">
-          <div className="flex min-w-0 items-center gap-5">
-            <a href={`tel:${settings.phone}`} className="flex items-center gap-1.5 transition-colors hover:text-brand-dark">
-              <Phone size={13} weight="fill" className="text-brand" aria-hidden="true" />
-              <span className="tnum">{settings.phone}</span>
-            </a>
-            <a href={`mailto:${settings.email}`} className="flex items-center gap-1.5 transition-colors hover:text-brand-dark">
-              <EnvelopeSimple size={13} aria-hidden="true" />
-              {settings.email}
-            </a>
-            <span className="hidden items-center gap-1.5 lg:flex">
-              <Truck size={13} aria-hidden="true" />
-              Nationwide collection points
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-5">
-            <Link to="/services" className="flex items-center gap-1 transition-colors hover:text-brand-dark">
-              <Sparkle size={12} weight="fill" className="text-brand" />
-              Installation &amp; support
-            </Link>
-            <Link to="/contact" className="transition-colors hover:text-brand-dark">
-              Contact us
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Main header */}
-      <div className="border-b border-line/80">
-        <div className="page-container flex h-[60px] items-center gap-3 md:h-[72px] md:gap-5">
+      <div className="page-container">
+        {/* Top bar */}
+        <div className="flex h-14 items-center gap-3 lg:h-[76px] lg:gap-6">
+          {/* Mobile menu */}
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ink transition-all hover:bg-mint hover:text-brand-dark active:scale-95 lg:hidden"
+            className={cn(
+              '-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-btn transition-colors lg:hidden',
+              clear ? 'text-cream hover:bg-cream/10' : 'text-ink hover:bg-mint',
+            )}
             aria-label="Open menu"
           >
             <List size={22} />
           </button>
 
-          <Logo className="shrink-0" />
+          <Logo tone={clear ? 'light' : 'dark'} className="shrink-0" />
 
-          <div className="hidden flex-1 lg:block">
-            <SearchBar initialValue={new URLSearchParams(location.search).get('search') ?? ''} />
+          {/* Desktop primary nav */}
+          <nav className="ml-6 hidden flex-1 items-center gap-7 lg:flex xl:ml-10 xl:gap-9" aria-label="Primary">
+            {PRIMARY_NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Desktop search */}
+          <div className="ml-auto hidden w-56 shrink-0 xl:block 2xl:w-64">
+            <SearchBar initialValue={searchValue} tone={clear ? 'light' : 'dark'} compact />
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-0.5 md:gap-1.5">
-            <div ref={accountRef} className="relative hidden sm:block">
-              <button
-                type="button"
-                onClick={() => setAccountOpen((open) => !open)}
-                aria-expanded={accountOpen}
-                aria-haspopup="menu"
-                className="flex h-10 items-center gap-2 rounded-xl px-2.5 text-left text-nav text-ink transition-all hover:bg-mint active:scale-[0.98]"
+          {/* Right cluster */}
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5 xl:ml-2">
+            {/* Mobile search toggle */}
+            <button
+              type="button"
+              onClick={() => setSearchOpen((open) => !open)}
+              className={cn(
+                'flex h-10 w-10 items-center justify-center rounded-btn transition-colors xl:hidden',
+                clear ? 'text-cream hover:bg-cream/10' : 'text-ink hover:bg-mint',
+              )}
+              aria-label={searchOpen ? 'Close search' : 'Open search'}
+              aria-expanded={searchOpen}
+            >
+              {searchOpen ? <X size={20} /> : <MagnifyingGlass size={20} />}
+            </button>
+
+            {isAuthenticated && (
+              <Link
+                to="/account/wishlist"
+                className={cn(
+                  'relative hidden h-10 w-10 items-center justify-center rounded-btn transition-colors sm:flex',
+                  clear ? 'text-cream hover:bg-cream/10' : 'text-ink hover:bg-mint',
+                )}
+                aria-label={`Wishlist${ids.length ? `, ${ids.length} items` : ''}`}
               >
-                {isAuthenticated ? (
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-soft to-mint text-caption font-bold text-brand-dark ring-2 ring-white shadow-sm">
-                    {initials(profile?.full_name) || <UserCircle size={20} />}
-                  </span>
-                ) : (
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-muted transition-colors group-hover:bg-mint">
-                    <UserCircle size={20} />
+                <Heart size={20} />
+                {ids.length > 0 && (
+                  <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold leading-none text-brand-deep tnum">
+                    {ids.length}
                   </span>
                 )}
-                <span className="hidden leading-tight md:block">
-                  <span className="block text-[11px] text-muted">
-                    {isAuthenticated ? 'Hello,' : 'Account'}
-                  </span>
-                  <span className="block max-w-[110px] truncate font-semibold">
-                    {isAuthenticated ? profile?.full_name?.split(' ')[0] : 'Sign in'}
-                  </span>
-                </span>
-                <CaretDown
-                  size={12}
-                  className={cn('hidden text-muted transition-transform duration-200 md:block', accountOpen && 'rotate-180')}
-                  aria-hidden="true"
-                />
-              </button>
+              </Link>
+            )}
 
-              {accountOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 top-[calc(100%+8px)] w-60 overflow-hidden rounded-2xl border border-line bg-white py-1.5 shadow-dropdown animate-scale-in origin-top-right"
-                >
-                  {isAuthenticated ? (
-                    <>
+            {isAuthenticated && (
+              <Link
+                to="/account/notifications"
+                className={cn(
+                  'relative hidden h-10 w-10 items-center justify-center rounded-btn transition-colors sm:flex',
+                  clear ? 'text-cream hover:bg-cream/10' : 'text-ink hover:bg-mint',
+                )}
+                aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
+              >
+                <Bell size={20} />
+                {unread > 0 && (
+                  <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-none text-white tnum">
+                    {unread > 9 ? '9+' : unread}
+                  </span>
+                )}
+              </Link>
+            )}
+
+            {/* Cart */}
+            <Link
+              to="/cart"
+              className={cn(
+                'relative hidden h-10 items-center gap-2 rounded-btn px-2.5 text-[13px] font-semibold transition-colors sm:flex',
+                clear ? 'text-cream hover:bg-cream/10' : 'text-ink hover:bg-mint',
+              )}
+              aria-label={`Shopping cart${count ? `, ${count} items` : ''}`}
+            >
+              <span className="relative">
+                <ShoppingCart size={20} />
+                {count > 0 && (
+                  <span className="absolute -right-2 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold leading-none text-brand-deep tnum">
+                    {count > 99 ? '99+' : count}
+                  </span>
+                )}
+              </span>
+              <span className="hidden lg:inline">Cart</span>
+            </Link>
+
+            {/* Desktop account / auth */}
+            <div ref={accountRef} className="relative hidden lg:block">
+              {isAuthenticated ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setAccountOpen((open) => !open)}
+                    aria-expanded={accountOpen}
+                    aria-haspopup="menu"
+                    className={cn(
+                      'flex h-10 items-center gap-2 rounded-btn border py-1 pl-1 pr-2.5 text-left transition-colors',
+                      clear
+                        ? 'border-cream/40 text-cream hover:border-cream hover:bg-cream/10'
+                        : 'border-line bg-white text-ink hover:border-ink/50',
+                    )}
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-[11px] font-bold text-brand-deep">
+                      {initials(profile?.full_name) || <UserCircle size={18} />}
+                    </span>
+                    <span className="max-w-[92px] truncate text-[12px] font-semibold">
+                      {profile?.full_name?.split(' ')[0] || 'Account'}
+                    </span>
+                    <CaretDown
+                      size={12}
+                      className={cn('transition-transform duration-200', accountOpen && 'rotate-180')}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {accountOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-[calc(100%+10px)] w-64 overflow-hidden rounded-card border border-line bg-paper py-1.5 text-ink shadow-dropdown animate-scale-in"
+                    >
                       <div className="border-b border-line px-4 py-3">
                         <p className="truncate text-small font-semibold text-ink">{profile?.full_name}</p>
                         <p className="truncate text-caption text-muted">{profile?.email}</p>
@@ -226,192 +351,123 @@ export function Header() {
                           type="button"
                           onClick={handleSignOut}
                           role="menuitem"
-                          className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-small text-danger transition-colors hover:bg-danger-soft/50"
+                          className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-small text-danger transition-colors hover:bg-danger-soft/60"
                         >
                           <SignOut size={17} /> Sign out
                         </button>
                       </div>
-                    </>
-                  ) : (
-                    <div className="px-4 py-4">
-                      <p className="mb-3 text-small text-body">Sign in to track orders and collections.</p>
-                      <Link
-                        to={`/login?next=${encodeURIComponent(location.pathname)}`}
-                        className="mb-2 flex h-10 items-center justify-center rounded-xl bg-brand text-small font-semibold text-white transition-all hover:bg-brand-dark active:scale-[0.98]"
-                      >
-                        Sign in
-                      </Link>
-                      <Link
-                        to="/register"
-                        className="flex h-10 items-center justify-center rounded-xl border border-line text-small font-semibold text-brand-dark transition-all hover:border-brand hover:bg-mint active:scale-[0.98]"
-                      >
-                        Create account
-                      </Link>
                     </div>
                   )}
+                </>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Link
+                    to="/contact"
+                    className={cn(
+                      'inline-flex h-10 items-center rounded-full px-5 text-[13px] font-semibold transition-colors',
+                      clear
+                        ? 'bg-cream text-ink hover:bg-gold'
+                        : 'bg-brand text-cream hover:bg-brand-dark',
+                    )}
+                  >
+                    Contact us
+                  </Link>
+                  <Link
+                    to={`/login?next=${encodeURIComponent(location.pathname)}`}
+                    className={cn(
+                      'inline-flex h-10 items-center rounded-full border px-5 text-[13px] font-semibold transition-colors',
+                      clear
+                        ? 'border-cream/45 text-cream hover:border-cream hover:bg-cream hover:text-ink'
+                        : 'border-ink/35 text-ink hover:border-ink hover:bg-ink hover:text-cream',
+                    )}
+                  >
+                    Sign in
+                  </Link>
                 </div>
               )}
             </div>
 
-            {isAuthenticated && (
-              <Link
-                to="/account/wishlist"
-                className="relative flex h-10 w-10 items-center justify-center rounded-xl text-ink transition-all hover:bg-mint hover:text-brand-dark active:scale-95"
-                aria-label={`Wishlist${ids.length ? `, ${ids.length} items` : ''}`}
-              >
-                <Heart size={21} />
-                {ids.length > 0 && (
-                  <span className="absolute right-0 top-0 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white tnum badge-pulse">
-                    {ids.length}
-                  </span>
-                )}
-              </Link>
-            )}
-
-            {isAuthenticated && (
-              <Link
-                to="/account/notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-xl text-ink transition-all hover:bg-mint hover:text-brand-dark active:scale-95"
-                aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
-              >
-                <Bell size={21} />
-                {unread > 0 && (
-                  <span className="absolute right-0 top-0 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white tnum badge-pulse">
-                    {unread > 9 ? '9+' : unread}
-                  </span>
-                )}
-              </Link>
-            )}
-
+            {/* Mobile cart quick link */}
             <Link
               to="/cart"
-              className="relative flex h-10 items-center gap-2 rounded-xl px-2.5 text-ink transition-all hover:bg-mint active:scale-[0.98]"
+              className={cn(
+                'relative flex h-10 w-10 items-center justify-center rounded-btn transition-colors sm:hidden',
+                clear ? 'text-cream hover:bg-cream/10' : 'text-ink hover:bg-mint',
+              )}
               aria-label={`Shopping cart${count ? `, ${count} items` : ''}`}
             >
-              <span className="relative">
-                <ShoppingCart size={22} />
-                {count > 0 && (
-                  <span className="absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white tnum badge-pulse">
-                    {count > 99 ? '99+' : count}
-                  </span>
-                )}
-              </span>
-              <span className="hidden text-nav font-semibold md:block">Cart</span>
+              <ShoppingCart size={21} />
+              {count > 0 && (
+                <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold leading-none text-brand-deep tnum">
+                  {count > 99 ? '99+' : count}
+                </span>
+              )}
             </Link>
           </div>
         </div>
-
-        {/* Mobile search */}
-        <div className="page-container pb-3 lg:hidden">
-          <SearchBar initialValue={new URLSearchParams(location.search).get('search') ?? ''} />
-        </div>
       </div>
 
-      {/* Category navigation */}
-      <div className="border-b border-line/80 bg-white/95 backdrop-blur-sm">
-        <div className="page-container no-scrollbar flex h-11 items-center gap-1 overflow-x-auto text-nav md:h-12">
-          <NavLink
-            to="/shop"
-            end
-            className={({ isActive }) =>
-              cn(
-                'flex h-8 shrink-0 items-center rounded-lg px-3 font-semibold transition-all duration-150',
-                isActive
-                  ? 'bg-brand text-white shadow-sm'
-                  : 'text-ink hover:bg-mint hover:text-brand-dark',
-              )
-            }
-          >
-            All products
-          </NavLink>
-          {navCategories.map((category) => (
-            <NavLink
-              key={category.id}
-              to={`/category/${category.slug}`}
-              className={({ isActive }) =>
-                cn(
-                  'flex h-8 shrink-0 items-center rounded-lg px-3 transition-all duration-150',
-                  isActive
-                    ? 'bg-brand text-white font-semibold shadow-sm'
-                    : 'text-body hover:bg-mint hover:text-ink',
-                )
-              }
-            >
-              {category.name}
-            </NavLink>
-          ))}
-          <span className="mx-1 hidden h-4 w-px shrink-0 bg-line md:block" />
-          <NavLink
-            to="/shop?offer=true"
-            className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 font-semibold text-danger transition-all hover:bg-danger-soft/60"
-          >
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-danger opacity-60" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-danger" />
-            </span>
-            Special offers
-          </NavLink>
-          <NavLink
-            to="/services"
-            className={({ isActive }) =>
-              cn(
-                'hidden h-8 shrink-0 items-center rounded-lg px-3 transition-all duration-150 md:flex',
-                isActive
-                  ? 'bg-brand text-white font-semibold shadow-sm'
-                  : 'text-body hover:bg-mint hover:text-ink',
-              )
-            }
-          >
-            Services
-          </NavLink>
-          <span className="ml-auto hidden shrink-0 items-center gap-1.5 px-2 text-[12px] font-medium text-success lg:flex">
-            <ShieldCheck size={15} weight="fill" /> Verified payments
-          </span>
+      {/* Mobile search panel */}
+      {searchOpen && (
+        <div className="border-t border-line bg-cream px-4 py-3 animate-slide-down xl:hidden">
+          <SearchBar initialValue={searchValue} autoFocus />
         </div>
-      </div>
+      )}
 
-      <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu" side="left" width="max-w-xs">
-        <nav className="space-y-1">
+      {/* Mobile navigation drawer */}
+      <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu" side="left" width="max-w-[330px]">
+        <nav className="space-y-1" aria-label="Mobile navigation">
           {isAuthenticated ? (
-            <div className="mb-3 rounded-xl bg-gradient-to-br from-mint to-soft/30 px-3.5 py-3">
-              <p className="text-small font-semibold text-ink">{profile?.full_name}</p>
-              <p className="truncate text-caption text-muted">{profile?.email}</p>
+            <div className="mb-4 flex items-center gap-3 border border-line bg-paper px-3.5 py-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-[12px] font-bold text-brand-deep">
+                {initials(profile?.full_name) || <UserCircle size={18} />}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-small font-semibold text-ink">{profile?.full_name}</p>
+                <p className="truncate text-caption text-muted">{profile?.email}</p>
+              </div>
             </div>
           ) : (
-            <div className="mb-3 grid gap-2">
+            <div className="mb-4 grid grid-cols-2 gap-2">
               <Link
                 to="/login"
-                className="flex h-10 items-center justify-center rounded-xl bg-brand text-small font-semibold text-white transition-all hover:bg-brand-dark active:scale-[0.98]"
+                className="flex h-11 items-center justify-center rounded-btn bg-brand text-small font-semibold text-cream"
               >
                 Sign in
               </Link>
               <Link
                 to="/register"
-                className="flex h-10 items-center justify-center rounded-xl border border-line text-small font-semibold text-brand-dark transition-all hover:border-brand hover:bg-mint active:scale-[0.98]"
+                className="flex h-11 items-center justify-center rounded-btn border border-ink/40 text-small font-semibold text-ink"
               >
-                Create account
+                Register
               </Link>
             </div>
           )}
-          <p className="px-2 pb-1.5 pt-2 text-micro font-semibold uppercase tracking-[0.1em] text-muted">Shop</p>
-          <MobileLink to="/shop" icon={SquaresFour} label="All products" onClick={() => setMenuOpen(false)} />
-          {categories.map((category) => (
+
+          <p className="px-1 pb-1.5 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Explore</p>
+          <MobileLink to="/" icon={Storefront} label="Home" onClick={() => setMenuOpen(false)} />
+          <MobileLink to="/shop" icon={SquaresFour} label="Shop all products" onClick={() => setMenuOpen(false)} />
+          {navCategories.map((category) => (
             <MobileLink
               key={category.id}
               to={`/category/${category.slug}`}
-              icon={SquaresFour}
+              icon={Sun}
               label={category.name}
               onClick={() => setMenuOpen(false)}
             />
           ))}
-          <MobileLink to="/shop?offer=true" icon={Sparkle} label="Special offers" onClick={() => setMenuOpen(false)} />
-          <div className="my-2 border-t border-line" />
-          <p className="px-2 pb-1.5 text-micro font-semibold uppercase tracking-[0.1em] text-muted">Account</p>
+          <MobileLink to="/shop?offer=true" icon={ShieldCheck} label="Special offers" onClick={() => setMenuOpen(false)} />
+          <MobileLink to="/services" icon={Wrench} label="Services" onClick={() => setMenuOpen(false)} />
+          <MobileLink to="/about" icon={Sun} label="About Elumaka" onClick={() => setMenuOpen(false)} />
+          <MobileLink to="/contact" icon={Phone} label="Contact us" onClick={() => setMenuOpen(false)} />
+
+          <div className="my-3 h-px bg-line" />
+          <p className="px-1 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Account</p>
           {isAuthenticated ? (
             <>
               <MobileLink to="/account" icon={UserCircle} label="My account" onClick={() => setMenuOpen(false)} />
               <MobileLink to="/account/orders" icon={Truck} label="My orders" onClick={() => setMenuOpen(false)} />
-              <MobileLink to="/account/pickup" icon={Truck} label="Ready for pickup" onClick={() => setMenuOpen(false)} />
+              <MobileLink to="/account/pickup" icon={Storefront} label="Ready for pickup" onClick={() => setMenuOpen(false)} />
               <MobileLink to="/account/wishlist" icon={Heart} label="Wishlist" onClick={() => setMenuOpen(false)} />
               <MobileLink to="/account/notifications" icon={Bell} label="Notifications" onClick={() => setMenuOpen(false)} />
               {isAdmin && <MobileLink to="/admin" icon={ShieldCheck} label="Admin dashboard" onClick={() => setMenuOpen(false)} />}
@@ -421,18 +477,28 @@ export function Header() {
                   setMenuOpen(false)
                   await handleSignOut()
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-small text-danger transition-colors hover:bg-danger-soft/40"
+                className="flex w-full items-center gap-2.5 rounded-btn px-2.5 py-2.5 text-small text-danger transition-colors hover:bg-danger-soft/60"
               >
                 <SignOut size={18} /> Sign out
               </button>
             </>
           ) : (
-            <MobileLink to="/contact" icon={EnvelopeSimple} label="Contact support" onClick={() => setMenuOpen(false)} />
+            <>
+              <MobileLink to="/cart" icon={ShoppingCart} label="My cart" onClick={() => setMenuOpen(false)} />
+              <MobileLink to="/account/orders" icon={Truck} label="Track an order" onClick={() => setMenuOpen(false)} />
+              <MobileLink to="/contact" icon={EnvelopeSimple} label="Support" onClick={() => setMenuOpen(false)} />
+            </>
           )}
-          <div className="my-2 border-t border-line" />
-          <MobileLink to="/services" icon={Wrench} label="Services" onClick={() => setMenuOpen(false)} />
-          <MobileLink to="/about" icon={ShieldCheck} label="About Elumaka" onClick={() => setMenuOpen(false)} />
-          <MobileLink to="/contact" icon={Phone} label="Contact us" onClick={() => setMenuOpen(false)} />
+
+          <div className="mt-4 border-t border-line px-1 pt-4 text-caption text-muted">
+            <p className="flex items-center gap-2">
+              <Phone size={14} />
+              <a href={`tel:${settings.phone}`} className="tnum hover:text-ink">
+                {settings.phone}
+              </a>
+            </p>
+            <p className="mt-1.5">{settings.support_hours}</p>
+          </div>
         </nav>
       </Drawer>
     </header>
@@ -444,7 +510,7 @@ function MenuLink({ to, icon: Icon, label }) {
     <Link
       to={to}
       role="menuitem"
-      className="flex items-center gap-2.5 px-4 py-2.5 text-small text-body transition-all hover:bg-mint hover:text-brand-dark hover:pl-5"
+      className="flex items-center gap-2.5 px-4 py-2.5 text-small text-body transition-colors hover:bg-mint hover:text-ink"
     >
       <Icon size={17} /> {label}
     </Link>
@@ -456,9 +522,25 @@ function MobileLink({ to, icon: Icon, label, onClick }) {
     <Link
       to={to}
       onClick={onClick}
-      className="flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-small text-body transition-all hover:bg-mint hover:text-brand-dark"
+      className="flex items-center gap-2.5 rounded-btn px-2.5 py-2.5 text-small text-body transition-colors hover:bg-mint hover:text-ink"
     >
       <Icon size={18} /> {label}
     </Link>
+  )
+}
+
+export function BackToTop({ className }) {
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label="Back to top"
+      className={cn(
+        'flex h-9 w-9 items-center justify-center rounded-full border border-cream/30 text-cream transition-colors hover:border-gold hover:bg-gold hover:text-brand-deep',
+        className,
+      )}
+    >
+      <ArrowRight size={16} weight="bold" className="-rotate-90" />
+    </button>
   )
 }

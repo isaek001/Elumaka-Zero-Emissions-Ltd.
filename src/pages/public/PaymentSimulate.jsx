@@ -162,7 +162,7 @@ export default function PaymentSimulate() {
   return (
     <div className="page-container py-6 md:py-10">
       <div className="mx-auto max-w-lg">
-        <div className="mb-3 rounded-card border border-warning/30 bg-warning-soft/70 px-4 py-2.5 text-center text-caption text-[#78350f]">
+        <div className="mb-3 rounded-card border border-warning/30 bg-warning-soft/70 px-4 py-2.5 text-center text-caption text-warning">
           <strong className="font-semibold">Development gateway simulator.</strong> No real money moves here. In
           production you would be on the secure {providerName} checkout page.
         </div>

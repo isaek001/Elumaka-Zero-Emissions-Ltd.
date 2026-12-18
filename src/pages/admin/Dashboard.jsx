@@ -36,8 +36,8 @@ import { ErrorState, EmptyState } from '../../components/ui/States'
 import { formatNaira, formatNairaCompact, formatNumber, resolveDateRange } from '../../lib/utils'
 import { BATCH_STATUS } from '../../lib/constants'
 
-const PIE_COLORS = ['#16a34a', '#86efac', '#d97706', '#2563eb', '#dc2626']
-const CHART_COLORS = ['#16a34a', '#0ea5e9', '#d97706', '#dc2626', '#64748b', '#7c3aed']
+const PIE_COLORS = ['#26231f', '#d9b98a', '#7a5f38', '#3d5d78', '#a13c32']
+const CHART_COLORS = ['#26231f', '#d9b98a', '#7a5f38', '#3d5d78', '#a13c32', '#3c6b48']
 
 function ChartTooltip({ active, payload, label, money = true }) {
   if (!active || !payload?.length) return null
@@ -208,21 +208,21 @@ export default function Dashboard() {
                     <AreaChart data={salesData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                       <defs>
                         <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#16a34a" stopOpacity={0.28} />
-                          <stop offset="100%" stopColor="#16a34a" stopOpacity={0.02} />
+                          <stop offset="0%" stopColor="#7a5f38" stopOpacity={0.28} />
+                          <stop offset="100%" stopColor="#7a5f38" stopOpacity={0.02} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#ddd6c9" vertical={false} />
                       <XAxis
                         dataKey="label"
-                        tick={{ fontSize: 11, fill: '#64748b' }}
+                        tick={{ fontSize: 11, fill: '#7b756b' }}
                         tickLine={false}
-                        axisLine={{ stroke: '#e2e8f0' }}
+                        axisLine={{ stroke: '#ddd6c9' }}
                         minTickGap={24}
                       />
                       <YAxis
                         tickFormatter={(value) => formatNairaCompact(value)}
-                        tick={{ fontSize: 11, fill: '#64748b' }}
+                        tick={{ fontSize: 11, fill: '#7b756b' }}
                         tickLine={false}
                         axisLine={false}
                         width={54}
@@ -232,7 +232,7 @@ export default function Dashboard() {
                         type="monotone"
                         dataKey="revenue"
                         name="Revenue"
-                        stroke="#16a34a"
+                        stroke="#7a5f38"
                         strokeWidth={2}
                         fill="url(#revenueFill)"
                       />
@@ -337,10 +337,10 @@ export default function Dashboard() {
                   <div className="h-[160px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={inventoryData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} axisLine={{ stroke: '#e2e8f0' }} />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} axisLine={false} />
-                        <Tooltip content={<ChartTooltip money={false} />} cursor={{ fill: 'rgba(22,163,74,0.06)' }} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#ddd6c9" vertical={false} />
+                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#7b756b' }} tickLine={false} axisLine={{ stroke: '#ddd6c9' }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#7b756b' }} tickLine={false} axisLine={false} />
+                        <Tooltip content={<ChartTooltip money={false} />} cursor={{ fill: 'rgba(122,95,56,0.07)' }} />
                         <Bar dataKey="value" name="Products" radius={[6, 6, 0, 0]} maxBarSize={48}>
                           {inventoryData.map((entry) => (
                             <Cell key={entry.name} fill={entry.color} />

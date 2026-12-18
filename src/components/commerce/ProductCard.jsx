@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Heart, ShoppingCart, CircleNotch, ArrowUpRight, Star } from '@phosphor-icons/react'
+import { Heart, ShoppingCart, CircleNotch, ArrowUpRight } from '@phosphor-icons/react'
 import { cn, discountPercent } from '../../lib/utils'
 import { ProductImage, PriceTag, RatingStars } from './Primitives'
 import { useAddToCart } from '../../hooks/useAddToCart'
@@ -47,38 +47,37 @@ export function ProductCard({ product, className, compact = false }) {
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white',
-        'transition-all duration-200 ease-out',
-        'hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_8px_30px_rgba(15,23,42,0.08)]',
+        'group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-white',
+        'transition-[border-color,transform] duration-300 ease-out hover:border-ink/45',
         className,
       )}
     >
       {/* Image */}
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden border-b border-line bg-paper">
         <Link to={`/product/${product.slug}`} className="block" tabIndex={-1} aria-hidden="true">
-          <div className="img-zoom aspect-square w-full bg-surface">
+          <div className="img-zoom aspect-square w-full">
             <ProductImage
               src={image}
               alt={product.images?.[0]?.alt || product.name}
-              className="h-full w-full object-contain p-3 md:p-4"
+              className={cn('h-full w-full bg-paper', compact ? 'p-3' : 'p-5 md:p-7')}
             />
           </div>
         </Link>
 
         {/* Badges */}
-        <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
+        <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">
           {discount > 0 && (
-            <span className="rounded-lg bg-brand px-2 py-0.5 text-[11px] font-bold text-white shadow-sm animate-bounce-in">
+            <span className="rounded-full bg-gold px-2.5 py-1 text-[10.5px] font-bold uppercase leading-none tracking-[0.06em] text-brand-deep">
               -{discount}%
             </span>
           )}
           {product.is_featured && (
-            <span className="rounded-lg border border-brand/15 bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-brand-dark shadow-sm backdrop-blur-sm">
+            <span className="rounded-full border border-line bg-paper/95 px-2.5 py-1 text-[10.5px] font-semibold uppercase leading-none tracking-[0.08em] text-ink">
               Featured
             </span>
           )}
           {outOfStock && (
-            <span className="rounded-lg bg-ink/85 px-2 py-0.5 text-[11px] font-semibold text-white shadow-sm">
+            <span className="rounded-full bg-ink px-2.5 py-1 text-[10.5px] font-semibold uppercase leading-none tracking-[0.06em] text-cream">
               Out of stock
             </span>
           )}
@@ -91,49 +90,49 @@ export function ProductCard({ product, className, compact = false }) {
           aria-label={wished ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
           aria-pressed={wished}
           className={cn(
-            'absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full border bg-white/95 shadow-sm',
+            'absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border bg-paper/95',
             'transition-all duration-200',
             wished
-              ? 'border-danger/30 text-danger scale-110'
-              : 'border-line text-body opacity-0 group-hover:opacity-100 hover:border-danger/40 hover:text-danger hover:scale-110',
+              ? 'border-danger/40 text-danger'
+              : 'border-line text-body hover:border-ink hover:text-ink md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100',
           )}
         >
           {wishPending === product.id ? (
             <CircleNotch size={16} className="animate-spin" />
           ) : (
-            <Heart size={17} weight={wished ? 'fill' : 'regular'} />
+            <Heart size={16} weight={wished ? 'fill' : 'regular'} />
           )}
         </button>
 
-        {/* Quick view overlay on hover */}
-        <div className="absolute inset-x-0 bottom-0 flex translate-y-full justify-center pb-3 transition-transform duration-300 group-hover:translate-y-0">
+        {/* Quick view on hover (desktop) */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden justify-center pb-3 md:flex md:translate-y-full md:transition-transform md:duration-300 md:group-hover:translate-y-0">
           <Link
             to={`/product/${product.slug}`}
-            className="flex items-center gap-1.5 rounded-lg bg-white/95 px-3.5 py-1.5 text-[12px] font-semibold text-ink shadow-dropdown backdrop-blur-sm transition-all hover:bg-brand hover:text-white"
+            className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-paper px-4 py-2 text-[11.5px] font-semibold text-ink shadow-sm transition-colors hover:bg-ink hover:text-cream"
           >
-            Quick view <ArrowUpRight size={13} weight="bold" />
+            View product <ArrowUpRight size={13} weight="bold" />
           </Link>
         </div>
       </div>
 
       {/* Content */}
-      <div className={cn('flex flex-1 flex-col p-3', compact ? 'gap-1' : 'gap-1.5 md:p-4')}>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted">
+      <div className={cn('flex flex-1 flex-col', compact ? 'p-3.5' : 'p-4 md:p-[18px]')}>
+        <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">
           {product.brand}
           {product.model ? <span className="font-normal normal-case tracking-normal"> · {product.model}</span> : null}
         </p>
 
-        <h3 className="line-clamp-2 min-h-[2.6em] text-product font-medium leading-snug text-ink">
+        <h3 className="mt-1.5 line-clamp-2 min-h-[2.7em] font-display text-[15px] font-semibold leading-[1.35] tracking-[-0.015em] text-ink">
           <Link to={`/product/${product.slug}`} className="transition-colors hover:text-brand-dark">
             {product.name}
           </Link>
         </h3>
 
         {product.review_count > 0 && (
-          <RatingStars value={product.rating_average} count={product.review_count} size={13} />
+          <RatingStars value={product.rating_average} count={product.review_count} size={12} className="mt-1.5" />
         )}
 
-        <div className="mt-auto pt-2.5">
+        <div className="mt-auto pt-3">
           <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="md" />
 
           <p
@@ -161,11 +160,11 @@ export function ProductCard({ product, className, compact = false }) {
             onClick={onAdd}
             disabled={outOfStock || adding}
             className={cn(
-              'mt-3 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-[13px] font-semibold',
-              'transition-all duration-200',
+              'mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-btn border text-[12.5px] font-semibold tracking-[0.01em]',
+              'transition-colors duration-200',
               outOfStock
-                ? 'cursor-not-allowed border border-line bg-surface text-muted'
-                : 'bg-brand text-white hover:bg-brand-dark hover:shadow-[0_4px_12px_rgba(22,163,74,0.3)] active:scale-[0.98] active:bg-brand-deep',
+                ? 'cursor-not-allowed border-line bg-paper text-muted'
+                : 'border-ink/35 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-cream active:bg-brand-deep',
             )}
           >
             {adding ? (
@@ -189,14 +188,8 @@ export function ProductGrid({ products, className, compact = false }) {
         className,
       )}
     >
-      {products.map((product, index) => (
-        <div
-          key={product.id}
-          className="animate-slide-up"
-          style={{ animationDelay: `${index * 0.05}s` }}
-        >
-          <ProductCard product={product} compact={compact} />
-        </div>
+      {products.map((product) => (
+        <ProductCard key={product.id} product={product} compact={compact} />
       ))}
     </div>
   )

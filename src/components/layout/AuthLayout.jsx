@@ -12,77 +12,81 @@ const HIGHLIGHTS = [
 
 /**
  * Split-screen authentication shell.
- * Left: brand story on a calm mint surface. Right: one focused task.
+ * Left: editorial brand panel over dusk photography. Right: one focused task.
  * On smaller screens the brand panel collapses into a compact top bar.
  */
 export function AuthLayout({ title, description, children, footer }) {
   return (
-    <div className="min-h-screen bg-white">
-      <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="min-h-screen bg-paper">
+      <div className="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         {/* Brand panel */}
-        <aside className="relative hidden overflow-hidden border-r border-brand/10 bg-gradient-to-br from-mint via-mint to-soft/60 p-10 lg:flex lg:flex-col xl:p-12">
+        <aside className="relative hidden overflow-hidden bg-night p-10 text-cream lg:flex lg:flex-col xl:p-14">
+          <img
+            src="/hero-dusk.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-[#14110e]/72" aria-hidden="true" />
           <div
-            className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-fresh/20 blur-3xl"
+            className="absolute inset-0 bg-gradient-to-b from-[#14110e]/70 via-[#14110e]/35 to-[#14110e]/95"
             aria-hidden="true"
           />
+
           <div className="relative z-10">
-            <Logo size="lg" showTagline />
+            <Logo size="lg" tone="light" />
           </div>
 
-          <div className="relative z-10 my-auto max-w-[470px] py-8">
-            <p className="eyebrow mb-2">Elumaka Zero Emissions Ltd.</p>
-            <h2 className="text-[32px] font-bold leading-[1.12] tracking-[-0.025em] text-brand-deep xl:text-[38px]">
-              Solar power you can plan around.
+          <div className="relative z-10 my-auto max-w-[500px] py-10">
+            <p className="eyebrow-light mb-4">Elumaka Zero Emissions Ltd.</p>
+            <h2 className="font-display text-[38px] font-semibold leading-[0.98] tracking-[-0.045em] text-cream xl:text-[52px]">
+              Solar power you
+              <br />
+              can plan around.
             </h2>
-            <p className="mt-3 text-md leading-relaxed text-body">
+            <p className="mt-5 max-w-md text-[14.5px] leading-relaxed text-cream/75">
               Shop verified panels, inverters and batteries, pay securely, and follow every unit from approval to
               collection.
             </p>
 
-            <div className="mt-6 overflow-hidden rounded-panel border border-white bg-white p-1.5 shadow-card">
-              <img
-                src="/hero-solar.jpg"
-                alt="Aerial view of a utility-scale solar power plant"
-                className="aspect-[16/9] w-full rounded-[10px] object-cover"
-                width="1280"
-                height="720"
-              />
-            </div>
-
-            <ul className="mt-6 space-y-2.5">
+            <ul className="mt-8 space-y-3 border-t border-cream/15 pt-7">
               {HIGHLIGHTS.map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-start gap-2.5 text-small text-brand-deep">
-                  <Icon size={18} weight="fill" className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+                <li key={text} className="flex items-start gap-3 text-small text-cream/85">
+                  <Icon size={18} weight="fill" className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
                   <span>{text}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <p className="relative z-10 text-caption text-body">
+          <p className="relative z-10 text-caption text-cream/50">
             Reliable solar equipment and installation services across Nigeria.
           </p>
         </aside>
 
         {/* Form panel */}
         <div className="flex min-h-screen flex-col">
-          <div className="flex items-center justify-between border-b border-line px-5 py-3.5 lg:hidden">
+          <div className="flex items-center justify-between border-b border-line bg-paper px-5 py-3.5 lg:hidden">
             <Logo />
             <Link
               to="/"
-              className="inline-flex h-9 items-center gap-1.5 rounded-btn px-2.5 text-small font-medium text-body hover:bg-surface hover:text-brand-dark"
+              className="inline-flex h-9 items-center gap-1.5 rounded-btn px-2.5 text-small font-medium text-body hover:bg-mint hover:text-ink"
             >
               <ArrowLeft size={16} /> Store
             </Link>
           </div>
 
-          <main className="flex flex-1 items-center justify-center px-5 py-8 sm:px-8 lg:px-12">
+          <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8 lg:px-12">
             <div className="w-full max-w-[430px]">
-              <div className="mb-6">
-                <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[28px]">
+              <div className="mb-7">
+                <p className="eyebrow mb-3 inline-flex items-center gap-2.5">
+                  <span className="h-px w-6 bg-brand-dark" aria-hidden="true" />
+                  Account access
+                </p>
+                <h1 className="font-display text-[30px] font-semibold leading-[1.02] tracking-[-0.04em] text-ink sm:text-[36px]">
                   {title}
                 </h1>
-                {description && <p className="mt-1.5 text-small leading-relaxed text-body">{description}</p>}
+                {description && <p className="mt-2.5 text-small leading-relaxed text-body">{description}</p>}
               </div>
               {children}
               {footer && <div className="mt-6 text-small text-body">{footer}</div>}
@@ -90,11 +94,11 @@ export function AuthLayout({ title, description, children, footer }) {
           </main>
 
           <div className="border-t border-line px-5 py-4 text-center text-caption text-muted">
-            <Link to="/" className="hover:text-brand-dark">
+            <Link to="/" className="hover:text-ink">
               Return to storefront
             </Link>
             <span className="mx-2 text-line-strong">|</span>
-            <Link to="/contact" className="hover:text-brand-dark">
+            <Link to="/contact" className="hover:text-ink">
               Need help?
             </Link>
           </div>
@@ -139,7 +143,9 @@ export function RequireAdmin({ children }) {
     if (isStaff) {
       return (
         <div className="page-container py-16 text-center">
-          <h1 className="text-[24px] font-bold text-ink">Administrator access required</h1>
+          <h1 className="font-display text-[28px] font-semibold tracking-[-0.03em] text-ink">
+            Administrator access required
+          </h1>
           <p className="mx-auto mt-2 max-w-md text-small text-body">
             This section is limited to administrators. As a collection officer you can work from the pickup and
             collection desk.
@@ -147,13 +153,13 @@ export function RequireAdmin({ children }) {
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <Link
               to="/admin/pickup"
-              className="inline-flex h-11 items-center rounded-btn bg-brand px-4 text-small font-semibold text-white hover:bg-brand-dark"
+              className="inline-flex h-11 items-center rounded-btn bg-brand px-5 text-small font-semibold text-cream hover:bg-brand-dark"
             >
               Open the pickup desk
             </Link>
             <Link
               to="/account"
-              className="inline-flex h-11 items-center rounded-btn border border-line bg-white px-4 text-small font-semibold text-brand-dark hover:border-brand"
+              className="inline-flex h-11 items-center rounded-btn border border-line bg-white px-5 text-small font-semibold text-ink hover:border-ink"
             >
               Return to my account
             </Link>
@@ -163,14 +169,16 @@ export function RequireAdmin({ children }) {
     }
     return (
       <div className="page-container py-16 text-center">
-        <h1 className="text-[24px] font-bold text-ink">Administrator access required</h1>
+        <h1 className="font-display text-[28px] font-semibold tracking-[-0.03em] text-ink">
+          Administrator access required
+        </h1>
         <p className="mx-auto mt-2 max-w-md text-small text-body">
           Your account does not have permission to view the administration area. If you believe this is an error,
           contact the platform administrator.
         </p>
         <Link
           to="/account"
-          className="mt-5 inline-flex h-11 items-center rounded-btn bg-brand px-4 text-small font-semibold text-white hover:bg-brand-dark"
+          className="mt-5 inline-flex h-11 items-center rounded-btn bg-brand px-5 text-small font-semibold text-cream hover:bg-brand-dark"
         >
           Return to my account
         </Link>
@@ -196,13 +204,15 @@ export function RequireStaff({ children }) {
   if (!isStaff) {
     return (
       <div className="page-container py-16 text-center">
-        <h1 className="text-[24px] font-bold text-ink">Authorised staff access required</h1>
+        <h1 className="font-display text-[28px] font-semibold tracking-[-0.03em] text-ink">
+          Authorised staff access required
+        </h1>
         <p className="mx-auto mt-2 max-w-md text-small text-body">
           Collection operations are limited to administrators and collection officers.
         </p>
         <Link
           to="/account"
-          className="mt-5 inline-flex h-11 items-center rounded-btn bg-brand px-4 text-small font-semibold text-white hover:bg-brand-dark"
+          className="mt-5 inline-flex h-11 items-center rounded-btn bg-brand px-5 text-small font-semibold text-cream hover:bg-brand-dark"
         >
           Return to my account
         </Link>
