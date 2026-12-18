@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Local env files (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Local reference / tooling artefacts
+.videoref/
+.agents/
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Supabase local CLI
+supabase/.temp/
+supabase/.branches/
