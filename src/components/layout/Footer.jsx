@@ -57,7 +57,7 @@ export function Footer() {
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-soft">
               <ShieldCheck size={13} weight="fill" />
             </span>
-            Verified Paystack &amp; Monnify payments
+            Verified Paystack payments
           </div>
 
           {socials.length > 0 && (

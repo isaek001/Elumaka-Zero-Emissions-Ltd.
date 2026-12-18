@@ -18,7 +18,6 @@ import { getAuthedUser, serviceClient, userHasRole } from '../_shared/supabase.t
 import { logActivity } from '../_shared/activity.ts'
 import {
   isProvider,
-  monnifyVerify,
   paystackVerify,
   type ProviderVerifyResult,
 } from '../_shared/providers.ts'
@@ -85,13 +84,8 @@ Deno.serve(async (req) => {
       return json({ error: 'Unsupported payment provider.' }, 400)
     }
 
-    // 5. Ask the provider what actually happened.
-    let result: ProviderVerifyResult
-    if (payment.provider === 'paystack') {
-      result = await paystackVerify(payment.reference)
-    } else {
-      result = await monnifyVerify(payment.reference, payment.provider_reference ?? null)
-    }
+    // 5. Ask Paystack what actually happened.
+    const result: ProviderVerifyResult = await paystackVerify(payment.reference)
 
     if (result.state === 'pending') {
       return json({

@@ -14,7 +14,6 @@ export const ROLE_LABELS = {
 
 export const PAYMENT_PROVIDERS = [
   { id: 'paystack', name: 'Paystack', description: 'Cards, bank transfer and USSD via Paystack.' },
-  { id: 'monnify', name: 'Monnify', description: 'Cards and bank transfer via Monnify.' },
 ]
 
 export const PAYMENT_STATUS = {

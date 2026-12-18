@@ -21,7 +21,7 @@ import { EmptyState, ErrorState, Spinner } from '../../components/ui/States'
 
 /**
  * Development-only payment gateway simulator.
- * In production, Paystack / Monnify host their own checkout page and return to
+ * In production, Paystack hosts its own checkout page and returns to
  * /payment/callback for server-side verification.
  */
 export default function PaymentSimulate() {
@@ -110,7 +110,7 @@ export default function PaymentSimulate() {
         <EmptyState
           icon={LockKey}
           title="Simulation is only available in development mode"
-          description="Live payments are completed on the Paystack or Monnify checkout page and verified by the payment callback."
+          description="Live payments are completed on the Paystack checkout page and verified by the payment callback."
           action={
             <Button to="/account/orders" icon={ArrowLeft}>
               Back to my orders
@@ -154,7 +154,7 @@ export default function PaymentSimulate() {
     )
   }
 
-  const providerName = data.provider === 'monnify' ? 'Monnify' : 'Paystack'
+  const providerName = 'Paystack'
   const paid = outcome?.kind === 'success' || data.status === 'paid'
   const failed = outcome?.kind === 'failed' || data.status === 'failed'
   const orderId = outcome?.result?.orderId ?? data.order?.id

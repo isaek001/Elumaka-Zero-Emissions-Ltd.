@@ -427,7 +427,7 @@ create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references public.orders (id) on delete cascade,
   user_id uuid references public.profiles (id) on delete set null,
-  provider text not null check (provider in ('paystack', 'monnify')),
+  provider text not null check (provider in ('paystack')),
   reference text not null unique,
   amount numeric(14, 2) not null check (amount >= 0),
   currency text not null default 'NGN' check (currency = 'NGN'),

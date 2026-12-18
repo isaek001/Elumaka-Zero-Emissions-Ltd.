@@ -71,7 +71,7 @@ const REPORTS = [
   {
     id: 'payments',
     label: 'Payments',
-    description: 'All payment attempts made through Paystack and Monnify in the selected period.',
+    description: 'All payment attempts made through Paystack in the selected period.',
     dated: true,
     totalKey: 'amount',
     totalLabel: 'Total of all attempts',

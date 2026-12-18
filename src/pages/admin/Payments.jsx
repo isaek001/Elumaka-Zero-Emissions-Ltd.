@@ -41,7 +41,7 @@ export default function Payments() {
     <div>
       <PageHeader
         title="Payments"
-        description="Every Paystack and Monnify attempt. Only transactions verified on the backend are treated as paid."
+        description="Every Paystack attempt. Only transactions verified on the backend are treated as paid."
       />
 
       <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">

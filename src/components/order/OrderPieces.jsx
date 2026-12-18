@@ -128,11 +128,11 @@ export function StageIcon({ stage, size = 18, className }) {
 }
 
 export function PaymentProviderTag({ provider }) {
-  const isPaystack = String(provider).toLowerCase() === 'paystack'
+  const label = String(provider || '').toLowerCase() === 'paystack' ? 'Paystack' : String(provider || 'Paystack')
   return (
     <span className="inline-flex items-center gap-1.5 text-caption text-body">
       <CreditCard size={14} aria-hidden="true" />
-      {isPaystack ? 'Paystack' : 'Monnify'}
+      {label}
     </span>
   )
 }

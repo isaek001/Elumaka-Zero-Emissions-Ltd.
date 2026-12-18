@@ -75,7 +75,7 @@ export const checkoutSchema = z.object({
   address: z.string().trim().optional().or(z.literal('')),
   collectionLocation: z.string().trim().optional().or(z.literal('')),
   notes: z.string().trim().max(500, 'Keep instructions under 500 characters').optional().or(z.literal('')),
-  paymentProvider: z.enum(['paystack', 'monnify']),
+  paymentProvider: z.enum(['paystack']),
   couponCode: z.string().trim().optional().or(z.literal('')),
 }).superRefine((data, ctx) => {
   if (data.fulfilmentMethod === 'delivery' && (!data.address || data.address.length < 8)) {

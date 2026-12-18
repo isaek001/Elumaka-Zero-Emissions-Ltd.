@@ -1,6 +1,6 @@
 # Elumaka Zero Emissions Ltd. — Solar E-Commerce & Business Management Platform
 
-A complete solar storefront and back-office workspace for **Elumaka Zero Emissions Ltd.**, built with **React + Vite**, **Tailwind CSS v4**, **Supabase**, and **Paystack / Monnify**.
+A complete solar storefront and back-office workspace for **Elumaka Zero Emissions Ltd.**, built with **React + Vite**, **Tailwind CSS v4**, **Supabase**, and **Paystack**.
 
 Customers can browse the catalogue, search and filter products, manage a cart and wishlist, check out with delivery or collection-hub pickup, pay online, and follow every unit they buy from approval to handover — including partial shipments across multiple batches. Administrators manage the catalogue, stock, orders, payments, shipping batches, collections, reports, settings and activity logs. Collection officers work a focused pickup-and-collection desk.
 
@@ -137,22 +137,18 @@ supabase secrets set \
   SUPABASE_ANON_KEY=<anon-public-key> \
   SUPABASE_SERVICE_ROLE_KEY=<service-role-key> \
   PAYSTACK_SECRET_KEY=<paystack-secret> \
-  MONNIFY_API_KEY=<monnify-api-key> \
-  MONNIFY_SECRET_KEY=<monnify-secret-key> \
-  MONNIFY_CONTRACT_CODE=<monnify-contract-code> \
-  MONNIFY_BASE_URL=https://api.monnify.com \
   SITE_URL=https://<your-storefront-domain>
 ```
 
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically in hosted Supabase; listing them is harmless. `MONNIFY_BASE_URL` defaults to `https://api.monnify.com` if omitted. `SITE_URL` (or `APP_URL`) is only a fallback for payment callbacks. `PAYSTACK_PUBLIC_KEY` is documented in `.env.example` for completeness; the current functions authorize entirely with secret keys.
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically in hosted Supabase; listing them is harmless. `SITE_URL` (or `APP_URL`) is only a fallback for payment callbacks. `PAYSTACK_PUBLIC_KEY` is documented in `.env.example` for completeness; the current functions authorize entirely with secret keys.
 
 ### 5. Deploy the Edge Functions
 
 | Function | Auth | Env vars used | Purpose |
 | --- | --- | --- | --- |
-| `payment-initialize` | Caller JWT (order must belong to caller or caller is admin) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PAYSTACK_SECRET_KEY` or `MONNIFY_API_KEY` + `MONNIFY_SECRET_KEY` + `MONNIFY_CONTRACT_CODE`, `MONNIFY_BASE_URL`, `SITE_URL`/`APP_URL` | Creates a pending payment with a fresh `ELM-<PROVIDER>-<timestamp>-<suffix>` reference and returns `{ reference, provider, amount, authorization_url, mode: 'live' }` |
+| `payment-initialize` | Caller JWT (order must belong to caller or caller is admin) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PAYSTACK_SECRET_KEY`, `SITE_URL`/`APP_URL` | Creates a pending payment with a fresh `ELM-PAYSTACK-<timestamp>-<suffix>` reference and returns `{ reference, provider, amount, authorization_url, mode: 'live' }` |
 | `payment-verify` | Caller JWT (owner or admin) | same + `SITE_URL`/`APP_URL` | Confirms a payment with the provider, checks currency, amount (0.5 NGN tolerance) and ownership, then calls `settle_payment` or `fail_payment`; returns `{ status: 'paid', orderId, alreadyProcessed? }`, `{ status: 'pending', … }` or `{ error }` |
-| `payment-webhook` | Provider signature (`--no-verify-jwt`) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PAYSTACK_SECRET_KEY`, `MONNIFY_SECRET_KEY` | Verifies `x-paystack-signature` or `monnify-signature` as HMAC-SHA512 over the raw body, handles `charge.success` / `charge.failed` / `charge.reversed` and Monnify transaction events, settles or fails idempotently and logs the outcome |
+| `payment-webhook` | Provider signature (`--no-verify-jwt`) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PAYSTACK_SECRET_KEY` | Verifies `x-paystack-signature` as HMAC-SHA512 over the raw body, handles `charge.success` / `charge.failed` / `charge.reversed`, settles or fails idempotently and logs the outcome |
 | `admin-set-role` | Caller JWT + admin role | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Body `{ userId, role }`; forbids self-demotion and calls `set_user_role` |
 
 Deploy:
@@ -183,7 +179,7 @@ The production bundle splits vendor, chart and export (PDF/Excel) code into sepa
 ## How payments settle
 
 1. Checkout calls `place_order` (server-side pricing, stock reservation, coupon validation) and then `payments.initialize(orderId, provider)`.
-2. `payment-initialize` re-checks the caller's ownership of the order and creates a fresh pending `payments` row with a unique reference before requesting a hosted checkout URL from Paystack or Monnify.
+2. `payment-initialize` re-checks the caller's ownership of the order and creates a fresh pending `payments` row with a unique reference before requesting a hosted checkout URL from Paystack.
 3. The customer pays on the provider's page and returns to `/payment/callback?reference=...`.
 4. `/payment/callback` calls `payment-verify`, which asks the provider for the authoritative status and confirms amount, currency and ownership before settling.
 5. `payment-webhook` independently receives provider events and calls the same idempotent `settle_payment` / `fail_payment` RPCs. Replays, mismatched providers and unknown references are acknowledged and logged without double-crediting an order.
@@ -338,7 +334,7 @@ Before launch, confirm the attribution and licence for the four placeholder phot
 
 1. Apply all four migrations to a fresh Supabase project and verify RLS is enabled on every table.
 2. Set Edge Function secrets and deploy the four functions (`payment-webhook` with `--no-verify-jwt`).
-3. Register the webhook URL in both Paystack and Monnify dashboards and test a live sandbox payment end to end, including a failed attempt and a webhook replay.
+3. Register the webhook URL in the Paystack dashboard and test a live sandbox payment end to end, including a failed attempt and a webhook replay.
 4. Create the real administrator account, then promote staff roles; remove or do not create the demo accounts in production.
 5. Replace sample prices, specifications, phone numbers, addresses and FAQs with verified company data; confirm image licences above.
 6. Configure the storefront domain in `VITE_SITE_URL` and the providers' callback settings, then run `npm run build`.

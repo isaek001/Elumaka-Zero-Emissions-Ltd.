@@ -246,7 +246,7 @@ export default function OrderDetail() {
                   <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <div className="min-w-0">
                       <p className="text-small font-medium text-ink">
-                        {payment.provider === 'paystack' ? 'Paystack' : 'Monnify'} ·{' '}
+                        {payment.provider === 'paystack' ? 'Paystack' : payment.provider} ·{' '}
                         <span className="font-mono text-caption">{payment.reference}</span>
                       </p>
                       <p className="text-caption text-muted">

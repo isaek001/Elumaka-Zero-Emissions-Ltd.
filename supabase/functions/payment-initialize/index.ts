@@ -2,7 +2,7 @@
 // Edge Function: payment-initialize
 //
 // Starts (or retries) a payment for one of the caller's own unpaid orders.
-// Body: { orderId, provider: 'paystack' | 'monnify', callbackUrl }
+// Body: { orderId, provider: 'paystack', callbackUrl }
 // Returns: { reference, provider, amount, authorization_url, mode: 'live' }
 //
 // The caller's Supabase JWT is verified first. The order and amount are read
@@ -23,7 +23,6 @@ import { getAuthedUser, serviceClient } from '../_shared/supabase.ts'
 import { logActivity } from '../_shared/activity.ts'
 import {
   isProvider,
-  monnifyInitialize,
   paystackInitialize,
   providerConfigured,
 } from '../_shared/providers.ts'
@@ -72,7 +71,7 @@ Deno.serve(async (req) => {
     const orderId = typeof body.orderId === 'string' ? body.orderId.trim() : ''
     const provider = body.provider
     if (!isProvider(provider)) {
-      return json({ error: 'Choose a payment provider: paystack or monnify.' }, 400)
+      return json({ error: 'Paystack is the only supported payment provider.' }, 400)
     }
     if (!UUID_RE.test(orderId)) {
       return json({ error: 'Order not found.' }, 404)
@@ -112,15 +111,7 @@ Deno.serve(async (req) => {
 
     // 3. Make sure the provider is configured on the server.
     if (!providerConfigured(provider)) {
-      return json(
-        {
-          error:
-            provider === 'paystack'
-              ? 'Paystack is not configured on the server yet.'
-              : 'Monnify is not configured on the server yet.',
-        },
-        500,
-      )
+      return json({ error: 'Paystack is not configured on the server yet.' }, 500)
     }
 
     const customerEmail = String(order.customer_email || user.email || '').trim()
@@ -142,10 +133,7 @@ Deno.serve(async (req) => {
       metadata: { order_id: order.id, order_number: order.order_number, user_id: user.id },
     }
 
-    const initialized =
-      provider === 'paystack'
-        ? await paystackInitialize(input)
-        : await monnifyInitialize(input)
+    const initialized = await paystackInitialize(input)
 
     // 5. Persist the pending payment. Only the service role can write to
     //    public.payments.

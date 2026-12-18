@@ -103,7 +103,7 @@ export default function Home() {
 
             <ul className="mt-7 grid gap-x-5 gap-y-2.5 text-[14px] text-body sm:grid-cols-2">
               {[
-                'Verified Paystack & Monnify payments',
+                'Verified Paystack payments',
                 'Real stock levels before you pay',
                 'Batch-level shipment tracking',
                 'Collection confirmed in your account',
@@ -151,7 +151,7 @@ export default function Home() {
       <section className="border-b border-line bg-white">
         <div className="page-container grid grid-cols-2 gap-4 py-5 md:grid-cols-4 md:py-6">
           {[
-            { icon: CreditCard, title: 'Secure payments', text: 'Paystack & Monnify verified' },
+            { icon: CreditCard, title: 'Secure payments', text: 'Paystack verified' },
             { icon: Truck, title: 'Nationwide delivery', text: 'Tracked shipping batches' },
             { icon: Package, title: 'Collection points', text: 'Confirm before you travel' },
             { icon: Headphones, title: 'Expert support', text: 'Solar sizing advice included' },
@@ -422,7 +422,7 @@ export default function Home() {
               {
                 icon: Lightning,
                 title: 'Secure payments',
-                text: 'Paystack and Monnify payments are verified on the backend and recorded against your order.',
+                text: 'Paystack payments are verified on the backend and recorded against your order.',
               },
             ].map(({ icon: Icon, title, text }) => (
               <article key={title} className="group rounded-2xl border border-line bg-white p-5 hover-lift">

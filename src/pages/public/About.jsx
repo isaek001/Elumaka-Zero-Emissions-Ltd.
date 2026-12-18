@@ -70,7 +70,7 @@ export default function About() {
           </div>
           <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
             {[
-              'Verified Paystack & Monnify payments',
+              'Verified Paystack payments',
               'Batch-level shipment visibility',
               'Collection confirmed in your account',
               'Clear, written service quotations',

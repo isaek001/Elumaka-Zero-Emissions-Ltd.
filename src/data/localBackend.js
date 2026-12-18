@@ -1209,7 +1209,7 @@ export const localBackend = {
       const order = store.orders.find((o) => o.id === orderId && o.user_id === user.id)
       if (!order) throw new Error('Order not found.')
       if (order.payment_status === 'paid') throw new Error('This order has already been paid.')
-      if (!['paystack', 'monnify'].includes(provider)) throw new Error('Choose a payment provider.')
+      if (provider !== 'paystack') throw new Error('Paystack is the only supported payment provider.')
       let payment = store.payments.find((p) => p.order_id === orderId && p.status === 'pending')
       const reference = payment?.reference ?? `ELM-${provider.toUpperCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
       if (!payment) {

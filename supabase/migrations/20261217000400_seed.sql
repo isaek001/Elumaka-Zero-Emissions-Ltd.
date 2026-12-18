@@ -322,7 +322,7 @@ insert into public.site_settings (key, value) values
   ('socials', $json${"facebook": "", "instagram": "", "x": "", "linkedin": ""}$json$::jsonb),
   ('delivery_fee', to_jsonb(25000)),
   ('free_delivery_threshold', to_jsonb(1500000)),
-  ('announcement', to_jsonb('Verified payments via Paystack and Monnify · Nationwide collection points'::text)),
+  ('announcement', to_jsonb('Verified payments via Paystack · Nationwide collection points'::text)),
   ('hero', $json${
     "title": "Solar power you can plan around",
     "subtitle": "Genuine panels, inverters and batteries with clear specifications, verified payments and tracked delivery to your collection point.",
@@ -373,7 +373,7 @@ insert into public.site_settings (key, value) values
     },
     {
       "q": "Are payments verified?",
-      "a": "Every Paystack and Monnify transaction is verified on our backend before an order is marked as paid. A browser success message alone is never treated as proof of payment."
+      "a": "Every Paystack transaction is verified on our backend before an order is marked as paid. A browser success message alone is never treated as proof of payment."
     },
     {
       "q": "Is delivery available outside Lagos and Abuja?",

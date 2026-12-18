@@ -419,7 +419,7 @@ export const seedSettings = {
   socials: { facebook: '', instagram: '', x: '', linkedin: '' },
   delivery_fee: 25000,
   free_delivery_threshold: 1500000,
-  announcement: 'Verified payments via Paystack and Monnify · Nationwide collection points',
+  announcement: 'Verified payments via Paystack · Nationwide collection points',
   hero: {
     title: 'Solar power you can plan around',
     subtitle:
@@ -471,7 +471,7 @@ export const seedSettings = {
     },
     {
       q: 'Are payments verified?',
-      a: 'Every Paystack and Monnify transaction is verified on our backend before an order is marked as paid. A browser success message alone is never treated as proof of payment.',
+      a: 'Every Paystack transaction is verified on our backend before an order is marked as paid. A browser success message alone is never treated as proof of payment.',
     },
     {
       q: 'Is delivery available outside Lagos and Abuja?',
