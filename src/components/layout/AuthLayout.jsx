@@ -27,9 +27,9 @@ export function AuthLayout({ title, description, children, footer }) {
             aria-hidden="true"
             className="absolute inset-0 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-[#14110e]/72" aria-hidden="true" />
+          <div className="absolute inset-0 bg-[#0b1f17]/72" aria-hidden="true" />
           <div
-            className="absolute inset-0 bg-gradient-to-b from-[#14110e]/70 via-[#14110e]/35 to-[#14110e]/95"
+            className="absolute inset-0 bg-gradient-to-b from-[#0b1f17]/70 via-[#0b1f17]/35 to-[#0b1f17]/95"
             aria-hidden="true"
           />
 

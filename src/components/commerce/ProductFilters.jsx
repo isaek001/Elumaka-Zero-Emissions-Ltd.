@@ -138,7 +138,15 @@ export function ProductFilters({ filters, options, categories, onChange, onReset
                     key={star}
                     size={13}
                     weight={star <= rating ? 'fill' : 'regular'}
-                    className={star <= rating ? 'text-gold' : filters.minRating === rating ? 'text-cream/40' : 'text-line-strong'}
+                    className={
+                      filters.minRating === rating
+                        ? star <= rating
+                          ? 'text-gold'
+                          : 'text-cream/40'
+                        : star <= rating
+                          ? 'text-brand-dark'
+                          : 'text-line-strong'
+                    }
                   />
                 ))}
               </span>

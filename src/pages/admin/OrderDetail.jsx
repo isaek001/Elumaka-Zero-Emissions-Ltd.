@@ -218,7 +218,7 @@ export default function OrderDetail() {
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleItem(item.id)}
-                        className="mt-1 h-[18px] w-[18px] shrink-0 cursor-pointer rounded border-line-strong accent-[#26231f]"
+                        className="mt-1 h-[18px] w-[18px] shrink-0 cursor-pointer rounded border-line-strong accent-[#1f4d3c]"
                         aria-label={`Select ${item.product_name} for approval`}
                       />
                     )}

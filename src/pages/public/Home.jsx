@@ -168,13 +168,13 @@ export default function Home() {
           aria-hidden="true"
           className="absolute inset-0 h-full w-full scale-105 object-cover animate-hero-zoom"
         />
-        <div className="absolute inset-0 bg-[#15120f]/40" aria-hidden="true" />
+        <div className="absolute inset-0 bg-[#0d2119]/40" aria-hidden="true" />
         <div
-          className="absolute inset-0 bg-gradient-to-b from-[#0d1116]/65 via-transparent to-[#14110e]/92"
+          className="absolute inset-0 bg-gradient-to-b from-[#081711]/70 via-transparent to-[#0b1f17]/94"
           aria-hidden="true"
         />
         <div
-          className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#14110e]/90 via-[#14110e]/35 to-transparent"
+          className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0b1f17]/92 via-[#0b1f17]/38 to-transparent"
           aria-hidden="true"
         />
 
@@ -191,7 +191,7 @@ export default function Home() {
               <span
                 key={line}
                 className={cn(
-                  'block bg-gradient-to-b from-[#F8EBD5] via-[#EAD0A6] to-[#D2AC79] bg-clip-text text-transparent',
+                  'block bg-gradient-to-b from-[#F2FAEE] via-[#CFE6C7] to-[#9AC4A5] bg-clip-text text-transparent',
                   index === 0 ? 'animate-slide-up' : 'animate-slide-up [animation-delay:120ms]',
                 )}
               >
@@ -546,7 +546,12 @@ export default function Home() {
                         aria-hidden="true"
                       />
                     </div>
-                    <h3 className="mt-5 max-w-[13ch] font-display text-[23px] font-semibold leading-[1.05] tracking-[-0.035em] md:text-[26px]">
+                    <h3
+                      className={cn(
+                        'mt-5 max-w-[13ch] font-display text-[23px] font-semibold leading-[1.05] tracking-[-0.035em] md:text-[26px]',
+                        dark ? 'text-cream' : 'text-ink',
+                      )}
+                    >
                       {title}
                     </h3>
                     <p
@@ -582,7 +587,7 @@ export default function Home() {
       {/* ------------------------------------------------------------------ */}
       {/* 7 · CATALOGUE IMPACT — split image + 2×2 real counts               */}
       {/* ------------------------------------------------------------------ */}
-      <section className="grid bg-[#E7E1D5] lg:grid-cols-2">
+      <section className="grid bg-[#e1ebdd] lg:grid-cols-2">
         <div className="relative min-h-[280px] overflow-hidden sm:min-h-[380px] lg:min-h-[640px]">
           <img
             src="/impact-solar.jpg"
@@ -591,7 +596,7 @@ export default function Home() {
             loading="lazy"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-tr from-[#1c1408]/50 via-transparent to-[#d9b98a]/15"
+            className="absolute inset-0 bg-gradient-to-tr from-[#0c2119]/55 via-transparent to-[#b7d5a8]/20"
             aria-hidden="true"
           />
           <span className="pill pill-glass absolute bottom-5 left-5">
@@ -869,7 +874,7 @@ export default function Home() {
       {/* ------------------------------------------------------------------ */}
       {/* 13 · CTA — line-art solar CTA banner                               */}
       {/* ------------------------------------------------------------------ */}
-      <section className="relative overflow-hidden border-t border-line bg-[#EBE5D9]">
+      <section className="relative overflow-hidden border-t border-line bg-[#e3eddf]">
         <Sun
           size={560}
           weight="thin"
@@ -952,7 +957,7 @@ function TestimonialBand({ testimonials }) {
                 key={`${testimonial.name ?? 'review'}-${index}`}
                 className={cn(
                   'flex min-h-[260px] w-[84%] shrink-0 snap-start flex-col justify-between p-6 sm:w-[46%] lg:w-[31%]',
-                  dark ? 'bg-night text-cream' : 'bg-[#E9E3D7] text-ink',
+                  dark ? 'bg-night text-cream' : 'bg-[#e6efe2] text-ink',
                 )}
               >
                 <div>

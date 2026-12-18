@@ -124,7 +124,7 @@ export function Checkbox({ label, description, id, error, className, ...rest }) 
       <input
         id={inputId}
         type="checkbox"
-        className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer rounded border-line-strong accent-[#26231f] focus:ring-2 focus:ring-brand/25"
+        className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer rounded border-line-strong accent-[#1f4d3c] focus:ring-2 focus:ring-brand/25"
         {...rest}
       />
       <div className="min-w-0">

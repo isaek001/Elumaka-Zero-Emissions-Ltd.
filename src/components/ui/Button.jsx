@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils'
 
 const VARIANTS = {
   primary:
-    'bg-brand text-cream border border-brand hover:bg-brand-dark hover:border-brand-dark active:bg-[#5f4929] disabled:bg-brand/40 disabled:border-brand/30',
+    'bg-brand text-cream border border-brand hover:bg-brand-dark hover:border-brand-dark active:bg-[#173d2e] disabled:bg-brand/40 disabled:border-brand/30',
   secondary:
     'bg-white text-ink border border-line hover:border-ink/55 hover:bg-paper active:bg-mint disabled:text-muted disabled:hover:border-line',
   outline:
@@ -18,11 +18,11 @@ const VARIANTS = {
   'outline-light':
     'bg-transparent text-cream border border-cream/45 hover:border-cream hover:bg-cream hover:text-ink disabled:text-cream/50',
   danger:
-    'bg-danger text-white border border-danger hover:bg-[#883027] hover:border-[#883027] disabled:bg-danger/45',
+    'bg-danger text-white border border-danger hover:bg-[#84362d] hover:border-[#84362d] disabled:bg-danger/45',
   'danger-outline':
     'bg-white text-danger border border-danger/40 hover:bg-danger-soft disabled:text-danger/50',
   success:
-    'bg-success text-white border border-success hover:bg-[#32593c] hover:border-[#32593c] disabled:bg-success/45',
+    'bg-success text-white border border-success hover:bg-[#24573f] hover:border-[#24573f] disabled:bg-success/45',
   link: 'bg-transparent text-brand-dark border-0 hover:text-ink hover:underline px-0',
 }
 
@@ -55,9 +55,6 @@ export function Button({
 }) {
   const classes = cn(
     'inline-flex select-none items-center justify-center whitespace-nowrap font-semibold tracking-[0.01em]',
-    'transition-[background-color,border-color,color,transform] duration-200 ease-out',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream',
-    'active:translate-y-px',
     VARIANTS[variant] ?? VARIANTS.primary,
     SIZES[size] ?? SIZES.md,
     fullWidth && 'w-full',
@@ -93,14 +90,14 @@ export function Button({
 
   if (to && !disabled && !loading) {
     return (
-      <Link to={to} className={cn('group', classes)} {...rest}>
+      <Link to={to} className={cn('app-button group', classes)} {...rest}>
         {content}
       </Link>
     )
   }
   if (href) {
     return (
-      <a href={href} className={cn('group', classes)} {...rest}>
+      <a href={href} className={cn('app-button group', classes)} {...rest}>
         {content}
       </a>
     )
@@ -119,11 +116,8 @@ export function IconButton({ label, children, className, size = 'icon', ...rest 
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex items-center justify-center border border-line bg-white text-body',
-        'transition-[border-color,color,background-color] duration-200 ease-out',
+        'app-button inline-flex items-center justify-center border border-line bg-white text-body',
         'hover:border-ink hover:text-ink',
-        'active:translate-y-px',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2',
         SIZES[size],
         className,
       )}

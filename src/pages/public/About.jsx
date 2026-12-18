@@ -38,9 +38,9 @@ export default function About() {
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-[#14110e]/70" aria-hidden="true" />
+        <div className="absolute inset-0 bg-[#0b1f17]/70" aria-hidden="true" />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#14110e]/90 via-[#14110e]/55 to-[#14110e]/20"
+          className="absolute inset-0 bg-gradient-to-r from-[#0b1f17]/90 via-[#0b1f17]/55 to-[#0b1f17]/20"
           aria-hidden="true"
         />
         <div className="page-container relative z-10 py-14 md:py-24">
