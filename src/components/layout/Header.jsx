@@ -29,14 +29,6 @@ const PRIMARY_NAV = [
   { to: '/contact', label: 'Contact' },
 ]
 
-const ACCOUNT_NAV = [
-  { to: '/account', label: 'Dashboard', end: true },
-  { to: '/shop', label: 'Shop' },
-  { to: '/account/orders', label: 'Orders' },
-  { to: '/account/wishlist', label: 'Wishlist' },
-  { to: '/account/support', label: 'Support' },
-]
-
 export function LogoMark({ size = 38, className }) {
   return (
     <span
@@ -118,7 +110,6 @@ export function Header({ variant = 'store' }) {
   const location = useLocation()
 
   const isHome = variant === 'store' && location.pathname === '/'
-  const navItems = variant === 'account' ? ACCOUNT_NAV : PRIMARY_NAV
   const accountMode = variant === 'account'
 
   useEffect(() => {
@@ -207,17 +198,19 @@ export function Header({ variant = 'store' }) {
             className="shrink-0"
           />
 
-          {/* Desktop primary nav */}
-          <nav
-            className="ml-6 hidden flex-1 items-center gap-7 lg:flex xl:ml-10 xl:gap-9"
-            aria-label={accountMode ? 'Account' : 'Primary'}
-          >
-            {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
+          {/* Desktop primary nav — account pages use the sidebar instead */}
+          {!accountMode && (
+            <nav
+              className="ml-6 hidden flex-1 items-center gap-7 lg:flex xl:ml-10 xl:gap-9"
+              aria-label="Primary"
+            >
+              {PRIMARY_NAV.map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
 
           {/* Desktop search */}
           <div className="ml-auto hidden w-56 shrink-0 xl:block 2xl:w-64">
