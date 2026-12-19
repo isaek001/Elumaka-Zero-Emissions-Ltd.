@@ -66,7 +66,7 @@ export function Modal({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div
-        className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]"
+        className="modal-backdrop absolute inset-0"
         onClick={closeOnBackdrop ? onClose : undefined}
         aria-hidden="true"
       />
@@ -77,8 +77,8 @@ export function Modal({
         aria-labelledby="modal-title"
         tabIndex={-1}
         className={cn(
-          'relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-modal border border-line bg-paper shadow-modal animate-slide-up',
-          'sm:rounded-modal sm:animate-scale-in',
+          'modal-panel relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-modal border border-line bg-paper shadow-modal',
+          'sm:rounded-modal',
           widths[size],
         )}
       >
@@ -129,7 +129,7 @@ export function Drawer({ open, onClose, title, children, footer, side = 'right',
 
   return createPortal(
     <div className={cn('fixed inset-0 z-50 flex', sheet ? 'items-end sm:items-stretch' : 'items-stretch')}>
-      <div className="absolute inset-0 bg-ink/50 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
+      <div className="modal-backdrop absolute inset-0" onClick={onClose} aria-hidden="true" />
       <div
         role="dialog"
         aria-modal="true"
@@ -137,8 +137,10 @@ export function Drawer({ open, onClose, title, children, footer, side = 'right',
         className={cn(
           'relative z-10 flex w-full flex-col bg-paper shadow-modal',
           sheet
-            ? 'max-h-[88vh] animate-slide-up rounded-t-modal sm:ml-auto sm:h-full sm:max-h-none sm:animate-none sm:rounded-none'
-            : 'h-full animate-slide-right',
+            ? 'sheet-panel max-h-[88vh] rounded-t-modal sm:ml-auto sm:h-full sm:max-h-none sm:rounded-none'
+            : side === 'right'
+              ? 'drawer-panel h-full'
+              : 'drawer-panel-left h-full',
           width,
           sheet ? 'sm:ml-auto' : side === 'right' ? 'ml-auto' : 'mr-auto',
         )}

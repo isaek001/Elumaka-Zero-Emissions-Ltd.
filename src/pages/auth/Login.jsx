@@ -22,6 +22,7 @@ export default function Login() {
   const [params] = useSearchParams()
   const toast = useToast()
   const next = params.get('next')
+  const safeNext = next && next.startsWith('/') && next !== '/' ? next : null
   const defaultLanding = isAdmin ? '/admin' : isStaff ? '/admin/pickup' : '/account'
   const [values, setValues] = useState({ email: params.get('email') ?? '', password: '' })
   const [errors, setErrors] = useState({})
@@ -31,9 +32,8 @@ export default function Login() {
 
   useEffect(() => {
     if (!isAuthenticated) return
-    if (next) navigate(next.startsWith('/') ? next : `/${next}`, { replace: true })
-    else navigate(defaultLanding, { replace: true })
-  }, [isAuthenticated, defaultLanding, navigate, next])
+    navigate(safeNext ?? defaultLanding, { replace: true })
+  }, [isAuthenticated, defaultLanding, navigate, safeNext])
 
   const update = (key) => (event) => {
     setValues((current) => ({ ...current, [key]: event.target.value }))
@@ -48,13 +48,12 @@ export default function Login() {
       const result = await signIn(credentials)
       toast.success(`Welcome back, ${result?.profile?.full_name?.split(' ')[0] ?? 'there'}!`)
       const target =
-        next && next.startsWith('/')
-          ? next
-          : result?.roles?.includes('admin')
-            ? '/admin'
-            : result?.roles?.includes('collection_officer')
-              ? '/admin/pickup'
-              : '/account'
+        safeNext ??
+        (result?.roles?.includes('admin')
+          ? '/admin'
+          : result?.roles?.includes('collection_officer')
+            ? '/admin/pickup'
+            : '/account')
       navigate(target, { replace: true })
     } catch (error) {
       setFormError(error.message || 'We could not sign you in. Check your email and password.')

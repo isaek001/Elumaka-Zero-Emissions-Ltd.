@@ -66,7 +66,10 @@ export function MobileTabBar() {
             <span className="relative">
               <Icon size={21} weight={active ? 'fill' : 'regular'} aria-hidden="true" />
               {badge > 0 && (
-                <span className="absolute -right-2.5 -top-1.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none text-cream tnum">
+                <span
+                  key={badge}
+                  className="badge-pop absolute -right-2.5 -top-1.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none text-cream tnum"
+                >
                   {badge > 99 ? '99+' : badge}
                 </span>
               )}

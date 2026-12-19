@@ -20,7 +20,7 @@ export function useReveal(options = {}) {
           observer.unobserve(entry.target)
         }
       },
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px', ...options },
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px', ...options },
     )
 
     observer.observe(el)
@@ -34,6 +34,9 @@ export function useReveal(options = {}) {
  * Applies reveal animation to all matching elements within a container.
  * Usage: attach the returned ref to a container, and add `reveal` class to children.
  * Re-runs whenever any value in `deps` changes (e.g. after async data loads).
+ *
+ * Elements already inside the viewport are revealed on the next paint so the
+ * transition is visible instead of being skipped during the first render.
  */
 export function useRevealAll(containerRef, deps = []) {
   useEffect(() => {
@@ -50,19 +53,35 @@ export function useRevealAll(containerRef, deps = []) {
           }
         })
       },
-      { threshold: 0.1, rootMargin: '0px 0px -30px 0px' },
+      { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
     )
 
+    const visible = []
     elements.forEach((el) => {
-      // Already visible on mount: reveal immediately
+      if (el.classList.contains('in-view')) return
       const rect = el.getBoundingClientRect()
-      if (rect.top < window.innerHeight && rect.bottom > 0) {
-        el.classList.add('in-view')
+      if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+        visible.push(el)
       } else {
         observer.observe(el)
       }
     })
-    return () => observer.disconnect()
+
+    let firstFrame = 0
+    let secondFrame = 0
+    if (visible.length) {
+      firstFrame = requestAnimationFrame(() => {
+        secondFrame = requestAnimationFrame(() => {
+          visible.forEach((el) => el.classList.add('in-view'))
+        })
+      })
+    }
+
+    return () => {
+      cancelAnimationFrame(firstFrame)
+      cancelAnimationFrame(secondFrame)
+      observer.disconnect()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [containerRef, ...deps])
 }

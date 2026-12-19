@@ -72,7 +72,7 @@ export function Button({
             size={size === 'sm' ? 15 : 18}
             weight="bold"
             aria-hidden="true"
-            className="shrink-0"
+            className="shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
           />
         )
       )}
@@ -82,7 +82,7 @@ export function Button({
           size={16}
           weight="bold"
           aria-hidden="true"
-          className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+          className="shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
         />
       )}
     </>

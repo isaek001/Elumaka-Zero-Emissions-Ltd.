@@ -57,7 +57,7 @@ export function ToastProvider({ children }) {
                 key={item.id}
                 role="status"
                 className={cn(
-                  'pointer-events-auto flex w-full items-start gap-2.5 rounded-card border px-3.5 py-3 shadow-dropdown',
+                  'animate-toast-in pointer-events-auto flex w-full items-start gap-2.5 rounded-card border px-3.5 py-3 shadow-dropdown',
                   tone.className,
                 )}
               >

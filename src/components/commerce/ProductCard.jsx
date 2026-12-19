@@ -7,7 +7,7 @@ import { useWishlist } from '../../context/WishlistContext'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 
-export function ProductCard({ product, className, compact = false }) {
+export function ProductCard({ product, className, compact = false, style }) {
   const { addToCart, pendingId } = useAddToCart()
   const { idSet, toggle, pendingId: wishPending } = useWishlist()
   const { isAuthenticated } = useAuth()
@@ -46,9 +46,11 @@ export function ProductCard({ product, className, compact = false }) {
 
   return (
     <article
+      style={style}
       className={cn(
         'group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-white',
-        'transition-[border-color,transform] duration-300 ease-out hover:border-ink/45',
+        'transition duration-300 ease-out hover:-translate-y-1 hover:border-ink/35 hover:shadow-[0_24px_48px_-28px_rgba(15,40,31,0.35)]',
+        'animate-card-in',
         className,
       )}
     >
@@ -91,7 +93,7 @@ export function ProductCard({ product, className, compact = false }) {
           aria-pressed={wished}
           className={cn(
             'absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border bg-paper/95',
-            'transition-all duration-200',
+            'transition-all duration-200 hover:scale-105 active:scale-90',
             wished
               ? 'border-danger/40 text-danger'
               : 'border-line text-body hover:border-ink hover:text-ink md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100',
@@ -105,10 +107,10 @@ export function ProductCard({ product, className, compact = false }) {
         </button>
 
         {/* Quick view on hover (desktop) */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden justify-center pb-3 md:flex md:translate-y-full md:transition-transform md:duration-300 md:group-hover:translate-y-0">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden justify-center pb-3 md:flex md:translate-y-[120%] md:opacity-0 md:transition-[transform,opacity] md:duration-500 md:ease-[cubic-bezier(0.16,1,0.3,1)] md:group-hover:translate-y-0 md:group-hover:opacity-100">
           <Link
             to={`/product/${product.slug}`}
-            className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-paper px-4 py-2 text-[11.5px] font-semibold text-ink shadow-sm transition-colors hover:bg-ink hover:text-cream"
+            className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-paper px-4 py-2 text-[11.5px] font-semibold text-ink shadow-md transition-colors hover:bg-ink hover:text-cream"
           >
             View product <ArrowUpRight size={13} weight="bold" />
           </Link>
@@ -161,7 +163,7 @@ export function ProductCard({ product, className, compact = false }) {
             disabled={outOfStock || adding}
             className={cn(
               'mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-btn border text-[12.5px] font-semibold tracking-[0.01em]',
-              'transition-colors duration-200',
+              'transition duration-200 active:scale-[0.98]',
               outOfStock
                 ? 'cursor-not-allowed border-line bg-paper text-muted'
                 : 'border-ink/35 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-cream active:bg-brand-deep',
@@ -188,8 +190,13 @@ export function ProductGrid({ products, className, compact = false }) {
         className,
       )}
     >
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} compact={compact} />
+      {products.map((product, index) => (
+        <ProductCard
+          key={product.id}
+          product={product}
+          compact={compact}
+          style={{ animationDelay: `${Math.min(index, 11) * 45}ms` }}
+        />
       ))}
     </div>
   )

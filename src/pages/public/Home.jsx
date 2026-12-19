@@ -157,7 +157,7 @@ export default function Home() {
   const heroCtaLink = settings.hero?.cta_link ?? '/shop'
 
   return (
-    <div ref={mainRef} className="page-enter">
+    <div ref={mainRef}>
       {/* ------------------------------------------------------------------ */}
       {/* 1 · HERO — full-bleed dusk photography, gold display type          */}
       {/* ------------------------------------------------------------------ */}
@@ -179,7 +179,7 @@ export default function Home() {
         />
 
         <div className="page-container relative z-10 flex flex-1 flex-col items-center justify-center pb-44 pt-32 text-center sm:pb-56 sm:pt-36 lg:pb-64 lg:pt-44">
-          <span className="pill pill-glass animate-fade-in">
+          <span className="pill pill-glass animate-fade-in [animation-delay:60ms]">
             <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
             Verified Paystack payments
             <span className="h-1 w-1 rounded-full bg-cream/40" aria-hidden="true" />
@@ -191,8 +191,8 @@ export default function Home() {
               <span
                 key={line}
                 className={cn(
-                  'block bg-gradient-to-b from-[#F2FAEE] via-[#CFE6C7] to-[#9AC4A5] bg-clip-text text-transparent',
-                  index === 0 ? 'animate-slide-up' : 'animate-slide-up [animation-delay:120ms]',
+                  'animate-hero-line block bg-gradient-to-b from-[#F2FAEE] via-[#CFE6C7] to-[#9AC4A5] bg-clip-text text-transparent',
+                  index === 0 ? '[animation-delay:120ms]' : '[animation-delay:260ms]',
                 )}
               >
                 {line}
@@ -200,11 +200,11 @@ export default function Home() {
             ))}
           </h1>
 
-          <p className="mt-6 max-w-xl animate-fade-in text-[14px] leading-relaxed text-cream/80 [animation-delay:260ms] sm:text-[15px]">
+          <p className="mt-6 max-w-xl animate-fade-in text-[14px] leading-relaxed text-cream/80 [animation-delay:520ms] sm:text-[15px]">
             {heroSubtitle}
           </p>
 
-          <div className="mt-8 flex animate-fade-in flex-col items-center gap-3 [animation-delay:340ms] sm:flex-row">
+          <div className="mt-8 flex animate-fade-in flex-col items-center gap-3 [animation-delay:640ms] sm:flex-row">
             <Button
               to={heroCtaLink}
               variant="light"
@@ -230,7 +230,9 @@ export default function Home() {
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] flex select-none justify-center overflow-hidden"
           aria-hidden="true"
         >
-          <span className="hero-wordmark translate-y-[17%] text-[clamp(6rem,23vw,22rem)]">Elumaka</span>
+          <span className="hero-wordmark animate-hero-wordmark translate-y-[17%] text-[clamp(6rem,23vw,22rem)]">
+            Elumaka
+          </span>
         </div>
 
         {/* Bottom rail */}
@@ -383,16 +385,20 @@ export default function Home() {
               {categories.map((category, index) => {
                 const dark = index === 1
                 return (
-                  <Link
+                  <div
                     key={category.id}
-                    to={`/category/${category.slug}`}
-                    className={cn(
-                      'group relative flex min-h-[300px] flex-col justify-between overflow-hidden p-6 transition-all duration-300 hover:-translate-y-1.5 md:min-h-[360px] md:p-7',
-                      dark
-                        ? 'border border-cream/15 bg-night text-cream shadow-[0_24px_60px_rgba(0,0,0,0.35)]'
-                        : 'bg-paper text-ink shadow-[0_18px_50px_rgba(0,0,0,0.22)]',
-                    )}
+                    className="reveal h-full"
+                    style={{ transitionDelay: `${index * 80}ms` }}
                   >
+                    <Link
+                      to={`/category/${category.slug}`}
+                      className={cn(
+                        'group relative flex h-full min-h-[300px] flex-col justify-between overflow-hidden p-6 transition-all duration-300 hover:-translate-y-1.5 md:min-h-[360px] md:p-7',
+                        dark
+                          ? 'border border-cream/15 bg-night text-cream shadow-[0_24px_60px_rgba(0,0,0,0.35)]'
+                          : 'bg-paper text-ink shadow-[0_18px_50px_rgba(0,0,0,0.22)]',
+                      )}
+                    >
                     <div>
                       <span
                         className={cn(
@@ -436,7 +442,8 @@ export default function Home() {
                         <ArrowUpRight size={14} weight="bold" />
                       </span>
                     </div>
-                  </Link>
+                    </Link>
+                  </div>
                 )
               })}
             </div>
@@ -522,8 +529,9 @@ export default function Home() {
               return (
                 <article
                   key={step}
+                  style={{ transitionDelay: `${index * 80}ms` }}
                   className={cn(
-                    'flex min-h-[300px] min-w-[80%] snap-start flex-col justify-between p-6 sm:min-w-[55%] md:min-w-0 md:min-h-[330px] md:p-7',
+                    'reveal flex min-h-[300px] min-w-[80%] snap-start flex-col justify-between p-6 sm:min-w-[55%] md:min-w-0 md:min-h-[330px] md:p-7',
                     dark
                       ? 'border border-night bg-night text-cream'
                       : 'border border-line bg-white text-ink',
@@ -727,10 +735,12 @@ export default function Home() {
           ) : (
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               {services.slice(0, 4).map((service, index) => (
-                <article
+                <div
                   key={service.id}
-                  className="group flex flex-col overflow-hidden rounded-card border border-line bg-white transition-colors duration-200 hover:border-ink/50"
+                  className="reveal h-full"
+                  style={{ transitionDelay: `${index * 70}ms` }}
                 >
+                  <article className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-white transition-colors duration-200 hover:border-ink/50">
                   <div className="img-zoom relative aspect-[4/3] overflow-hidden border-b border-line">
                     <img
                       src={index % 2 === 0 ? '/service-installation.jpg' : '/service-maintenance.jpg'}
@@ -763,7 +773,8 @@ export default function Home() {
                       <ArrowRight size={13} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </div>
-                </article>
+                  </article>
+                </div>
               ))}
             </div>
           )}
@@ -859,7 +870,7 @@ export default function Home() {
                     <Plus
                       size={15}
                       weight="bold"
-                      className="transition-transform duration-200 group-open:rotate-45"
+                      className="transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-open:rotate-45"
                       aria-hidden="true"
                     />
                   </span>

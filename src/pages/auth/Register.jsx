@@ -24,6 +24,7 @@ export default function Register() {
   const [params] = useSearchParams()
   const toast = useToast()
   const next = params.get('next')
+  const safeNext = next && next.startsWith('/') && next !== '/' ? next : null
   const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
@@ -33,9 +34,9 @@ export default function Register() {
 
   useEffect(() => {
     if (isAuthenticated && !pending) {
-      navigate(next && next.startsWith('/') ? next : '/account', { replace: true })
+      navigate(safeNext ?? '/account', { replace: true })
     }
-  }, [isAuthenticated, navigate, next, pending])
+  }, [isAuthenticated, navigate, safeNext, pending])
 
   const update = (key) => (event) => {
     const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value
@@ -65,7 +66,7 @@ export default function Register() {
         return
       }
       toast.success('Your account is ready. Welcome to Elumaka!')
-      navigate(next && next.startsWith('/') ? next : '/account', { replace: true })
+      navigate(safeNext ?? '/account', { replace: true })
     } catch (error) {
       setFormError(error.message || 'We could not create your account. Please try again.')
     } finally {
