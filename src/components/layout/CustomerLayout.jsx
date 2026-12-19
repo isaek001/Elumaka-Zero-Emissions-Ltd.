@@ -19,7 +19,7 @@ import { Header } from './Header'
 const NAV_GROUPS = [
   {
     label: 'Shopping',
-    paths: ['/account/orders', '/account/purchases', '/account/pickup', '/account/shipping', '/account/payments', '/account/wishlist'],
+    paths: ['/account/shop', '/account/orders', '/account/purchases', '/account/pickup', '/account/shipping', '/account/payments', '/account/wishlist'],
   },
   {
     label: 'Account',
@@ -32,6 +32,11 @@ function AccountTabBar() {
   const { count } = useCart()
   const path = location.pathname
 
+  const shopActive =
+    path === '/account/shop' ||
+    path.startsWith('/account/category/') ||
+    path.startsWith('/account/product/')
+
   const tabs = [
     {
       to: '/account',
@@ -40,11 +45,10 @@ function AccountTabBar() {
       active: path === '/account',
     },
     {
-      to: '/shop',
+      to: '/account/shop',
       label: 'Shop',
       icon: Storefront,
-      active:
-        path.startsWith('/shop') || path.startsWith('/category') || path.startsWith('/product'),
+      active: shopActive,
     },
     {
       to: '/account/orders',
@@ -57,10 +61,10 @@ function AccountTabBar() {
         path.startsWith('/account/pickup'),
     },
     {
-      to: '/cart',
+      to: '/account/cart',
       label: 'Cart',
       icon: ShoppingCart,
-      active: path.startsWith('/cart') || path.startsWith('/checkout'),
+      active: path.startsWith('/account/cart') || path.startsWith('/account/checkout'),
       badge: count,
     },
     {
@@ -135,6 +139,13 @@ export function CustomerLayout() {
     items: group.paths.map((path) => navByPath[path]).filter(Boolean),
   }))
 
+  const path = location.pathname
+  const shopActive =
+    path === '/account/shop' ||
+    path.startsWith('/account/category/') ||
+    path.startsWith('/account/product/')
+  const sectionActive = (to, isActive) => (to === '/account/shop' ? shopActive : isActive)
+
   const badgeFor = (item) =>
     item.to === '/account/notifications' && unread > 0 ? (
       <span
@@ -161,7 +172,7 @@ export function CustomerLayout() {
             </p>
           </div>
           <Link
-            to="/shop"
+            to="/account/shop"
             className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-ink/20 bg-paper px-3.5 text-caption font-semibold text-ink active:scale-95"
           >
             <Storefront size={15} aria-hidden="true" /> Shop
@@ -198,7 +209,7 @@ export function CustomerLayout() {
                           className={({ isActive }) =>
                             cn(
                               'flex items-center gap-2.5 rounded-btn px-2.5 py-2.5 text-small transition-colors',
-                              isActive
+                              sectionActive(item.to, isActive)
                                 ? 'bg-ink font-semibold text-cream'
                                 : 'text-body hover:bg-mint hover:text-ink',
                             )
@@ -224,7 +235,7 @@ export function CustomerLayout() {
               </nav>
 
               <Link
-                to="/shop"
+                to="/account/shop"
                 className="flex items-center justify-center gap-1.5 rounded-card border border-ink/25 bg-transparent px-3 py-2.5 text-small font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-cream"
               >
                 <Storefront size={17} /> Browse products
@@ -244,7 +255,7 @@ export function CustomerLayout() {
                     className={({ isActive }) =>
                       cn(
                         'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-caption font-medium transition-colors',
-                        isActive
+                        sectionActive(item.to, isActive)
                           ? 'border-ink bg-ink font-semibold text-cream'
                           : 'border-line bg-paper text-body active:bg-mint',
                       )
@@ -256,7 +267,7 @@ export function CustomerLayout() {
                 ))}
               </nav>
             </div>
-            <div key={location.pathname} className="page-enter">
+            <div key={location.pathname} className="page-enter account-embedded">
               <Outlet />
             </div>
           </div>

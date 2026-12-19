@@ -51,7 +51,7 @@ export default function Purchases() {
         title="My purchases"
         description="Every product unit you have bought, tracked step by step from approval to collection — including partial shipments."
         actions={
-          <Button to="/shop" variant="secondary" icon={ShoppingCart}>
+          <Button to="/account/shop" variant="secondary" icon={ShoppingCart}>
             Shop products
           </Button>
         }
@@ -99,7 +99,7 @@ export default function Purchases() {
               }
               action={
                 (purchases ?? []).length === 0 ? (
-                  <Button to="/shop" icon={ShoppingCart}>
+                  <Button to="/account/shop" icon={ShoppingCart}>
                     Browse products
                   </Button>
                 ) : (

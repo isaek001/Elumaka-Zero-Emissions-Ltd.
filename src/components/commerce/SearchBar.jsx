@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { MagnifyingGlass, X, CircleNotch } from '@phosphor-icons/react'
 import { api } from '../../data'
 import { cn, formatNaira } from '../../lib/utils'
+import { useShopBase } from '../../hooks/useShopBase'
 import { ProductImage } from './Primitives'
 
 export function SearchBar({
@@ -21,6 +22,7 @@ export function SearchBar({
   const containerRef = useRef(null)
   const navigate = useNavigate()
   const light = tone === 'light'
+  const shopBase = useShopBase()
 
   useEffect(() => {
     setTerm(initialValue)
@@ -59,14 +61,14 @@ export function SearchBar({
       type: 'category',
       key: category.id,
       label: category.name,
-      href: `/category/${category.slug}`,
+      href: `${shopBase}/category/${category.slug}`,
     })),
     ...suggestions.products.map((product) => ({
       type: 'product',
       key: product.id,
       label: product.name,
       product,
-      href: `/product/${product.slug}`,
+      href: `${shopBase}/product/${product.slug}`,
     })),
   ]
 
@@ -74,8 +76,8 @@ export function SearchBar({
     event.preventDefault()
     const query = term.trim()
     setOpen(false)
-    if (query) navigate(`/shop?search=${encodeURIComponent(query)}`)
-    else navigate('/shop')
+    if (query) navigate(`${shopBase}/shop?search=${encodeURIComponent(query)}`)
+    else navigate(`${shopBase}/shop`)
   }
 
   const onKeyDown = (event) => {
@@ -226,7 +228,7 @@ export function SearchBar({
               type="button"
               onClick={() => {
                 setOpen(false)
-                navigate(`/shop?search=${encodeURIComponent(term.trim())}`)
+                navigate(`${shopBase}/shop?search=${encodeURIComponent(term.trim())}`)
               }}
               className="text-caption font-semibold text-brand-dark hover:text-ink hover:underline"
             >

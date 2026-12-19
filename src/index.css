@@ -266,6 +266,12 @@
     }
   }
 
+  /* Account shell embeds storefront pages (shop, product, cart, checkout). */
+  .account-embedded > .page-container {
+    max-width: none;
+    padding: 0;
+  }
+
   /* ---- Forms ------------------------------------------------------------ */
   .field {
     @apply min-h-[46px] w-full rounded-input border border-line bg-white px-3.5 py-2.5 text-small text-ink

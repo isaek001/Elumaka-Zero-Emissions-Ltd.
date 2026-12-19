@@ -281,7 +281,7 @@ export function Header({ variant = 'store' }) {
 
             {/* Cart */}
             <Link
-              to="/cart"
+              to={accountMode ? '/account/cart' : '/cart'}
               className={cn(
                 'relative hidden h-10 items-center gap-2 rounded-btn px-2.5 text-[13px] font-semibold transition-[color,background-color,transform] duration-200 active:scale-95 sm:flex',
                 clear ? 'text-cream hover:bg-cream/10' : 'text-ink hover:bg-mint',

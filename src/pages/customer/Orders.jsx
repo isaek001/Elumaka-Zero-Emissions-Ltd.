@@ -74,7 +74,7 @@ export default function Orders() {
         title="My orders"
         description="Every order you have placed, with its payment and approval status."
         actions={
-          <Button to="/shop" variant="secondary" icon={ShoppingCart}>
+          <Button to="/account/shop" variant="secondary" icon={ShoppingCart}>
             Shop products
           </Button>
         }
@@ -146,7 +146,7 @@ export default function Orders() {
               }
               action={
                 (orders ?? []).length === 0 ? (
-                  <Button to="/shop" icon={ShoppingCart}>
+                  <Button to="/account/shop" icon={ShoppingCart}>
                     Browse products
                   </Button>
                 ) : (

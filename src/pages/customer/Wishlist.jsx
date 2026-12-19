@@ -20,7 +20,7 @@ export default function Wishlist() {
         title="Wishlist"
         description="Products you saved for later. Remove an item with the heart button or add it straight to your cart."
         actions={
-          <Button to="/shop" variant="secondary" icon={ShoppingCart}>
+          <Button to="/account/shop" variant="secondary" icon={ShoppingCart}>
             Browse products
           </Button>
         }
@@ -37,7 +37,7 @@ export default function Wishlist() {
               title="Your wishlist is empty"
               description="Tap the heart on any product to save it here for later."
               action={
-                <Button to="/shop" icon={ShoppingCart}>
+                <Button to="/account/shop" icon={ShoppingCart}>
                   Browse products
                 </Button>
               }

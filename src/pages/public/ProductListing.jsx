@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Funnel, SlidersHorizontal, X, CaretDown } from '@phosphor-icons/react'
 import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
+import { useShopBase } from '../../hooks/useShopBase'
 import { PRODUCT_SORT_OPTIONS } from '../../lib/constants'
 import { cn, formatNaira } from '../../lib/utils'
 import { ProductGrid } from '../../components/commerce/ProductCard'
@@ -17,6 +18,9 @@ const PAGE_SIZE = 12
 
 export function ProductListing({ lockedCategory = null, title, description }) {
   const [params, setParams] = useSearchParams()
+  const shopBase = useShopBase()
+  const homeTo = shopBase || '/'
+  const homeLabel = shopBase ? 'Dashboard' : 'Home'
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [categories, setCategories] = useState([])
   const [options, setOptions] = useState({ brands: [], minPrice: 0, maxPrice: 0 })
@@ -124,9 +128,9 @@ export function ProductListing({ lockedCategory = null, title, description }) {
   return (
     <div className="page-container py-6 md:py-10">
       <nav aria-label="Breadcrumb" className="mb-4 text-caption text-muted">
-        <a href="/" className="transition-colors hover:text-ink">
-          Home
-        </a>
+        <Link to={homeTo} className="transition-colors hover:text-ink">
+          {homeLabel}
+        </Link>
         <span className="mx-1.5">/</span>
         <span className="text-ink">{title ?? 'Shop'}</span>
       </nav>
@@ -160,7 +164,12 @@ export function ProductListing({ lockedCategory = null, title, description }) {
 
         <div className="min-w-0">
           {/* App-style control bar: sticky under the header on mobile */}
-          <div className="sticky top-14 z-20 -mx-[18px] mb-3 flex items-center justify-between gap-2 border-y border-line bg-cream/95 px-4 py-2.5 backdrop-blur-md md:-mx-8 md:px-8 lg:static lg:mx-0 lg:mb-4 lg:border-y-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
+          <div
+            className={cn(
+              'shop-list-toolbar sticky z-20 -mx-[18px] mb-3 flex items-center justify-between gap-2 border-y border-line bg-cream/95 px-4 py-2.5 backdrop-blur-md md:-mx-8 md:px-8 lg:static lg:mx-0 lg:mb-4 lg:border-y-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none',
+              shopBase ? 'top-[101px]' : 'top-14',
+            )}
+          >
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}

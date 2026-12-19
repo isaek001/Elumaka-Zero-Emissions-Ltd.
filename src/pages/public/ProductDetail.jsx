@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react'
 import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
+import { useShopBase } from '../../hooks/useShopBase'
 import { useAddToCart } from '../../hooks/useAddToCart'
 import { useAuth } from '../../context/AuthContext'
 import { useWishlist } from '../../context/WishlistContext'
@@ -30,6 +31,9 @@ import { Input, Textarea } from '../../components/ui/Form'
 
 export default function ProductDetail() {
   const { slug } = useParams()
+  const shopBase = useShopBase()
+  const homeTo = shopBase || '/'
+  const homeLabel = shopBase ? 'Dashboard' : 'Home'
   const { settings } = useSettings()
   const { isAuthenticated } = useAuth()
   const { idSet, toggle } = useWishlist()
@@ -82,7 +86,7 @@ export default function ProductDetail() {
           icon={WarningCircle}
           title="Product not found"
           description="This product may have been archived or renamed."
-          action={<Button to="/shop" icon={ArrowLeft}>Back to shop</Button>}
+          action={<Button to={`${shopBase}/shop`} icon={ArrowLeft}>Back to shop</Button>}
         />
       </div>
     )
@@ -135,13 +139,17 @@ export default function ProductDetail() {
   return (
     <div className="page-container py-5 md:py-7">
       <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-caption text-muted">
-        <Link to="/" className="hover:text-brand-dark">Home</Link>
+        <Link to={homeTo} className="hover:text-brand-dark">
+          {homeLabel}
+        </Link>
         <span>/</span>
-        <Link to="/shop" className="hover:text-brand-dark">Shop</Link>
+        <Link to={`${shopBase}/shop`} className="hover:text-brand-dark">
+          Shop
+        </Link>
         {product.category && (
           <>
             <span>/</span>
-            <Link to={`/category/${product.category.slug}`} className="hover:text-brand-dark">
+            <Link to={`${shopBase}/category/${product.category.slug}`} className="hover:text-brand-dark">
               {product.category.name}
             </Link>
           </>
@@ -301,7 +309,10 @@ export default function ProductDetail() {
               Confirm the electrical specification suits your installation. If you are unsure, request an energy audit
               and we will size the system for your load.
             </p>
-            <Link to="/services" className="mt-1.5 inline-block text-[13px] font-semibold text-brand-dark hover:underline">
+            <Link
+              to={shopBase ? '/account/support' : '/services'}
+              className="mt-1.5 inline-block text-[13px] font-semibold text-brand-dark hover:underline"
+            >
               Request a system assessment
             </Link>
           </div>

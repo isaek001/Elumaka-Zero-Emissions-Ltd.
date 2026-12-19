@@ -58,7 +58,7 @@ export default function Overview() {
         title={`Welcome back, ${firstName}`}
         description="Here is a summary of your orders, deliveries and collections."
         actions={
-          <Button to="/shop" icon={ShoppingCart}>
+          <Button to="/account/shop" icon={ShoppingCart}>
             Continue shopping
           </Button>
         }
@@ -199,7 +199,7 @@ export default function Overview() {
                     title="You have not placed an order yet"
                     description="Browse our solar panels, inverters, batteries and accessories to get started."
                     action={
-                      <Button to="/shop" icon={ShoppingCart}>
+                      <Button to="/account/shop" icon={ShoppingCart}>
                         Browse products
                       </Button>
                     }

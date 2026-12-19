@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Heart, ShoppingCart, CircleNotch, ArrowUpRight } from '@phosphor-icons/react'
 import { cn, discountPercent } from '../../lib/utils'
+import { useShopBase } from '../../hooks/useShopBase'
 import { ProductImage, PriceTag, RatingStars } from './Primitives'
 import { useAddToCart } from '../../hooks/useAddToCart'
 import { useWishlist } from '../../context/WishlistContext'
@@ -14,6 +15,7 @@ export function ProductCard({ product, className, compact = false, style }) {
   const toast = useToast()
   const navigate = useNavigate()
   const location = useLocation()
+  const shopBase = useShopBase()
 
   if (!product) return null
   const discount = discountPercent(product.price, product.compare_at_price)
@@ -56,7 +58,7 @@ export function ProductCard({ product, className, compact = false, style }) {
     >
       {/* Image */}
       <div className="relative overflow-hidden border-b border-line bg-paper">
-        <Link to={`/product/${product.slug}`} className="block" tabIndex={-1} aria-hidden="true">
+        <Link to={`${shopBase}/product/${product.slug}`} className="block" tabIndex={-1} aria-hidden="true">
           <div className="img-zoom aspect-square w-full">
             <ProductImage
               src={image}
@@ -109,7 +111,7 @@ export function ProductCard({ product, className, compact = false, style }) {
         {/* Quick view on hover (desktop) */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden justify-center pb-3 md:flex md:translate-y-[120%] md:opacity-0 md:transition-[transform,opacity] md:duration-500 md:ease-[cubic-bezier(0.16,1,0.3,1)] md:group-hover:translate-y-0 md:group-hover:opacity-100">
           <Link
-            to={`/product/${product.slug}`}
+            to={`${shopBase}/product/${product.slug}`}
             className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-paper px-4 py-2 text-[11.5px] font-semibold text-ink shadow-md transition-colors hover:bg-ink hover:text-cream"
           >
             View product <ArrowUpRight size={13} weight="bold" />
@@ -125,7 +127,7 @@ export function ProductCard({ product, className, compact = false, style }) {
         </p>
 
         <h3 className="mt-1.5 line-clamp-2 min-h-[2.7em] font-display text-[15px] font-semibold leading-[1.35] tracking-[-0.015em] text-ink">
-          <Link to={`/product/${product.slug}`} className="transition-colors hover:text-brand-dark">
+          <Link to={`${shopBase}/product/${product.slug}`} className="transition-colors hover:text-brand-dark">
             {product.name}
           </Link>
         </h3>

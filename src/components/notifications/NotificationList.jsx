@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Bell, Check } from '@phosphor-icons/react'
 import { NOTIFICATION_TYPES } from '../../lib/constants'
 import { cn, timeAgo } from '../../lib/utils'
+import { useShopHref } from '../../hooks/useShopBase'
 import { EmptyState } from '../ui/States'
 import { Button } from '../ui/Button'
 
@@ -18,6 +19,8 @@ export function NotificationList({
   emptyDescription = 'Order, payment, shipping and collection updates will appear here.',
   showCustomer = false,
 }) {
+  const resolveLink = useShopHref()
+
   if (!items.length) {
     return <EmptyState icon={Bell} title={emptyTitle} description={emptyDescription} compact />
   }
@@ -71,7 +74,7 @@ export function NotificationList({
             <li key={item.id} className={cn('px-3.5 py-3', !item.is_read && 'bg-mint/40')}>
               <div className="flex items-start gap-2">
                 {item.link ? (
-                  <Link to={item.link} className="min-w-0 flex-1" onClick={() => !item.is_read && onMarkRead?.(item.id)}>
+                  <Link to={resolveLink(item.link)} className="min-w-0 flex-1" onClick={() => !item.is_read && onMarkRead?.(item.id)}>
                     {body}
                   </Link>
                 ) : (

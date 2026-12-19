@@ -4,9 +4,11 @@ import { api } from '../../data'
 import { ProductListing } from './ProductListing'
 import { EmptyState } from '../../components/ui/States'
 import { Button } from '../../components/ui/Button'
+import { useShopBase } from '../../hooks/useShopBase'
 
 export default function CategoryPage() {
   const { slug } = useParams()
+  const shopBase = useShopBase()
   const [category, setCategory] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -44,7 +46,7 @@ export default function CategoryPage() {
         <EmptyState
           title="Category not found"
           description="This category may have been renamed or removed. Browse the full catalogue instead."
-          action={<Button to="/shop">Browse all products</Button>}
+          action={<Button to={`${shopBase}/shop`}>Browse all products</Button>}
         />
       </div>
     )

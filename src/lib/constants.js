@@ -197,6 +197,7 @@ export const ADMIN_NAV = [
 
 export const CUSTOMER_NAV = [
   { to: '/account', label: 'Overview', icon: 'House', end: true },
+  { to: '/account/shop', label: 'Shop', icon: 'Storefront' },
   { to: '/account/orders', label: 'My Orders', icon: 'ClipboardText' },
   { to: '/account/purchases', label: 'My Purchases', icon: 'Package' },
   { to: '/account/pickup', label: 'Ready for Pickup', icon: 'MapPin' },

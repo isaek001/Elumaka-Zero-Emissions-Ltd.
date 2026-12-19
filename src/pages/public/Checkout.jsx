@@ -21,6 +21,7 @@ import { useToast } from '../../context/ToastContext'
 import { checkoutSchema, validate } from '../../lib/schemas'
 import { FULFILMENT_METHODS, NIGERIAN_STATES, PAYMENT_PROVIDERS } from '../../lib/constants'
 import { cn, formatNaira } from '../../lib/utils'
+import { useShopBase } from '../../hooks/useShopBase'
 import { ProductImage } from '../../components/commerce/Primitives'
 import { Button } from '../../components/ui/Button'
 import { Checkbox, Input, Select, Textarea } from '../../components/ui/Form'
@@ -28,6 +29,7 @@ import { EmptyState, InlineNotice } from '../../components/ui/States'
 
 export default function Checkout() {
   const { profile } = useAuth()
+  const shopBase = useShopBase()
   const { items, subtotal, count, refresh } = useCart()
   const { settings } = useSettings()
   const toast = useToast()
@@ -183,7 +185,7 @@ export default function Checkout() {
           title="Your cart is empty"
           description="Add products to your cart before proceeding to checkout."
           action={
-            <Button to="/shop" icon={ShoppingCart}>
+            <Button to={`${shopBase}/shop`} icon={ShoppingCart}>
               Browse products
             </Button>
           }
@@ -195,7 +197,7 @@ export default function Checkout() {
   return (
     <div className="page-container py-6 md:py-10">
       <Link
-        to="/cart"
+        to={`${shopBase}/cart`}
         className="mb-5 flex w-fit items-center gap-1.5 text-small font-medium text-body transition-colors hover:text-ink"
       >
         <ArrowLeft size={15} /> Back to cart

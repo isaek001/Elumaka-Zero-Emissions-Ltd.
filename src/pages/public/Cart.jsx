@@ -8,9 +8,11 @@ import { ProductImage, QuantityStepper } from '../../components/commerce/Primiti
 import { Button } from '../../components/ui/Button'
 import { EmptyState, ErrorState, LoadingBlock } from '../../components/ui/States'
 import { useSettings } from '../../context/SettingsContext'
+import { useShopBase } from '../../hooks/useShopBase'
 
 export default function Cart() {
   const { items, subtotal, loading, update, remove, count } = useCart()
+  const shopBase = useShopBase()
   const { isAuthenticated } = useAuth()
   const { settings } = useSettings()
   const toast = useToast()
@@ -25,8 +27,8 @@ export default function Cart() {
           description="Your cart is saved to your account so you can continue shopping on any device."
           action={
             <div className="flex flex-wrap justify-center gap-2">
-              <Button to="/login?next=/cart">Sign in</Button>
-              <Button to="/shop" variant="secondary">Browse products</Button>
+              <Button to={`/login?next=${encodeURIComponent(`${shopBase}/cart`)}`}>Sign in</Button>
+              <Button to={`${shopBase}/shop`} variant="secondary">Browse products</Button>
             </div>
           }
         />
@@ -49,7 +51,7 @@ export default function Cart() {
           icon={ShoppingCart}
           title="Your cart is empty"
           description="Add solar panels, inverters or batteries to begin an order."
-          action={<Button to="/shop" icon={ShoppingCart}>Start shopping</Button>}
+          action={<Button to={`${shopBase}/shop`} icon={ShoppingCart}>Start shopping</Button>}
         />
       </div>
     )
@@ -95,7 +97,7 @@ export default function Cart() {
             return (
               <article key={item.id} className="rounded-card border border-line bg-paper p-3 md:p-4">
                 <div className="flex gap-3">
-                  <Link to={`/product/${item.product.slug}`} className="shrink-0">
+                  <Link to={`${shopBase}/product/${item.product.slug}`} className="shrink-0">
                     <ProductImage
                       src={item.product.images?.[0]?.url}
                       alt={item.product.name}
@@ -109,7 +111,7 @@ export default function Cart() {
                           {item.product.brand}
                         </p>
                         <Link
-                          to={`/product/${item.product.slug}`}
+                          to={`${shopBase}/product/${item.product.slug}`}
                           className="line-clamp-2 text-small font-medium text-ink hover:text-brand-dark"
                         >
                           {item.product.name}
@@ -150,7 +152,7 @@ export default function Cart() {
             )
           })}
 
-          <Link to="/shop" className="inline-flex items-center gap-1.5 text-small font-semibold text-brand-dark hover:underline">
+          <Link to={`${shopBase}/shop`} className="inline-flex items-center gap-1.5 text-small font-semibold text-brand-dark hover:underline">
             Continue shopping <ArrowRight size={14} />
           </Link>
         </div>
@@ -187,7 +189,7 @@ export default function Cart() {
               Discount codes and the final delivery charge are confirmed at checkout. Prices and stock are validated
               again when the order is placed.
             </p>
-            <Button fullWidth size="lg" className="mt-4" onClick={() => navigate('/checkout')} iconRight={ArrowRight}>
+            <Button fullWidth size="lg" className="mt-4" onClick={() => navigate(`${shopBase}/checkout`)} iconRight={ArrowRight}>
               Continue to checkout
             </Button>
             <div className="mt-4 space-y-1.5 border-t border-line pt-3.5 text-[12px] text-body">
@@ -213,7 +215,7 @@ export default function Cart() {
               {formatNaira(subtotal + deliveryFee)}
             </p>
           </div>
-          <Button size="lg" onClick={() => navigate('/checkout')} iconRight={ArrowRight} className="min-w-[190px]">
+          <Button size="lg" onClick={() => navigate(`${shopBase}/checkout`)} iconRight={ArrowRight} className="min-w-[190px]">
             Continue to checkout
           </Button>
         </div>

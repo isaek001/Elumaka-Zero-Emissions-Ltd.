@@ -108,6 +108,11 @@ export default function App() {
                     }
                   >
                     <Route index element={<Overview />} />
+                    <Route path="shop" element={<Shop />} />
+                    <Route path="category/:slug" element={<CategoryPage />} />
+                    <Route path="product/:slug" element={<ProductDetail />} />
+                    <Route path="cart" element={<Cart />} />
+                    <Route path="checkout" element={<Checkout />} />
                     <Route path="profile" element={<Profile />} />
                     <Route path="orders" element={<Orders />} />
                     <Route path="orders/:id" element={<OrderDetail />} />
