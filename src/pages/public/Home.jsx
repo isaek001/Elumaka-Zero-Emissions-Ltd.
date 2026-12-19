@@ -179,13 +179,6 @@ export default function Home() {
         />
 
         <div className="page-container relative z-10 flex flex-1 flex-col items-center justify-center pb-44 pt-32 text-center sm:pb-56 sm:pt-36 lg:pb-64 lg:pt-44">
-          <span className="pill pill-glass animate-fade-in [animation-delay:60ms]">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
-            Verified Paystack payments
-            <span className="h-1 w-1 rounded-full bg-cream/40" aria-hidden="true" />
-            Nationwide collection
-          </span>
-
           <h1 className="mt-7 max-w-5xl font-display text-[clamp(2.7rem,7.4vw,6.2rem)] font-semibold leading-[0.94] tracking-[-0.05em]">
             {heroTitleLines.map((line, index) => (
               <span
