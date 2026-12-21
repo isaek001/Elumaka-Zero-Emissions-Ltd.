@@ -7,6 +7,7 @@
  * bypassed from the browser.
  */
 import { supabase, SITE_URL, errorMessage } from '../lib/supabase'
+import { prepareImageFile } from '../lib/imageUpload'
 
 function fail(error) {
   throw new Error(errorMessage(error))
@@ -1194,6 +1195,26 @@ export const supabaseBackend = {
   },
 
   admin: {
+    /**
+     * Upload a photo picked from the admin's device into the public
+     * `product-images` Storage bucket. The image is validated and resized
+     * client-side first. Storage RLS only lets admins write to the bucket.
+     */
+    async uploadImage(file) {
+      const prepared = await prepareImageFile(file)
+      const path = `products/${globalThis.crypto?.randomUUID?.() ?? Date.now()}-${Math.random().toString(36).slice(2, 8)}.${prepared.extension}`
+      const bucket = supabase.storage.from('product-images')
+      const { error } = await bucket.upload(path, prepared.blob, {
+        contentType: prepared.contentType,
+        cacheControl: '31536000',
+        upsert: false,
+      })
+      if (error) fail(error)
+      const { data } = bucket.getPublicUrl(path)
+      if (!data?.publicUrl) throw new Error('The image was uploaded but its address could not be resolved.')
+      return { url: data.publicUrl, path }
+    },
+
     async dashboard(range = {}) {
       const { data, error } = await supabase.rpc('admin_dashboard', {
         p_from: range.from ?? null,
@@ -1475,8 +1496,14 @@ export const supabaseBackend = {
 
   realtime: {
     subscribe(userId, callback) {
+      // Each subscriber gets its own channel topic. Supabase returns an
+      // existing channel for a repeated topic, and calling `.on()` on an
+      // already-subscribed channel throws ("cannot add postgres_changes
+      // callbacks ... after subscribe()"). A unique suffix also keeps React
+      // StrictMode's mount → cleanup → mount cycle from reusing a stale one.
+      const unique = Math.random().toString(36).slice(2, 10)
       const channel = supabase
-        .channel(`notifications:${userId}`)
+        .channel(`notifications:${userId}:${unique}`)
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },

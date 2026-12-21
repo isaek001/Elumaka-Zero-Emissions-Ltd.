@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, FloppyDisk, ImageSquare, Plus, Trash, X } from '@phosphor-icons/react'
+import { ArrowLeft, FloppyDisk, ImageSquare, Plus, Trash } from '@phosphor-icons/react'
 import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
 import { useToast } from '../../context/ToastContext'
@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/Button'
 import { Checkbox, Input, Select, Textarea, Toggle } from '../../components/ui/Form'
 import { EmptyState, ErrorState, InlineNotice, LoadingBlock } from '../../components/ui/States'
 import { ProductImage } from '../../components/commerce/Primitives'
+import { ImageDropzone } from '../../components/admin/ImageDropzone'
 
 const IMAGE_LIBRARY = [
   { url: '/products/panel.jpg', alt: 'Solar panel close-up' },
@@ -54,12 +55,11 @@ export default function ProductForm() {
 
   const [values, setValues] = useState(EMPTY_VALUES)
   const [specs, setSpecs] = useState([{ label: '', value: '' }])
-  const [images, setImages] = useState([{ url: '', alt: '' }])
+  const [images, setImages] = useState([])
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
   const [hydrated, setHydrated] = useState(false)
-  const [customImage, setCustomImage] = useState('')
 
   useEffect(() => {
     if (!data || hydrated) return
@@ -82,7 +82,7 @@ export default function ProductForm() {
         isFeatured: Boolean(product.is_featured),
       })
       setSpecs(product.specs?.length ? product.specs.map((spec) => ({ label: spec.label, value: spec.value })) : [{ label: '', value: '' }])
-      setImages(product.images?.length ? product.images.map((image) => ({ url: image.url, alt: image.alt ?? '' })) : [{ url: '', alt: '' }])
+      setImages(product.images?.length ? product.images.map((image) => ({ url: image.url, alt: image.alt ?? '' })) : [])
     } else if (data.categories?.length) {
       setValues((current) => ({ ...current, categoryId: current.categoryId || data.categories[0].id }))
     }
@@ -111,11 +111,25 @@ export default function ProductForm() {
     })
   }
 
-  const addCustomImage = () => {
-    const url = customImage.trim()
-    if (!url) return
-    setImages((current) => [...current.filter((row) => row.url.trim() || row.alt.trim()), { url, alt: values.name || '' }])
-    setCustomImage('')
+  const handleUploaded = (uploaded) => {
+    setImages((current) => {
+      const next = [...current]
+      for (const item of uploaded) {
+        if (next.some((row) => row.url === item.url)) continue
+        const fallbackAlt = (item.name || '').replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').trim()
+        next.push({ url: item.url, alt: values.name || fallbackAlt })
+      }
+      return next
+    })
+  }
+
+  const makeMain = (index) => {
+    setImages((current) => {
+      if (index <= 0 || index >= current.length) return current
+      const next = [...current]
+      const [picked] = next.splice(index, 1)
+      return [picked, ...next]
+    })
   }
 
   const submit = async (event) => {
@@ -303,42 +317,67 @@ export default function ProductForm() {
           <section className="rounded-card border border-line bg-white p-4 md:p-5">
             <h2 className="text-[16px] font-semibold text-ink">Images</h2>
             <p className="mt-0.5 text-caption text-muted">
-              Add image URLs or choose from the site image library. The first image is used as the main product photo.
+              Upload photos from your device or choose from the site image library. The first image is used as the main
+              product photo.
             </p>
 
-            <div className="mt-3 space-y-2.5">
-              {images.map((image, index) => (
-                <div key={index} className="flex items-start gap-2">
-                  <div className="w-1/2">
-                    <input
-                      value={image.url}
-                      onChange={(event) => updateImage(index, 'url', event.target.value)}
-                      placeholder="https://… or /products/panel.jpg"
-                      aria-label={`Image ${index + 1} URL`}
-                      className="field"
-                    />
+            <ImageDropzone
+              className="mt-3"
+              onUploaded={handleUploaded}
+              label="Upload product images from your device"
+            />
+
+            {images.length > 0 ? (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {images.map((image, index) => (
+                  <div key={`${image.url}-${index}`} className="rounded-card border border-line bg-surface/60 p-2.5">
+                    <div className="relative overflow-hidden rounded-md border border-line bg-white">
+                      <ProductImage
+                        src={image.url}
+                        alt={image.alt || values.name || 'Product image'}
+                        contain={false}
+                        className="aspect-[4/3] w-full"
+                      />
+                      {index === 0 ? (
+                        <span className="absolute left-2 top-2 rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-cream">
+                          Main photo
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => makeMain(index)}
+                          className="absolute left-2 top-2 rounded-full border border-line bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-ink shadow-sm transition-colors hover:border-ink"
+                        >
+                          Make main
+                        </button>
+                      )}
+                    </div>
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <input
+                        value={image.alt}
+                        onChange={(event) => updateImage(index, 'alt', event.target.value)}
+                        placeholder="Alt text (describe the image)"
+                        aria-label={`Image ${index + 1} alt text`}
+                        className="field min-w-0 flex-1"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setImages((current) => current.filter((_, i) => i !== index))}
+                        aria-label={`Remove image ${index + 1}`}
+                        title="Remove image"
+                        className="flex h-11 w-9 shrink-0 items-center justify-center rounded-btn text-muted hover:bg-danger-soft hover:text-danger"
+                      >
+                        <Trash size={16} />
+                      </button>
+                    </div>
                   </div>
-                  <input
-                    value={image.alt}
-                    onChange={(event) => updateImage(index, 'alt', event.target.value)}
-                    placeholder="Alt text (describe the image)"
-                    aria-label={`Image ${index + 1} alt text`}
-                    className="field flex-1"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setImages((current) => (current.length === 1 ? [{ url: '', alt: '' }] : current.filter((_, i) => i !== index)))}
-                    aria-label="Remove image row"
-                    className="flex h-11 w-9 shrink-0 items-center justify-center rounded-btn text-muted hover:bg-danger-soft hover:text-danger"
-                  >
-                    <Trash size={16} />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <Button size="sm" variant="ghost" icon={Plus} className="mt-2" onClick={() => setImages((current) => [...current, { url: '', alt: '' }])}>
-              Add image URL
-            </Button>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 rounded-card border border-dashed border-line px-3 py-4 text-center text-caption text-muted">
+                No photos added yet. Upload a photo from your device or pick one from the library below.
+              </p>
+            )}
 
             <div className="mt-4 border-t border-line pt-4">
               <p className="mb-2 text-caption font-semibold uppercase tracking-wide text-muted">Image library</p>
@@ -365,18 +404,6 @@ export default function ProductForm() {
                     </button>
                   )
                 })}
-              </div>
-              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                <input
-                  value={customImage}
-                  onChange={(event) => setCustomImage(event.target.value)}
-                  placeholder="Or paste an external image URL"
-                  aria-label="External image URL"
-                  className="field flex-1"
-                />
-                <Button variant="secondary" onClick={addCustomImage} disabled={!customImage.trim()}>
-                  Add image
-                </Button>
               </div>
             </div>
           </section>

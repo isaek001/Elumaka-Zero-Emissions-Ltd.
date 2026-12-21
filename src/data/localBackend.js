@@ -9,6 +9,7 @@
  */
 import { seedCategories, seedProducts, seedServices, seedSettings, seedCoupons } from './seed'
 import { discountPercent } from '../lib/utils'
+import { blobToDataUrl, prepareImageFile } from '../lib/imageUpload'
 
 const STORAGE_KEY = 'elumaka.local.v2'
 const SESSION_KEY = 'elumaka.session.v1'
@@ -2078,6 +2079,16 @@ export const localBackend = {
       const total = rows.length
       const start = (Number(page) - 1) * Number(pageSize)
       return { items: rows.slice(start, start + Number(pageSize)), total, page: Number(page), pageSize: Number(pageSize) }
+    },
+
+    async uploadImage(file) {
+      requireRole('admin')
+      const prepared = await prepareImageFile(file)
+      const dataUrl = await blobToDataUrl(prepared.blob)
+      if (dataUrl.length > 1_500_000) {
+        throw new Error('That photo is too large to keep in the local browser store. Use a smaller image.')
+      }
+      return { url: dataUrl }
     },
 
     async saveProduct(payload) {

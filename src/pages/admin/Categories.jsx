@@ -13,6 +13,7 @@ import { Input, Select, Textarea, Toggle } from '../../components/ui/Form'
 import { ConfirmDialog, Modal } from '../../components/ui/Modal'
 import { EmptyState, ErrorState, InlineNotice, LoadingBlock } from '../../components/ui/States'
 import { TableShell, Th, Td, TableRow, TableEmpty } from '../../components/admin/Table'
+import { ImageDropzone } from '../../components/admin/ImageDropzone'
 import { ProductImage } from '../../components/commerce/Primitives'
 
 const EMPTY = {
@@ -267,15 +268,49 @@ export default function Categories() {
               hint="Lower numbers appear first."
             />
           </div>
-          <Input
-            label="Image URL"
-            optional
-            value={values.imageUrl}
-            onChange={update('imageUrl')}
-            error={errors.imageUrl}
-            placeholder="/products/panel.jpg or https://…"
-            hint="Use a local library image path or an external image URL."
-          />
+          <div>
+            <p className="field-label">
+              Category image
+              <span className="ml-1 text-caption font-normal text-muted">optional</span>
+            </p>
+            {values.imageUrl ? (
+              <div className="flex items-start gap-3">
+                <ProductImage
+                  src={values.imageUrl}
+                  alt={values.name || 'Category image'}
+                  contain={false}
+                  className="h-20 w-20 shrink-0 rounded-card border border-line"
+                />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <ImageDropzone
+                    multiple={false}
+                    compact
+                    label="Replace category image from your device"
+                    buttonLabel="Replace image"
+                    onUploaded={(uploaded) => {
+                      if (uploaded[0]) setValues((current) => ({ ...current, imageUrl: uploaded[0].url }))
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setValues((current) => ({ ...current, imageUrl: '' }))}
+                    className="text-caption font-semibold text-danger hover:underline"
+                  >
+                    Remove image
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <ImageDropzone
+                multiple={false}
+                label="Upload category image from your device"
+                onUploaded={(uploaded) => {
+                  if (uploaded[0]) setValues((current) => ({ ...current, imageUrl: uploaded[0].url }))
+                }}
+              />
+            )}
+            {errors.imageUrl && <p className="field-message">{errors.imageUrl}</p>}
+          </div>
           <Toggle
             id="categoryActive"
             checked={values.isActive}
