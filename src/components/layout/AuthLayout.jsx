@@ -45,7 +45,7 @@ export function AuthLayout({ title, description, children, footer }) {
               can plan around.
             </h2>
             <p className="mt-5 max-w-md text-[14.5px] leading-relaxed text-cream/75">
-              Shop verified panels, inverters and batteries, pay securely, and follow every unit from approval to
+              Browse verified panels, inverters and batteries, pay securely, and follow every unit from approval to
               collection.
             </p>
 

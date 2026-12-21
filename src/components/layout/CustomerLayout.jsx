@@ -46,7 +46,7 @@ function AccountTabBar() {
     },
     {
       to: '/account/shop',
-      label: 'Shop',
+      label: 'Products',
       icon: Storefront,
       active: shopActive,
     },
@@ -175,7 +175,7 @@ export function CustomerLayout() {
             to="/account/shop"
             className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-ink/20 bg-paper px-3.5 text-caption font-semibold text-ink active:scale-95"
           >
-            <Storefront size={15} aria-hidden="true" /> Shop
+            <Storefront size={15} aria-hidden="true" /> Products
           </Link>
         </div>
 

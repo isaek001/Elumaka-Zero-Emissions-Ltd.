@@ -23,7 +23,7 @@ import { SearchBar } from '../commerce/SearchBar'
 const PRIMARY_NAV = [
   { to: '/', label: 'Home', end: true },
   { to: '/about', label: 'About' },
-  { to: '/shop', label: 'Shop' },
+  { to: '/shop', label: 'Products' },
   { to: '/services', label: 'Services' },
   { to: '/contact', label: 'Contact' },
 ]
@@ -40,7 +40,7 @@ export function LogoMark({ size = 38, className }) {
       aria-hidden="true"
     >
       <img
-        src="/logo.png"
+        src="/logo.jpeg"
         alt=""
         width={size}
         height={size}

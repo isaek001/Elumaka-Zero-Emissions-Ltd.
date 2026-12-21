@@ -51,7 +51,7 @@ export default function Cart() {
           icon={ShoppingCart}
           title="Your cart is empty"
           description="Add solar panels, inverters or batteries to begin an order."
-          action={<Button to={`${shopBase}/shop`} icon={ShoppingCart}>Start shopping</Button>}
+          action={<Button to={`${shopBase}/shop`} icon={ShoppingCart}>Browse products</Button>}
         />
       </div>
     )

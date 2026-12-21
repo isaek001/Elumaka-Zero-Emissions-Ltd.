@@ -326,7 +326,7 @@ supabase/
 | `public/products/streetlight.jpg` | Placeholder product photo | Flickr static image — artist, source URL and licence not yet confirmed |
 | `public/products/installation.jpg` | Placeholder product photo | Flickr static image — artist, source URL and licence not yet confirmed |
 
-Before launch, confirm the attribution and licence for the four placeholder photos (or replace them with your own licensed product photography) and add the matching credit lines here. `public/logo.png` is the Elumaka logo supplied with the project. Branding and layout are original and do not copy any marketplace's identity.
+Before launch, confirm the attribution and licence for the four placeholder photos (or replace them with your own licensed product photography) and add the matching credit lines here. `public/logo.jpeg` is the Elumaka logo supplied with the project. Branding and layout are original and do not copy any marketplace's identity.
 
 ---
 

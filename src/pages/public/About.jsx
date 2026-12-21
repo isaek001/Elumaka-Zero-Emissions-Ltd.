@@ -1,7 +1,8 @@
-import { CheckCircle, EnvelopeSimple, MapPin, Phone, ShieldCheck, Sun, Truck, Wrench } from '@phosphor-icons/react'
+import { ArrowUpRight, CheckCircle, EnvelopeSimple, MapPin, Phone, ShieldCheck, Sun, Truck, Wrench } from '@phosphor-icons/react'
 import { useSettings } from '../../context/SettingsContext'
 import { Button } from '../../components/ui/Button'
 import { SectionHeader } from '../../components/ui/Card'
+import { getMapLinks, isAppleDevice } from '../../lib/maps'
 
 const VALUES = [
   {
@@ -12,7 +13,7 @@ const VALUES = [
   {
     icon: Truck,
     title: 'Trackable fulfilment',
-    text: 'Every paid and approved purchase can be followed unit by unit — from approved to assigned, shipped, ready for pickup and collected.',
+    text: 'Every paid and approved purchase can be followed unit by unit - from approved to assigned, shipped, ready for pickup and collected.',
   },
   {
     icon: Wrench,
@@ -28,6 +29,10 @@ const VALUES = [
 
 export default function About() {
   const { settings } = useSettings()
+  const mapLinks = getMapLinks(settings.address)
+  const appleDevice = isAppleDevice()
+  const mapLink = appleDevice ? mapLinks.apple : mapLinks.google
+  const mapLabel = appleDevice ? 'Open in Apple Maps' : 'Open in Google Maps'
 
   return (
     <div>
@@ -51,7 +56,7 @@ export default function About() {
           <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-cream/75">{settings.about_short}</p>
           <div className="mt-7 flex flex-wrap gap-2.5">
             <Button to="/shop" size="lg" variant="gold" className="rounded-full px-7" icon={Sun}>
-              Shop solar products
+              View products
             </Button>
             <Button to="/contact" size="lg" variant="outline-light" className="rounded-full px-7" icon={EnvelopeSimple}>
               Talk to our team
@@ -67,7 +72,7 @@ export default function About() {
             <p>
               {settings.company_name} supplies solar panels, inverters, batteries and accessories, alongside
               installation, maintenance and repair services. We believe a solar purchase should be easy to
-              understand and easy to track — from the moment you pay to the moment you collect your equipment.
+              understand and easy to track - from the moment you pay to the moment you collect your equipment.
             </p>
             <p>
               Our online store shows live stock levels, clear technical specifications and genuine pricing in
@@ -127,13 +132,10 @@ export default function About() {
         </div>
       </section>
 
-      <section className="page-container grid gap-5 py-12 md:py-16 lg:grid-cols-2">
+      <section className="page-container grid gap-5 py-12 md:py-16 lg:grid-cols-[0.95fr_1.05fr]">
         <div className="rounded-card border border-line bg-paper p-5 md:p-6">
           <h2 className="font-display text-[24px] font-semibold tracking-[-0.03em] text-ink">Company information</h2>
-          <p className="mt-1 text-caption text-muted">
-            Some company details below are placeholders pending confirmation and should be updated in the
-            administration settings before launch.
-          </p>
+          <p className="mt-1 text-caption text-muted">Reach our team using the details below.</p>
           <dl className="mt-4 space-y-3 text-small">
             <div className="flex items-start gap-2.5">
               <MapPin size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
@@ -159,27 +161,33 @@ export default function About() {
           </dl>
         </div>
 
-        <div className="rounded-card border border-line bg-paper p-5 md:p-6">
-          <h2 className="font-display text-[24px] font-semibold tracking-[-0.03em] text-ink">Collection locations</h2>
-          <p className="mt-1.5 text-small text-body">
-            Choose a collection location at checkout. You will be notified when your items arrive and are ready
-            for pickup.
-          </p>
-          <ul className="mt-4 space-y-2.5">
-            {(settings.collection_locations ?? []).map((location) => (
-              <li key={location.id ?? location.name} className="rounded-card border border-line bg-cream p-3.5">
-                <p className="text-small font-semibold text-ink">{location.name}</p>
-                <p className="mt-0.5 text-caption text-body">{location.address}</p>
-                <p className="text-caption text-muted">
-                  {location.city}, {location.state} · {location.hours}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-caption text-muted">
-            Collection addresses shown above are placeholders. Our team confirms the exact address and pickup
-            instructions in your notification before you travel.
-          </p>
+        <div className="overflow-hidden rounded-card border border-line bg-paper">
+          <iframe
+            title={`Map showing ${settings.address}`}
+            src={mapLinks.embed}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+            className="h-[300px] w-full border-0"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line p-4 md:p-5">
+            <div className="flex min-w-0 items-start gap-2.5">
+              <MapPin size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-small font-semibold text-ink">Visit our office</p>
+                <p className="mt-0.5 text-caption text-body">{settings.address}</p>
+              </div>
+            </div>
+            <a
+              href={mapLink}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-btn border border-ink/25 px-4 text-[12px] font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-cream"
+            >
+              {mapLabel}
+              <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </section>
     </div>

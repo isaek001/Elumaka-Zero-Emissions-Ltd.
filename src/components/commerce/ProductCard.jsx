@@ -8,7 +8,7 @@ import { useWishlist } from '../../context/WishlistContext'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 
-export function ProductCard({ product, className, compact = false, style }) {
+export function ProductCard({ product, className, compact = false, showPrice = true, style }) {
   const { addToCart, pendingId } = useAddToCart()
   const { idSet, toggle, pendingId: wishPending } = useWishlist()
   const { isAuthenticated } = useAuth()
@@ -70,7 +70,7 @@ export function ProductCard({ product, className, compact = false, style }) {
 
         {/* Badges */}
         <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">
-          {discount > 0 && (
+          {showPrice && discount > 0 && (
             <span className="rounded-full bg-gold px-2.5 py-1 text-[10.5px] font-bold uppercase leading-none tracking-[0.06em] text-brand-deep">
               -{discount}%
             </span>
@@ -137,7 +137,7 @@ export function ProductCard({ product, className, compact = false, style }) {
         )}
 
         <div className="mt-auto pt-3">
-          <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="md" />
+          {showPrice && <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="md" />}
 
           <p
             className={cn(
@@ -184,7 +184,7 @@ export function ProductCard({ product, className, compact = false, style }) {
   )
 }
 
-export function ProductGrid({ products, className, compact = false }) {
+export function ProductGrid({ products, className, compact = false, showPrice = true }) {
   return (
     <div
       className={cn(
@@ -197,6 +197,7 @@ export function ProductGrid({ products, className, compact = false }) {
           key={product.id}
           product={product}
           compact={compact}
+          showPrice={showPrice}
           style={{ animationDelay: `${Math.min(index, 11) * 45}ms` }}
         />
       ))}

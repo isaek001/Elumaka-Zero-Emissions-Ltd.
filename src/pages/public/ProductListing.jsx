@@ -132,7 +132,7 @@ export function ProductListing({ lockedCategory = null, title, description }) {
           {homeLabel}
         </Link>
         <span className="mx-1.5">/</span>
-        <span className="text-ink">{title ?? 'Shop'}</span>
+        <span className="text-ink">{title ?? 'Products'}</span>
       </nav>
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-8">

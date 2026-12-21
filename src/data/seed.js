@@ -101,7 +101,7 @@ export const seedProducts = [
     is_featured: true,
     sold_count: 0,
     specs: panelSpecs('450W', 'Monocrystalline half-cell', '21.3%', '49.5V', '41.8V', '2094 × 1038 × 35 mm', '25 years performance'),
-    images: [{ url: '/products/panel.jpg', alt: '450W monocrystalline solar panel', sort_order: 0 }],
+    images: [{ url: '/products/image (2).jpeg', alt: '450W monocrystalline solar panel', sort_order: 0 }],
   },
   {
     id: 'prod-panel-330',
@@ -123,7 +123,7 @@ export const seedProducts = [
     is_featured: false,
     sold_count: 0,
     specs: panelSpecs('330W', 'Polycrystalline', '17.1%', '46.2V', '37.8V', '1956 × 992 × 40 mm', '10 years product'),
-    images: [{ url: '/products/panel.jpg', alt: '330W polycrystalline solar panel', sort_order: 0 }],
+    images: [{ url: '/products/image (6).jpeg', alt: '330W polycrystalline solar panel', sort_order: 0 }],
   },
   {
     id: 'prod-panel-550',
@@ -145,7 +145,7 @@ export const seedProducts = [
     is_featured: true,
     sold_count: 0,
     specs: panelSpecs('550W', 'Bifacial monocrystalline', '22.5%', '50.1V', '42.6V', '2278 × 1134 × 30 mm', '30 years performance'),
-    images: [{ url: '/products/panel.jpg', alt: '550W bifacial solar panel', sort_order: 0 }],
+    images: [{ url: '/products/image (6).jpeg', alt: '550W bifacial solar panel', sort_order: 0 }],
   },
   {
     id: 'prod-panel-200',
@@ -167,7 +167,7 @@ export const seedProducts = [
     is_featured: false,
     sold_count: 0,
     specs: panelSpecs('200W', 'Monocrystalline foldable', '19.8%', '23.4V', '19.6V', 'Fold: 590 × 540 × 55 mm', '1 year limited'),
-    images: [{ url: '/products/panel.jpg', alt: 'Portable foldable solar panel', sort_order: 0 }],
+    images: [{ url: '/products/image (5).jpeg', alt: 'Portable foldable solar panel', sort_order: 0 }],
   },
   {
     id: 'prod-inv-3500',
@@ -189,7 +189,7 @@ export const seedProducts = [
     is_featured: true,
     sold_count: 0,
     specs: inverterSpecs('3.5kVA / 2800W', '230V AC, 24V DC', '230V AC ± 5%', 'Single phase', 'Pure sine wave', '24V lead-acid or lithium', '2 years'),
-    images: [{ url: '/products/inverter.jpg', alt: '3.5kVA hybrid solar inverter', sort_order: 0 }],
+    images: [{ url: '/products/image (1).jpeg', alt: '3.5kVA hybrid solar inverter', sort_order: 0 }],
   },
   {
     id: 'prod-inv-5000',
@@ -211,7 +211,7 @@ export const seedProducts = [
     is_featured: true,
     sold_count: 0,
     specs: inverterSpecs('5kVA / 4000W', '230V AC, 48V DC', '230V AC ± 5%', 'Single phase', 'Pure sine wave', '48V lithium or lead-acid', '2 years'),
-    images: [{ url: '/products/inverter.jpg', alt: '5kVA hybrid solar inverter', sort_order: 0 }],
+    images: [{ url: '/products/image (4).jpeg', alt: '5kVA hybrid solar inverter', sort_order: 0 }],
   },
   {
     id: 'prod-inv-1500',
@@ -233,7 +233,7 @@ export const seedProducts = [
     is_featured: false,
     sold_count: 0,
     specs: inverterSpecs('1.5kVA / 1200W', '230V AC, 12V/24V DC', '230V AC ± 5%', 'Single phase', 'Pure sine wave', '12V or 24V lead-acid', '1 year'),
-    images: [{ url: '/products/inverter.jpg', alt: '1.5kVA pure sine wave inverter', sort_order: 0 }],
+    images: [{ url: '/products/image (7).jpeg', alt: '1.5kVA pure sine wave inverter', sort_order: 0 }],
   },
   {
     id: 'prod-bat-200gel',
@@ -255,7 +255,7 @@ export const seedProducts = [
     is_featured: false,
     sold_count: 0,
     specs: batterySpecs('Gel lead-acid', '12V', '2.4kWh (C10)', '200Ah', 'Approx. 1,200 cycles at 50% DoD', '522 × 240 × 224 mm', '1 year'),
-    images: [{ url: '/products/battery.jpg', alt: '200Ah gel deep-cycle battery', sort_order: 0 }],
+    images: [{ url: '/products/image (1).jpeg', alt: '200Ah gel deep-cycle battery', sort_order: 0 }],
   },
   {
     id: 'prod-bat-51',
@@ -277,7 +277,7 @@ export const seedProducts = [
     is_featured: true,
     sold_count: 0,
     specs: batterySpecs('LiFePO4', '51.2V', '5.1kWh', '100Ah', '6,000+ cycles at 80% DoD', '480 × 440 × 160 mm', '5 years'),
-    images: [{ url: '/products/battery.jpg', alt: '5.1kWh LiFePO4 battery', sort_order: 0 }],
+    images: [{ url: '/products/image (5).jpeg', alt: '5.1kWh LiFePO4 battery', sort_order: 0 }],
   },
   {
     id: 'prod-bat-100agm',
@@ -299,7 +299,7 @@ export const seedProducts = [
     is_featured: false,
     sold_count: 0,
     specs: batterySpecs('AGM lead-acid', '12V', '1.2kWh (C10)', '100Ah', 'Approx. 600 cycles at 50% DoD', '330 × 171 × 220 mm', '1 year'),
-    images: [{ url: '/products/battery.jpg', alt: '100Ah AGM battery', sort_order: 0 }],
+    images: [{ url: '/products/image (8).jpeg', alt: '100Ah AGM battery', sort_order: 0 }],
   },
   {
     id: 'prod-acc-mppt',
@@ -328,7 +328,7 @@ export const seedProducts = [
       { label: 'Protection', value: 'Overcharge, over-discharge, short circuit' },
       { label: 'Warranty', value: '1 year' },
     ],
-    images: [{ url: '/products/controller.jpg', alt: 'Solar charge controller', sort_order: 0 }],
+    images: [{ url: '/products/image (8).jpeg', alt: 'Solar charge controller', sort_order: 0 }],
   },
   {
     id: 'prod-acc-light',
@@ -357,7 +357,7 @@ export const seedProducts = [
       { label: 'Mounting', value: 'Pole or wall bracket (pole not included)' },
       { label: 'Warranty', value: '1 year' },
     ],
-    images: [{ url: '/products/streetlight.jpg', alt: 'Solar street light', sort_order: 0 }],
+    images: [{ url: '/products/image (2).jpeg', alt: 'Solar street light', sort_order: 0 }],
   },
 ]
 
@@ -412,9 +412,9 @@ export const seedSettings = {
   email: 'support@elumaka.ng',
   phone: '+234 800 000 0000',
   whatsapp: '+234 800 000 0000',
-  address: 'Elumaka Zero Emissions Ltd., Lagos, Nigeria',
-  city: 'Lagos',
-  state: 'Lagos',
+  address: '8, Oheme Close Agidi Ehe Quarters, Ogwashi Uku, Delta State, Nigeria',
+  city: 'Ogwashi Uku',
+  state: 'Delta State',
   support_hours: 'Monday to Saturday, 8:00am – 6:00pm',
   socials: { facebook: '', instagram: '', x: '', linkedin: '' },
   delivery_fee: 25000,
@@ -424,7 +424,7 @@ export const seedSettings = {
     title: 'Solar power you can plan around',
     subtitle:
       'Genuine panels, inverters and batteries with clear specifications, verified payments and tracked delivery to your collection point.',
-    cta_label: 'Shop solar products',
+    cta_label: 'View products',
     cta_link: '/shop',
   },
   promo: {

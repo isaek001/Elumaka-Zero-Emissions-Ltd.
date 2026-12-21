@@ -28,7 +28,7 @@ export function MobileTabBar() {
     { to: '/about', label: 'About', icon: Buildings, active: path.startsWith('/about') },
     {
       to: '/shop',
-      label: 'Shop',
+      label: 'Products',
       icon: Storefront,
       active: path.startsWith('/shop') || path.startsWith('/category') || path.startsWith('/product'),
     },

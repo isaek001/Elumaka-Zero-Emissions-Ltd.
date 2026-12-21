@@ -52,7 +52,7 @@ export default function Purchases() {
         description="Every product unit you have bought, tracked step by step from approval to collection — including partial shipments."
         actions={
           <Button to="/account/shop" variant="secondary" icon={ShoppingCart}>
-            Shop products
+            Browse products
           </Button>
         }
       />

@@ -107,7 +107,7 @@ export default function Register() {
   return (
     <AuthLayout
       title="Create your account"
-      description="Shop solar equipment, pay securely and track every order to collection."
+      description="Browse solar equipment, pay securely and track every order to collection."
       footer={
         <p className="text-center">
           Already have an account?{' '}

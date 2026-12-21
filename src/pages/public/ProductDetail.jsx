@@ -86,7 +86,7 @@ export default function ProductDetail() {
           icon={WarningCircle}
           title="Product not found"
           description="This product may have been archived or renamed."
-          action={<Button to={`${shopBase}/shop`} icon={ArrowLeft}>Back to shop</Button>}
+          action={<Button to={`${shopBase}/shop`} icon={ArrowLeft}>Back to products</Button>}
         />
       </div>
     )
@@ -144,7 +144,7 @@ export default function ProductDetail() {
         </Link>
         <span>/</span>
         <Link to={`${shopBase}/shop`} className="hover:text-brand-dark">
-          Shop
+          Products
         </Link>
         {product.category && (
           <>

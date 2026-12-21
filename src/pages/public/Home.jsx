@@ -24,7 +24,7 @@ import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
 import { useRevealAll } from '../../hooks/useReveal'
 import { useSettings } from '../../context/SettingsContext'
-import { cn, formatNaira } from '../../lib/utils'
+import { cn } from '../../lib/utils'
 import { ProductGrid } from '../../components/commerce/ProductCard'
 import { CardSkeleton, ErrorState } from '../../components/ui/States'
 import { Button } from '../../components/ui/Button'
@@ -153,7 +153,7 @@ export default function Home() {
   const heroSubtitle =
     settings.hero?.subtitle ??
     'Genuine panels, inverters and batteries with clear specifications, verified payments and tracked delivery to your collection point.'
-  const heroCtaLabel = settings.hero?.cta_label ?? 'Shop solar products'
+  const heroCtaLabel = settings.hero?.cta_label ?? 'View products'
   const heroCtaLink = settings.hero?.cta_link ?? '/shop'
 
   return (
@@ -292,9 +292,9 @@ export default function Home() {
         <div className="page-container">
           <div className="reveal">
             <SectionHeader
-              eyebrow="Shop the catalogue"
+              eyebrow="Product catalogue"
               title="Solar equipment, ready to install"
-              description="Featured panels, inverters, batteries and accessories. Every listing shows current price, genuine specifications and live stock."
+              description="Featured panels, inverters, batteries and accessories with genuine specifications and live stock."
               action={
                 <Link
                   to="/shop"
@@ -309,7 +309,7 @@ export default function Home() {
           {loading ? (
             <CardSkeleton count={4} />
           ) : (
-            <ProductGrid products={featured.slice(0, 8)} />
+            <ProductGrid products={featured.slice(0, 8)} showPrice={false} />
           )}
 
           {offers.length > 0 && (
@@ -321,7 +321,7 @@ export default function Home() {
                     Current discounts
                   </h3>
                   <p className="mt-2 max-w-xl text-small text-body">
-                    Only genuine markdowns are shown — compare the current price with the previous price.
+                    Explore selected products currently available at a discount in the catalogue.
                   </p>
                 </div>
                 <Link
@@ -332,7 +332,7 @@ export default function Home() {
                   <ArrowRight size={14} weight="bold" className="transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
-              <ProductGrid products={offers} />
+              <ProductGrid products={offers} showPrice={false} />
             </div>
           )}
         </div>
@@ -750,14 +750,6 @@ export default function Home() {
                       {service.title}
                     </h3>
                     <p className="mt-2 flex-1 text-[13px] leading-relaxed text-body">{service.summary}</p>
-                    {Number(service.price_from) > 0 && (
-                      <p className="mt-4 text-caption text-muted">
-                        From{' '}
-                        <span className="font-display text-[15px] font-semibold text-ink tnum">
-                          {formatNaira(service.price_from)}
-                        </span>
-                      </p>
-                    )}
                     <Link
                       to="/services"
                       className="mt-4 inline-flex items-center gap-1.5 border-t border-line pt-4 text-[12px] font-semibold text-ink transition-colors hover:text-brand-dark"
@@ -787,7 +779,7 @@ export default function Home() {
                 description="The newest listings in the Elumaka product record."
               />
             </div>
-            <ProductGrid products={newArrivals.slice(0, 4)} />
+            <ProductGrid products={newArrivals.slice(0, 4)} showPrice={false} />
           </div>
         </section>
       )}
@@ -802,7 +794,7 @@ export default function Home() {
                 description="Ranked by verified paid purchases."
               />
             </div>
-            <ProductGrid products={bestSellers} />
+            <ProductGrid products={bestSellers} showPrice={false} />
           </div>
         </section>
       )}

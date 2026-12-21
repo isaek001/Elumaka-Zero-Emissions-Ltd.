@@ -75,7 +75,7 @@ export default function Orders() {
         description="Every order you have placed, with its payment and approval status."
         actions={
           <Button to="/account/shop" variant="secondary" icon={ShoppingCart}>
-            Shop products
+            Browse products
           </Button>
         }
       />

@@ -23,7 +23,7 @@ import { Logo } from './Header'
 const QUICK_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
-  { to: '/shop', label: 'Shop' },
+  { to: '/shop', label: 'Products' },
   { to: '/services', label: 'Services' },
   { to: '/contact', label: 'Contact' },
 ]
@@ -129,7 +129,7 @@ export function Footer() {
                 ))}
               </ul>
 
-              <h3 className="mt-8 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">Shop</h3>
+              <h3 className="mt-8 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">Products</h3>
               <ul className="mt-4 space-y-2.5 text-[13.5px] text-cream/75">
                 <li>
                   <Link to="/shop" className="transition-colors hover:text-cream">
