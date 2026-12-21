@@ -14,7 +14,6 @@ import {
 import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
 import { useSettings } from '../../context/SettingsContext'
-import { formatNaira } from '../../lib/utils'
 import { Button } from '../../components/ui/Button'
 import { ErrorState } from '../../components/ui/States'
 import { SectionHeader } from '../../components/ui/Card'
@@ -91,7 +90,7 @@ export default function Services() {
         <SectionHeader
           eyebrow="What we offer"
           title="Our services"
-          description="Service prices are starting points only. Your final quotation depends on site conditions and scope of work."
+          description="Every service starts with an assessment and a clear written quotation before any work begins."
         />
         {error ? (
           <ErrorState message={error.message} onRetry={reload} />
@@ -114,13 +113,7 @@ export default function Services() {
                 <p className="mt-1.5 text-small font-medium text-brand-dark">{service.summary}</p>
                 <p className="mt-2 flex-1 text-small leading-relaxed text-body">{service.description}</p>
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-                  {Number(service.price_from) > 0 ? (
-                    <p className="text-caption text-muted">
-                      From <span className="text-small font-semibold text-ink tnum">{formatNaira(service.price_from)}</span>
-                    </p>
-                  ) : (
-                    <p className="text-caption text-muted">Quoted after assessment</p>
-                  )}
+                  <p className="text-caption text-muted">Quoted after assessment</p>
                   <Link
                     to={`/contact?service=${encodeURIComponent(service.title)}`}
                     className="inline-flex items-center gap-1 text-small font-semibold text-brand-dark hover:underline"
