@@ -9,7 +9,6 @@ import {
   ShoppingCart,
   SignOut,
   SquaresFour,
-  Storefront,
   Truck,
   UserCircle,
   X,
@@ -348,7 +347,6 @@ export function Header({ variant = 'store' }) {
                         {isAdmin && <MenuLink to="/admin" icon={SquaresFour} label="Admin dashboard" />}
                       </div>
                       <div className="border-t border-line py-1">
-                        <MenuLink to="/" icon={Storefront} label="View storefront" />
                         <button
                           type="button"
                           onClick={handleSignOut}
