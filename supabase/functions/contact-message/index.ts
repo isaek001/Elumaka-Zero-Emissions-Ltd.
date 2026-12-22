@@ -8,12 +8,13 @@
 // 1. Validates the submission on the server.
 // 2. Applies lightweight in-memory + database rate limiting.
 // 3. Stores the message in public.service_requests for the admin record.
-// 4. Emails the message to the company inbox using Resend.
+// 4. Emails the message to the company inbox using Brevo.
 //
-// Required secret: RESEND_API_KEY
+// Required secret: BREVO_API_KEY
 // Optional secrets:
-//   CONTACT_EMAIL  (defaults to elumakazeltd@gmail.com)
-//   CONTACT_FROM   (defaults to Elumaka Website <onboarding@resend.dev>)
+//   CONTACT_EMAIL      (defaults to elumakazeltd@gmail.com)
+//   BREVO_SENDER_EMAIL (defaults to elumakazeltd@gmail.com; verify it in Brevo)
+//   BREVO_SENDER_NAME  (defaults to Elumaka Website)
 //
 // Deploy with --no-verify-jwt because visitors submit this form anonymously.
 // =============================================================================
@@ -124,28 +125,29 @@ function htmlEmail(input: ContactInput): string {
   `.trim()
 }
 
-async function sendWithResend(input: ContactInput, to: string, key: string): Promise<void> {
-  const from = env('CONTACT_FROM') || 'Elumaka Website <onboarding@resend.dev>'
-  const response = await fetch('https://api.resend.com/emails', {
+async function sendWithBrevo(input: ContactInput, to: string, key: string): Promise<void> {
+  const senderEmail = env('BREVO_SENDER_EMAIL') || DEFAULT_CONTACT_EMAIL
+  const senderName = env('BREVO_SENDER_NAME') || 'Elumaka Website'
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${key}`,
+      'api-key': key,
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
     body: JSON.stringify({
-      from,
-      to: [to],
-      reply_to: input.email,
+      sender: { email: senderEmail, name: senderName },
+      to: [{ email: to, name: 'Elumaka Zero Emissions Ltd.' }],
+      replyTo: { email: input.email, name: input.name },
       subject: `Website message: ${input.subject}`,
-      text: plainEmail(input),
-      html: htmlEmail(input),
+      textContent: plainEmail(input),
+      htmlContent: htmlEmail(input),
     }),
     signal: AbortSignal.timeout(15_000),
   })
   const payload = await readJson(response)
-  if (!response.ok || !payload?.id) {
-    throw new HttpError(text(payload?.message) || 'The email service rejected the message.', 502)
+  if (!response.ok || !payload?.messageId) {
+    throw new HttpError(text(payload?.message) || 'Brevo rejected the message.', 502)
   }
 }
 
@@ -201,9 +203,9 @@ Deno.serve(async (req) => {
       console.error('service_requests insert failed:', insertError.message)
     }
 
-    const key = env('RESEND_API_KEY')
+    const key = env('BREVO_API_KEY')
     if (!key) {
-      console.error('RESEND_API_KEY is not configured; message stored without email delivery.')
+      console.error('BREVO_API_KEY is not configured; message stored without email delivery.')
       return json(
         {
           error:
@@ -214,9 +216,9 @@ Deno.serve(async (req) => {
     }
 
     const to = env('CONTACT_EMAIL') || DEFAULT_CONTACT_EMAIL
-    await sendWithResend(input, to, key)
+    await sendWithBrevo(input, to, key)
 
-    return json({ received: true, emailed: true, provider: 'resend' })
+    return json({ received: true, emailed: true, provider: 'brevo' })
   } catch (error) {
     if (error instanceof HttpError) {
       return json({ error: error.message }, error.status)
