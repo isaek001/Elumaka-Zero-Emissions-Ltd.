@@ -191,6 +191,34 @@ Deno.serve(async (req) => {
       return json({ error: 'Please wait a moment before sending another message.' }, 429)
     }
 
+    const key = env('BREVO_API_KEY')
+    if (!key) {
+      console.error('BREVO_API_KEY is not configured; message could not be emailed.')
+      return json(
+        {
+          error:
+            'Email delivery is not set up yet. Please call 09131718924 and we will help right away.',
+        },
+        503,
+      )
+    }
+
+    const to = env('CONTACT_EMAIL') || DEFAULT_CONTACT_EMAIL
+    try {
+      await sendWithBrevo(input, to, key)
+    } catch (error) {
+      // Log the provider detail for operators, but never show raw API errors to visitors.
+      console.error('Brevo delivery failed:', messageOf(error))
+      return json(
+        {
+          error: 'We could not send your message right now. Please try again or call 09131718924.',
+        },
+        502,
+      )
+    }
+
+    // Store the message only after email delivery succeeds so the duplicate
+    // guard does not block a visitor from retrying after a provider outage.
     const { error: insertError } = await admin.from('service_requests').insert({
       name: input.name,
       email: input.email,
@@ -202,21 +230,6 @@ Deno.serve(async (req) => {
     if (insertError) {
       console.error('service_requests insert failed:', insertError.message)
     }
-
-    const key = env('BREVO_API_KEY')
-    if (!key) {
-      console.error('BREVO_API_KEY is not configured; message stored without email delivery.')
-      return json(
-        {
-          error:
-            'Email delivery is not set up yet. Please call 09131718924 and we will help right away.',
-        },
-        503,
-      )
-    }
-
-    const to = env('CONTACT_EMAIL') || DEFAULT_CONTACT_EMAIL
-    await sendWithBrevo(input, to, key)
 
     return json({ received: true, emailed: true, provider: 'brevo' })
   } catch (error) {
