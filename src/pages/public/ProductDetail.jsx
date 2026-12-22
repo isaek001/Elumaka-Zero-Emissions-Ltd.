@@ -20,8 +20,8 @@ import { useWishlist } from '../../context/WishlistContext'
 import { useToast } from '../../context/ToastContext'
 import { useSettings } from '../../context/SettingsContext'
 import { validate, reviewSchema } from '../../lib/schemas'
-import { cn, discountPercent, formatDate, formatNaira } from '../../lib/utils'
-import { ProductImage, PriceTag, RatingStars, QuantityStepper } from '../../components/commerce/Primitives'
+import { cn, formatDate } from '../../lib/utils'
+import { ProductImage, RatingStars, QuantityStepper } from '../../components/commerce/Primitives'
 import { ProductGrid } from '../../components/commerce/ProductCard'
 import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
@@ -93,7 +93,6 @@ export default function ProductDetail() {
   }
 
   const { product, reviews, related, canReview } = data
-  const discount = discountPercent(product.price, product.compare_at_price)
   const outOfStock = product.stock_quantity <= 0
   const wished = idSet.has(product.id)
   const images = product.images?.length ? product.images : [{ url: null, alt: product.name }]
@@ -223,15 +222,9 @@ export default function ProductDetail() {
           </div>
 
           <div className="mt-5 rounded-card border border-line bg-paper p-4 md:p-5">
-            <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="lg" showDiscount />
-            {discount > 0 && (
-              <p className="mt-1 text-caption text-danger">
-                Save {formatNaira(product.compare_at_price - product.price)} ({discount}% off the previous price)
-              </p>
-            )}
             <p
               className={cn(
-                'mt-2 flex items-center gap-1.5 text-small font-medium',
+                'flex items-center gap-1.5 text-small font-medium',
                 outOfStock ? 'text-danger' : product.low_stock ? 'text-warning' : 'text-success',
               )}
             >
@@ -454,7 +447,7 @@ export default function ProductDetail() {
       {related.length > 0 && (
         <section className="mt-8">
           <SectionHeader eyebrow="You may also need" title="Related products" />
-          <ProductGrid products={related} />
+          <ProductGrid products={related} showPrice={false} />
         </section>
       )}
 
@@ -462,10 +455,10 @@ export default function ProductDetail() {
       <div className="app-sticky-bar -mx-[18px] mt-8 px-[18px] py-3 pb-3 lg:hidden">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+            <p className="text-small font-semibold text-ink">Product details</p>
+            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
               {outOfStock ? 'Out of stock' : `${product.stock_quantity} in stock`}
             </p>
-            <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="md" />
           </div>
           <Button
             onClick={() => addToCart(product, quantity)}

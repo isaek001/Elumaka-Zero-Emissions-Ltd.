@@ -47,7 +47,7 @@ export default function Wishlist() {
               <p className="mb-3 text-caption text-muted tnum">
                 {products.length} saved product{products.length === 1 ? '' : 's'}
               </p>
-              <ProductGrid products={products} />
+              <ProductGrid products={products} showPrice={false} />
             </>
           )}
         </>

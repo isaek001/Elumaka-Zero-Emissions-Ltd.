@@ -46,7 +46,10 @@ export default function Contact() {
     }
   }
 
-  const whatsappNumber = String(settings.whatsapp ?? '').replace(/[^\d]/g, '')
+  const rawWhatsAppNumber = String(settings.whatsapp ?? '').replace(/[^\d]/g, '')
+  const whatsappNumber = rawWhatsAppNumber.startsWith('0')
+    ? `234${rawWhatsAppNumber.slice(1)}`
+    : rawWhatsAppNumber
 
   return (
     <div>

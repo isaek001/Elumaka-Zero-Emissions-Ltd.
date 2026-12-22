@@ -1,31 +1,8 @@
-import { ArrowUpRight, CheckCircle, EnvelopeSimple, MapPin, Phone, ShieldCheck, Sun, Truck, Wrench } from '@phosphor-icons/react'
+import { ArrowUpRight, EnvelopeSimple, MapPin, Phone, Sun } from '@phosphor-icons/react'
 import { useSettings } from '../../context/SettingsContext'
 import { Button } from '../../components/ui/Button'
 import { SectionHeader } from '../../components/ui/Card'
 import { getMapLinks, isAppleDevice } from '../../lib/maps'
-
-const VALUES = [
-  {
-    icon: ShieldCheck,
-    title: 'Honest information',
-    text: 'Specifications, warranty terms and stock levels come from the product record. We do not publish invented ratings, reviews or sales numbers.',
-  },
-  {
-    icon: Truck,
-    title: 'Trackable fulfilment',
-    text: 'Every paid and approved purchase can be followed unit by unit - from approved to assigned, shipped, ready for pickup and collected.',
-  },
-  {
-    icon: Wrench,
-    title: 'Practical support',
-    text: 'We help you confirm the right capacity and specification before you buy, and support you after installation.',
-  },
-  {
-    icon: Sun,
-    title: 'Built for Nigeria',
-    text: 'Our catalogue and services are chosen with Nigerian homes, businesses and community projects in mind.',
-  },
-]
 
 export default function About() {
   const { settings } = useSettings()
@@ -65,70 +42,37 @@ export default function About() {
         </div>
       </section>
 
-      <section className="page-container grid items-start gap-8 py-10 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-        <div>
-          <SectionHeader eyebrow="Who we are" title="Reliable solar power for Nigerian homes and businesses" />
-          <div className="space-y-3 text-small leading-relaxed text-body">
-            <p>
-              {settings.company_name} supplies solar panels, inverters, batteries and accessories, alongside
-              installation, maintenance and repair services. We believe a solar purchase should be easy to
-              understand and easy to track - from the moment you pay to the moment you collect your equipment.
+      <section className="border-b border-line py-10 md:py-16">
+        <div className="page-container grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+          <div>
+            <SectionHeader eyebrow="Our heritage" title="Elumaka Storyline" />
+            <p
+              className="mt-6 select-none font-display text-[86px] leading-[0.55] text-brand/25 md:text-[110px]"
+              aria-hidden="true"
+            >
+              &ldquo;
             </p>
-            <p>
-              Our online store shows live stock levels, clear technical specifications and genuine pricing in
-              Nigerian Naira. Orders are reviewed by our team, paid securely through verified payment providers,
-              and fulfilled through tracked shipping batches.
-            </p>
-            <p>
-              Whether you are powering a family home, a shop, an office or a community project, our team will help
-              you confirm the right equipment for your load and budget before you commit.
-            </p>
+            <div className="mt-4 h-1 w-16 rounded-full bg-brand" aria-hidden="true" />
           </div>
-          <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-            {[
-              'Verified Paystack payments',
-              'Batch-level shipment visibility',
-              'Collection confirmed in your account',
-              'Clear, written service quotations',
-            ].map((item) => (
-              <p key={item} className="flex items-start gap-2 text-small text-body">
-                <CheckCircle size={17} weight="fill" className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                {item}
-              </p>
-            ))}
-          </div>
-        </div>
-        <div className="overflow-hidden rounded-panel border border-line bg-paper">
-          <img
-            src="/products/installation.jpg"
-            alt="Technician carrying a solar panel at an installation site"
-            className="aspect-[4/3] w-full object-cover"
-            loading="lazy"
-          />
-          <div className="p-5">
-            <p className="text-small font-semibold text-ink">Solar installation site</p>
-            <p className="mt-0.5 text-caption text-muted">
-              A ground-mounted array under construction. Photos on this website are illustrative of the equipment
-              categories we sell.
-            </p>
-          </div>
-        </div>
-      </section>
 
-      <section className="border-y border-line bg-paper py-12 md:py-16">
-        <div className="page-container">
-          <SectionHeader eyebrow="What we stand for" title="How we work" />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {VALUES.map(({ icon: Icon, title, text }) => (
-              <article key={title} className="rounded-card border border-line bg-cream p-5">
-                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-ink text-gold">
-                  <Icon size={19} weight="fill" />
-                </span>
-                <h3 className="font-display text-[18px] font-semibold tracking-[-0.02em] text-ink">{title}</h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-body">{text}</p>
-              </article>
-            ))}
-          </div>
+          <article className="rounded-panel border border-line bg-paper p-5 md:p-8">
+            <div className="space-y-4 text-[15px] leading-relaxed text-body md:text-[16px]">
+              <p className="font-display text-[21px] font-semibold leading-[1.35] tracking-[-0.02em] text-ink md:text-[25px]">
+                Elumaka was my great-grand uncle, born around 1851. He was one of three sons born to Oheme.
+              </p>
+              <p>
+                For reasons unknown, Elumaka had no child of his own biologically.
+              </p>
+              <p>
+                When his two brothers regrettably passed, he graciously took on the challenge of raising his
+                brothers&rsquo; children, all nine of them!
+              </p>
+            </div>
+            <p className="mt-6 rounded-card border border-brand/15 bg-mint/60 p-4 text-[15px] font-medium leading-relaxed text-brand-deep md:p-5 md:text-[16px]">
+              Elumaka Zero Emissions Ltd is named in his honor, and also in honor of all father-figures around the
+              world taking on the tremendous responsibility of parenting kids.
+            </p>
+          </article>
         </div>
       </section>
 

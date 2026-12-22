@@ -2,7 +2,7 @@ import { Star, Check } from '@phosphor-icons/react'
 import { cn, formatNaira } from '../../lib/utils'
 import { Checkbox, Input } from '../ui/Form'
 
-export function ProductFilters({ filters, options, categories, onChange, onReset, activeCategory, onCategoryChange, resultCount }) {
+export function ProductFilters({ filters, options, categories, onChange, onReset, activeCategory, onCategoryChange, resultCount, showPriceRange = true }) {
   const toggleBrand = (brand) => {
     const next = filters.brands.includes(brand)
       ? filters.brands.filter((item) => item !== brand)
@@ -65,35 +65,37 @@ export function ProductFilters({ filters, options, categories, onChange, onReset
         </div>
       </section>
 
-      <section className="border-t border-line pt-5">
-        <h3 className={sectionTitle}>Price range</h3>
-        <div className="flex items-center gap-2">
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            placeholder={options.minPrice ? String(options.minPrice) : 'Min'}
-            value={filters.minPrice}
-            onChange={(event) => onChange({ minPrice: event.target.value })}
-            aria-label="Minimum price"
-            className="h-10 py-2 text-small"
-          />
-          <span className="text-muted">–</span>
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            placeholder={options.maxPrice ? String(options.maxPrice) : 'Max'}
-            value={filters.maxPrice}
-            onChange={(event) => onChange({ maxPrice: event.target.value })}
-            aria-label="Maximum price"
-            className="h-10 py-2 text-small"
-          />
-        </div>
-        <p className="mt-2 text-caption text-muted">
-          Catalogue range: {formatNaira(options.minPrice)} – {formatNaira(options.maxPrice)}
-        </p>
-      </section>
+      {showPriceRange && (
+        <section className="border-t border-line pt-5">
+          <h3 className={sectionTitle}>Price range</h3>
+          <div className="flex items-center gap-2">
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              placeholder={options.minPrice ? String(options.minPrice) : 'Min'}
+              value={filters.minPrice ?? ''}
+              onChange={(event) => onChange({ minPrice: event.target.value })}
+              aria-label="Minimum price"
+              className="h-10 py-2 text-small"
+            />
+            <span className="text-muted">–</span>
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              placeholder={options.maxPrice ? String(options.maxPrice) : 'Max'}
+              value={filters.maxPrice ?? ''}
+              onChange={(event) => onChange({ maxPrice: event.target.value })}
+              aria-label="Maximum price"
+              className="h-10 py-2 text-small"
+            />
+          </div>
+          <p className="mt-2 text-caption text-muted">
+            Catalogue range: {formatNaira(options.minPrice)} – {formatNaira(options.maxPrice)}
+          </p>
+        </section>
+      )}
 
       <section className="border-t border-line pt-5">
         <h3 className={sectionTitle}>Brand</h3>

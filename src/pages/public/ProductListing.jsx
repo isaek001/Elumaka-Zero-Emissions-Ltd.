@@ -5,7 +5,7 @@ import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
 import { useShopBase } from '../../hooks/useShopBase'
 import { PRODUCT_SORT_OPTIONS } from '../../lib/constants'
-import { cn, formatNaira } from '../../lib/utils'
+import { cn } from '../../lib/utils'
 import { ProductGrid } from '../../components/commerce/ProductCard'
 import { ProductFilters } from '../../components/commerce/ProductFilters'
 import { Button } from '../../components/ui/Button'
@@ -28,12 +28,12 @@ export function ProductListing({ lockedCategory = null, title, description }) {
   const search = params.get('search') ?? ''
   const category = lockedCategory ?? params.get('category') ?? ''
   const brandKey = params.getAll('brand').join('|')
-  const minPrice = params.get('min') ?? ''
-  const maxPrice = params.get('max') ?? ''
   const inStock = params.get('inStock') === 'true'
   const minRating = Number(params.get('rating') ?? 0)
   const offer = params.get('offer') === 'true'
-  const sort = params.get('sort') ?? 'popularity'
+  const sortOptions = PRODUCT_SORT_OPTIONS.filter((option) => !option.id.startsWith('price_'))
+  const requestedSort = params.get('sort') ?? 'popularity'
+  const sort = sortOptions.some((option) => option.id === requestedSort) ? requestedSort : 'popularity'
   const page = Number(params.get('page') ?? 1)
 
   useEffect(() => {
@@ -47,8 +47,6 @@ export function ProductListing({ lockedCategory = null, title, description }) {
         search,
         category,
         brands: params.getAll('brand'),
-        minPrice,
-        maxPrice,
         inStock,
         minRating,
         sort,
@@ -56,18 +54,16 @@ export function ProductListing({ lockedCategory = null, title, description }) {
         pageSize: PAGE_SIZE,
         onOffer: offer,
       }),
-    [search, category, brandKey, minPrice, maxPrice, inStock, minRating, sort, page, offer],
+    [search, category, brandKey, inStock, minRating, sort, page, offer],
   )
 
   const filters = useMemo(
     () => ({
       brands: params.getAll('brand'),
-      minPrice,
-      maxPrice,
       inStock,
       minRating,
     }),
-    [brandKey, minPrice, maxPrice, inStock, minRating],
+    [brandKey, inStock, minRating],
   )
 
   const updateParams = (next) => {
@@ -100,8 +96,6 @@ export function ProductListing({ lockedCategory = null, title, description }) {
   if (offer) activeChips.push({ label: 'On offer', clear: () => updateParams({ offer: '' }) })
   if (inStock) activeChips.push({ label: 'In stock', clear: () => updateParams({ inStock: '' }) })
   if (minRating) activeChips.push({ label: `${minRating}★ & above`, clear: () => updateParams({ rating: '' }) })
-  if (minPrice) activeChips.push({ label: `Min ${formatNaira(minPrice)}`, clear: () => updateParams({ min: '' }) })
-  if (maxPrice) activeChips.push({ label: `Max ${formatNaira(maxPrice)}`, clear: () => updateParams({ max: '' }) })
   filters.brands.forEach((brand) =>
     activeChips.push({
       label: brand,
@@ -122,6 +116,7 @@ export function ProductListing({ lockedCategory = null, title, description }) {
       }}
       onChange={(next) => updateParams(next)}
       onReset={resetFilters}
+      showPriceRange={false}
     />
   )
 
@@ -146,7 +141,7 @@ export function ProductListing({ lockedCategory = null, title, description }) {
           </h1>
           <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-body">
             {description ??
-              'Search by product name, brand, model or specification. Every price and stock figure comes from the live catalogue.'}
+              'Search by product name, brand, model or specification. Every detail and stock figure comes from the live catalogue.'}
           </p>
         </div>
       </div>
@@ -195,7 +190,7 @@ export function ProductListing({ lockedCategory = null, title, description }) {
                   className="h-10 appearance-none rounded-full border border-line bg-paper pl-3.5 pr-8 text-[12.5px] font-semibold text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15 lg:rounded-input"
                   aria-label="Sort products"
                 >
-                  {PRODUCT_SORT_OPTIONS.map((option) => (
+                  {sortOptions.map((option) => (
                     <option key={option.id} value={option.id}>
                       {option.label}
                     </option>
@@ -240,7 +235,7 @@ export function ProductListing({ lockedCategory = null, title, description }) {
             <CardSkeleton count={8} />
           ) : data?.items.length ? (
             <>
-              <ProductGrid products={data.items} />
+              <ProductGrid products={data.items} showPrice={false} />
               <Pagination
                 page={data.page}
                 pageSize={data.pageSize}
@@ -252,7 +247,7 @@ export function ProductListing({ lockedCategory = null, title, description }) {
             <EmptyState
               icon={Funnel}
               title="No products match these filters"
-              description="Try a different search term, widen the price range, or reset the filters to see the full catalogue."
+              description="Try a different search term or reset the filters to see the full catalogue."
               action={
                 <Button variant="secondary" onClick={resetFilters}>
                   Reset filters

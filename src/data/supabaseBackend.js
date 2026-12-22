@@ -309,16 +309,28 @@ export const supabaseBackend = {
     },
 
     async submitContact(payload) {
-      const { error } = await supabase.from('service_requests').insert({
-        name: payload.name,
-        email: payload.email,
-        phone: payload.phone,
-        subject: payload.subject,
-        message: payload.message,
-        kind: 'contact',
+      const { data, error } = await supabase.functions.invoke('contact-message', {
+        body: {
+          name: payload.name,
+          email: payload.email,
+          phone: payload.phone,
+          subject: payload.subject,
+          message: payload.message,
+          kind: payload.kind ?? 'contact',
+        },
       })
-      if (error) fail(error)
-      return { received: true }
+      if (error) {
+        let detail = ''
+        try {
+          const body = await error.context?.json?.()
+          detail = body?.error || ''
+        } catch {
+          // Use the generic Supabase client error when no JSON body is available.
+        }
+        throw new Error(detail || errorMessage(error))
+      }
+      if (data?.error) throw new Error(data.error)
+      return { received: true, emailed: Boolean(data?.emailed) }
     },
 
     async searchSuggestions(term, limit = 6) {

@@ -409,9 +409,9 @@ export const seedSettings = {
   tagline: 'Reliable solar power for Nigerian homes and businesses',
   about_short:
     'Elumaka Zero Emissions Ltd. supplies solar panels, inverters, batteries and installation services for homes, businesses and community projects across Nigeria.',
-  email: 'support@elumaka.ng',
-  phone: '+234 800 000 0000',
-  whatsapp: '+234 800 000 0000',
+  email: 'elumakazeltd@gmail.com',
+  phone: '09131718924',
+  whatsapp: '09131718924',
   address: '8, Oheme Close Agidi Ehe Quarters, Ogwashi Uku, Delta State, Nigeria',
   city: 'Ogwashi Uku',
   state: 'Delta State',

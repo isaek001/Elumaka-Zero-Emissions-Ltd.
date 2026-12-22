@@ -234,8 +234,7 @@ export default function Support() {
               </li>
             </ul>
             <p className="mt-3 text-caption text-muted">
-              Contact details shown are placeholder values until updated in the administration settings. You can also
-              use the public{' '}
+              You can also use the public{' '}
               <Link to="/contact" className="font-semibold text-brand-dark hover:underline">
                 contact page
               </Link>

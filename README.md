@@ -150,13 +150,25 @@ supabase secrets set \
 | `payment-verify` | Caller JWT (owner or admin) | same + `SITE_URL`/`APP_URL` | Confirms a payment with the provider, checks currency, amount (0.5 NGN tolerance) and ownership, then calls `settle_payment` or `fail_payment`; returns `{ status: 'paid', orderId, alreadyProcessed? }`, `{ status: 'pending', … }` or `{ error }` |
 | `payment-webhook` | Provider signature (`--no-verify-jwt`) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PAYSTACK_SECRET_KEY` | Verifies `x-paystack-signature` as HMAC-SHA512 over the raw body, handles `charge.success` / `charge.failed` / `charge.reversed`, settles or fails idempotently and logs the outcome |
 | `admin-set-role` | Caller JWT + admin role | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Body `{ userId, role }`; forbids self-demotion and calls `set_user_role` |
+| `contact-message` | Public (`--no-verify-jwt`) with server-side validation and rate limiting | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, optional `CONTACT_EMAIL` / `CONTACT_FROM` | Stores contact and support messages in `service_requests` and emails them to `elumakazeltd@gmail.com` through Resend |
 
 Deploy:
 
 ```bash
 supabase functions deploy payment-initialize payment-verify admin-set-role
 supabase functions deploy payment-webhook --no-verify-jwt
+supabase functions deploy contact-message --no-verify-jwt
 ```
+
+`contact-message` needs a Resend API key stored as a Function secret:
+
+```bash
+supabase secrets set RESEND_API_KEY=re_... CONTACT_EMAIL=elumakazeltd@gmail.com
+```
+
+For a Resend account registered with `elumakazeltd@gmail.com`, the default sender
+`Elumaka Website <onboarding@resend.dev>` works without a custom domain. Set
+`CONTACT_FROM` to a verified domain address when one is available.
 
 Shared code lives in `supabase/functions/_shared/` (`http.ts`, `supabase.ts`, `activity.ts`, `signature.ts`, `providers.ts`) and is bundled automatically by the Supabase CLI.
 
