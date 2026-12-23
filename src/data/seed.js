@@ -160,7 +160,7 @@ export const seedProducts = [
       'A lightweight folding panel with a protective carry sleeve, suitable for charging small power stations and 12V accessories outdoors. Not intended as a permanent rooftop installation. Output varies with sunlight angle and cloud cover.',
     price: 98000,
     compare_at_price: 0,
-    stock_quantity: 0,
+    stock_quantity: 20,
     low_stock_threshold: 5,
     warranty: '1-year limited warranty',
     is_active: true,
@@ -368,6 +368,7 @@ export const seedServices = [
     summary: 'Site assessment, system sizing, mounting and commissioning by qualified technicians.',
     description:
       'We assess your load profile, roof or ground space and battery requirements, then install and commission a system sized for your actual consumption. Installation includes mounting, wiring, earthing, protection devices and a handover walkthrough.',
+    image_url: '/service-installation.jpg',
     price_from: 150000,
     is_active: true,
     sort_order: 1,
@@ -378,6 +379,7 @@ export const seedServices = [
     summary: 'Understand your consumption before you spend on panels, inverters or batteries.',
     description:
       'A structured review of your appliances, daily energy demand and backup expectations. You receive a sizing recommendation covering array wattage, inverter capacity and battery bank, with an indicative budget. Recommended before any significant purchase.',
+    image_url: '/service-maintenance.jpg',
     price_from: 45000,
     is_active: true,
     sort_order: 2,
@@ -388,6 +390,7 @@ export const seedServices = [
     summary: 'Scheduled inspection, cleaning and performance verification for existing systems.',
     description:
       'Panel cleaning, connection inspection, battery health checks and inverter configuration review. A short report records measured performance and any recommended corrective work. Available as a one-off visit or a scheduled plan.',
+    image_url: '/service-maintenance.jpg',
     price_from: 35000,
     is_active: true,
     sort_order: 3,
@@ -398,9 +401,21 @@ export const seedServices = [
     summary: 'Diagnosis and repair of underperforming or faulty solar systems.',
     description:
       'Fault diagnosis for inverters, charge controllers, battery banks and wiring. Where a component has failed, we confirm the correct replacement specification before fitting. Repair work is quoted after diagnosis.',
+    image_url: '/service-installation.jpg',
     price_from: 25000,
     is_active: true,
     sort_order: 4,
+  },
+  {
+    id: 'svc-hv-battery',
+    title: 'High voltage battery and monitoring system',
+    summary: 'High voltage battery storage design, installation and live system monitoring.',
+    description:
+      'We specify, install and commission high voltage lithium battery systems with compatible inverters, then configure monitoring so you can follow state of charge, charge and discharge activity and system alarms. The service covers battery rack installation, high voltage cabling, protective devices, commissioning checks and a monitoring handover.',
+    image_url: '/service-high-voltage-battery.jpg',
+    price_from: 350000,
+    is_active: true,
+    sort_order: 5,
   },
 ]
 
@@ -419,38 +434,20 @@ export const seedSettings = {
   socials: { facebook: '', instagram: '', x: '', linkedin: '' },
   delivery_fee: 25000,
   free_delivery_threshold: 1500000,
-  announcement: 'Verified payments via Paystack · Nationwide collection points',
+  announcement: 'Verified payments via Paystack · Delivery nationwide',
   hero: {
     title: 'Solar power you can plan around',
     subtitle:
-      'Genuine panels, inverters and batteries with clear specifications, verified payments and tracked delivery to your collection point.',
+      'Genuine panels, inverters and batteries with clear specifications, verified payments and tracked delivery across Nigeria.',
     cta_label: 'View products',
     cta_link: '/shop',
   },
   promo: {
     title: 'Build your system with confidence',
-    body: 'Compare real specifications, confirm stock before you pay, and follow every unit from approval to collection.',
+    body: 'Compare real specifications, confirm stock before you pay, and follow every unit from approval to delivery.',
     cta_label: 'Browse special offers',
     cta_link: '/shop?offer=true',
   },
-  collection_locations: [
-    {
-      id: 'lagos-hub',
-      name: 'Lagos collection hub',
-      address: 'Collection address to be confirmed by support before pickup',
-      city: 'Lagos',
-      state: 'Lagos',
-      hours: 'Monday to Saturday, 9:00am – 5:00pm',
-    },
-    {
-      id: 'abuja-hub',
-      name: 'Abuja collection point',
-      address: 'Collection address to be confirmed by support before pickup',
-      city: 'Abuja',
-      state: 'FCT - Abuja',
-      hours: 'Monday to Friday, 9:00am – 5:00pm',
-    },
-  ],
   testimonials: [],
   faqs: [
     {
@@ -463,19 +460,15 @@ export const seedSettings = {
     },
     {
       q: 'Can my order be shipped in parts?',
-      a: 'Yes. If you buy several units, they can travel in different shipping batches. Each batch is tracked separately, and your purchase page shows exactly how many units are assigned, shipped, ready for pickup and collected.',
+      a: 'Yes. If you buy several units, they can travel in different shipping batches. Each batch is tracked separately, and your purchase page shows exactly how many units are assigned, shipped, arrived and delivered.',
     },
     {
-      q: 'What do I need to collect my order?',
-      a: 'Bring a valid means of identification and your order number. If someone else is collecting on your behalf, they should present the order number and identification, and our team will record who authorised the collection.',
+      q: 'How is my order delivered?',
+      a: 'Orders are delivered to the address you provide at checkout. We confirm dispatch and arrival through your account notifications, and you can follow each shipping batch from your purchases page.',
     },
     {
       q: 'Are payments verified?',
       a: 'Every Paystack transaction is verified on our backend before an order is marked as paid. A browser success message alone is never treated as proof of payment.',
-    },
-    {
-      q: 'Is delivery available outside Lagos and Abuja?',
-      a: 'Delivery and collection options depend on the destination and batch schedule. Enter your state at checkout to see the arrangement available to you, or contact support before ordering.',
     },
   ],
   terms_note:

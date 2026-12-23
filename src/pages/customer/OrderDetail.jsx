@@ -6,12 +6,10 @@ import {
   CheckCircle,
   Clock,
   CreditCard,
-  MapPin,
   Package,
   Phone,
   Receipt,
   ShieldCheck,
-  Storefront,
   Truck,
   XCircle,
 } from '@phosphor-icons/react'
@@ -220,9 +218,9 @@ export default function OrderDetail() {
                       <ApprovalBadge status={item.approval_status} />
                       {item.approval_status === 'approved' && (
                         <span className="text-caption text-muted tnum">
-                          {item.collected_quantity >= item.quantity
-                            ? 'All units collected'
-                            : `${item.batch_quantity} in shipping batches · ${item.collected_quantity} collected`}
+                          {item.batch_quantity > 0
+                            ? `${item.batch_quantity} unit(s) in shipping batches`
+                            : 'Awaiting batch assignment'}
                         </span>
                       )}
                     </div>
@@ -297,35 +295,15 @@ export default function OrderDetail() {
             <h2 className="text-[16px] font-semibold text-ink">Fulfilment details</h2>
             <dl className="mt-3 space-y-3 text-small">
               <div className="flex items-start gap-2.5">
-                {order.fulfilment_method === 'pickup' ? (
-                  <Storefront size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                ) : (
-                  <Truck size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                )}
+                <Truck size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                 <div>
-                  <dt className="font-medium text-ink">
-                    {order.fulfilment_method === 'pickup' ? 'Collect from a collection location' : 'Deliver to my address'}
-                  </dt>
+                  <dt className="font-medium text-ink">Deliver to my address</dt>
                   <dd className="text-body">
-                    {order.fulfilment_method === 'pickup' ? (
-                      <>{order.collection_location || 'Collection location to be confirmed'}</>
-                    ) : (
-                      [order.delivery_address, order.city, order.state].filter(Boolean).join(', ')
-                    )}
+                    {[order.delivery_address, order.city, order.state].filter(Boolean).join(', ') ||
+                      'Delivery address to be confirmed'}
                   </dd>
                 </div>
               </div>
-              {order.fulfilment_method === 'pickup' && (
-                <div className="flex items-start gap-2.5">
-                  <MapPin size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                  <div>
-                    <dt className="font-medium text-ink">Collection point</dt>
-                    <dd className="text-body">
-                      {order.collection_location}, {order.city}, {order.state}
-                    </dd>
-                  </div>
-                </div>
-              )}
               <div className="flex items-start gap-2.5">
                 <Phone size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                 <div>

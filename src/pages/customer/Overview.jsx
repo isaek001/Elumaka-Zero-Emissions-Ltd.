@@ -5,11 +5,8 @@ import {
   ClipboardText,
   Headset,
   Heart,
-  MapPin,
   Package,
-  ShieldCheck,
   ShoppingCart,
-  Truck,
   UserCircle,
   Wallet,
 } from '@phosphor-icons/react'
@@ -28,25 +25,23 @@ import { formatDate, formatNaira } from '../../lib/utils'
 
 const QUICK_LINKS = [
   { to: '/account/orders', label: 'My orders', icon: ClipboardText, text: 'Review every order, its payment and approval status.' },
-  { to: '/account/purchases', label: 'My purchases', icon: Package, text: 'Track each product unit from approval to collection.' },
-  { to: '/account/pickup', label: 'Ready for pickup', icon: MapPin, text: 'See what is waiting for you and what to bring.' },
+  { to: '/account/purchases', label: 'My purchases', icon: Package, text: 'Track each product unit from approval to delivery.' },
   { to: '/account/wishlist', label: 'Wishlist', icon: Heart, text: 'Products you saved for later.' },
   { to: '/account/payments', label: 'Payments', icon: Wallet, text: 'Every payment attempt and verified receipt.' },
   { to: '/account/profile', label: 'My profile', icon: UserCircle, text: 'Update your name, phone and delivery address.' },
-  { to: '/account/support', label: 'Customer support', icon: Headset, text: 'Get help with an order, payment or collection.' },
+  { to: '/account/support', label: 'Customer support', icon: Headset, text: 'Get help with an order, payment or delivery.' },
 ]
 
 export default function Overview() {
-  const { profile, isAdmin, isStaff } = useAuth()
+  const { profile, isAdmin } = useAuth()
   const { data, loading, error, reload } = useAsync(async () => {
-    const [stats, orders, purchases, pickup, notifications] = await Promise.all([
+    const [stats, orders, purchases, notifications] = await Promise.all([
       api.orders.statsForCustomer(),
       api.orders.listMine(),
       api.orders.myPurchases(),
-      api.orders.readyForPickup(),
       api.notifications.listMine(),
     ])
-    return { stats, orders, purchases, pickup, notifications }
+    return { stats, orders, purchases, notifications }
   }, [])
 
   const firstName = profile?.full_name?.split(' ')[0] ?? 'there'
@@ -56,7 +51,7 @@ export default function Overview() {
     <div>
       <PageHeader
         title={`Welcome back, ${firstName}`}
-        description="Here is a summary of your orders, deliveries and collections."
+        description="Here is a summary of your orders and deliveries."
         actions={
           <Button to="/account/shop" icon={ShoppingCart}>
             Continue shopping
@@ -64,7 +59,7 @@ export default function Overview() {
         }
       />
 
-      {loading && <LoadingBlock label="Loading your account overview…" />}
+      {loading && <LoadingBlock label="Loading your account overview..." />}
       {error && <ErrorState title="Could not load your overview" message={error.message} onRetry={reload} />}
 
       {data && (
@@ -95,11 +90,11 @@ export default function Overview() {
               to="/account/orders"
             />
             <StatCard
-              label="In transit / ready"
+              label="In transit / arrived"
               value={data.stats.shippedItems}
               icon="Truck"
               tone="info"
-              hint="Units shipped or waiting"
+              hint="Units shipped or arrived"
               to="/account/shipping"
             />
             <StatCard
@@ -107,43 +102,13 @@ export default function Overview() {
               value={data.stats.completedPurchases}
               icon="Package"
               tone="success"
-              hint={`${data.stats.readyForPickup} unit(s) ready for pickup`}
+              hint="Delivered units"
               to="/account/purchases"
             />
           </MetricGrid>
 
           <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
             <div className="space-y-5">
-              {data.pickup.length > 0 && (
-                <Panel
-                  title="Ready for pickup"
-                  description="These units have arrived and are waiting for you at your collection location."
-                  action={
-                    <Button to="/account/pickup" size="sm" variant="secondary" iconRight={ArrowRight}>
-                      Pickup details
-                    </Button>
-                  }
-                >
-                  <ul className="space-y-2.5">
-                    {data.pickup.slice(0, 3).map((item) => (
-                      <li key={item.id} className="rounded-card border border-success/25 bg-success-soft/40 p-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-small font-semibold text-ink">
-                            {item.quantity - item.collected_quantity > 0 ? item.remaining_quantity : item.quantity} ×{' '}
-                            {item.product_name}
-                          </p>
-                          <span className="text-caption font-medium text-brand-deep">{item.order_number}</span>
-                        </div>
-                        <p className="mt-1 flex items-center gap-1.5 text-caption text-body">
-                          <MapPin size={14} className="shrink-0 text-brand" aria-hidden="true" />
-                          {item.batch?.collection_location} · {item.batch?.batch_number}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                </Panel>
-              )}
-
               <Panel
                 title="My products"
                 description="Product units from your orders and how far along each one is."
@@ -156,7 +121,7 @@ export default function Overview() {
               >
                 {data.purchases.length === 0 ? (
                   <p className="px-1 py-2 text-small text-body">
-                    Products you buy will appear here with their approval, shipping and pickup progress.
+                    Products you buy will appear here with their approval, shipping and delivery progress.
                   </p>
                 ) : (
                   <ul className="space-y-2">
@@ -282,14 +247,14 @@ export default function Overview() {
                       </Link>
                     </li>
                   ))}
-                  {isStaff && (
+                  {isAdmin && (
                     <li>
                       <Link
-                        to={isAdmin ? '/admin' : '/admin/pickup'}
+                        to="/admin"
                         className="flex items-start gap-2.5 rounded-card border border-line p-2.5 transition-colors hover:border-brand/40 hover:bg-mint/40"
                       >
                         <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-mint text-brand-dark">
-                          <ShieldCheck size={17} aria-hidden="true" />
+                          <ClipboardText size={17} aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
                           <span className="block text-small font-semibold text-ink">Admin dashboard</span>

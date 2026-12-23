@@ -16,6 +16,7 @@ const EMPTY = {
   title: '',
   summary: '',
   description: '',
+  imageUrl: '',
   priceFrom: '',
   isActive: true,
 }
@@ -43,6 +44,7 @@ export default function Services() {
       title: service.title ?? '',
       summary: service.summary ?? '',
       description: service.description ?? '',
+      imageUrl: service.image_url ?? '',
       priceFrom: Number(service.price_from) > 0 ? String(service.price_from) : '',
       isActive: Boolean(service.is_active),
     })
@@ -130,7 +132,16 @@ export default function Services() {
           <div className={loading ? 'opacity-60 transition-opacity' : undefined}>
             <div className="grid gap-3 md:grid-cols-2">
               {list.map((service) => (
-                <article key={service.id} className="flex flex-col rounded-card border border-line bg-white p-4">
+                <article key={service.id} className="flex flex-col overflow-hidden rounded-card border border-line bg-white">
+                  {service.image_url && (
+                    <img
+                      src={service.image_url}
+                      alt={service.title}
+                      className="aspect-[16/9] w-full border-b border-line object-cover"
+                      loading="lazy"
+                    />
+                  )}
+                  <div className="flex flex-1 flex-col p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h2 className="text-[16px] font-semibold text-ink">{service.title}</h2>
@@ -171,6 +182,7 @@ export default function Services() {
                         <Trash size={15} />
                       </button>
                     </div>
+                  </div>
                   </div>
                 </article>
               ))}
@@ -226,6 +238,15 @@ export default function Services() {
             onChange={update('description')}
             error={errors.description}
             placeholder="Explain what is included and how the service is delivered."
+          />
+          <Input
+            label="Image URL"
+            optional
+            value={values.imageUrl}
+            onChange={update('imageUrl')}
+            error={errors.imageUrl}
+            placeholder="/service-high-voltage-battery.jpg"
+            hint="Public path or https URL for the service card image."
           />
           <Input
             label="Starting price (₦)"

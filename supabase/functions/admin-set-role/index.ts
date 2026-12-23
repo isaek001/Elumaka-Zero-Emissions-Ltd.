@@ -2,7 +2,7 @@
 // Edge Function: admin-set-role
 //
 // Lets a signed-in administrator change another user's role.
-// Body: { userId, role: 'customer' | 'admin' | 'collection_officer' }
+// Body: { userId, role: 'customer' | 'admin' }
 // Returns: { updated: true, userId, role }
 //
 // Checks, in order:
@@ -19,7 +19,7 @@ import { HttpError, json, messageOf, preflight } from '../_shared/http.ts'
 import { getAuthedUser, serviceClient, userHasRole } from '../_shared/supabase.ts'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const ROLES = ['customer', 'admin', 'collection_officer'] as const
+const ROLES = ['customer', 'admin'] as const
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return preflight()
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
       return json({ error: 'Choose a valid user.' }, 400)
     }
     if (!(ROLES as readonly string[]).includes(role)) {
-      return json({ error: 'Choose a valid role: customer, admin or collection officer.' }, 400)
+      return json({ error: 'Choose a valid role: customer or admin.' }, 400)
     }
 
     const admin = serviceClient()

@@ -17,11 +17,7 @@ export function AdminLayout() {
 
   const nav = useMemo(
     () =>
-      ADMIN_NAV.map((group) => ({
-        ...group,
-        items: isAdmin ? group.items : group.items.filter((item) => item.staff),
-      })).filter((group) => group.items.length > 0),
-    [isAdmin],
+      ADMIN_NAV,
   )
 
   useEffect(() => {
@@ -54,9 +50,9 @@ export function AdminLayout() {
       .filter((item) =>
         item.end ? location.pathname === item.to : location.pathname.startsWith(item.to),
       )
-      .sort((a, b) => b.to.length - a.to.length)[0] ?? { label: 'Collection desk' }
+      .sort((a, b) => b.to.length - a.to.length)[0] ?? { label: 'Dashboard' }
 
-  const roleLabel = isAdmin ? ROLE_LABELS.admin : ROLE_LABELS.collection_officer
+  const roleLabel = ROLE_LABELS.admin
 
   const sidebar = (
     <div className="flex h-full flex-col bg-paper">

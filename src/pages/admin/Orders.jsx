@@ -193,9 +193,7 @@ export default function Orders() {
                         >
                           {order.order_number}
                         </Link>
-                        <p className="mt-0.5 text-caption capitalize text-muted">
-                          {order.fulfilment_method === 'pickup' ? 'Pickup' : 'Delivery'}
-                        </p>
+                        <p className="mt-0.5 text-caption text-muted">Delivery</p>
                       </Td>
                       <Td>
                         <p className="font-medium text-ink">{order.customer_name}</p>

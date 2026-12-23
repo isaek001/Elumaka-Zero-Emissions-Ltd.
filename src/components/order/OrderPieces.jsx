@@ -1,7 +1,7 @@
-import { Check, Package, Truck, MapPin, House, CreditCard } from '@phosphor-icons/react'
+import { Check, Package, Truck, MapPin, CreditCard } from '@phosphor-icons/react'
 import { cn, formatDateTime } from '../../lib/utils'
 import { ITEM_STAGES, ITEM_STAGE_INDEX } from '../../lib/constants'
-import { Badge, StatusBadge } from '../ui/Badge'
+import { StatusBadge } from '../ui/Badge'
 import { APPROVAL_STATUS, BATCH_STATUS, ORDER_STATUS, PAYMENT_STATUS, ORDER_ITEM_STATUS } from '../../lib/constants'
 
 export function PaymentBadge({ status }) {
@@ -95,7 +95,6 @@ export function TrackerBar({ stage, className }) {
           Step {Math.min(index + 1, ITEM_STAGES.length)} of {ITEM_STAGES.length} ·{' '}
           <span className="text-ink">{ITEM_STAGES[index]?.label}</span>
         </p>
-        {stage === 'collected' && <Badge tone="success">Collected</Badge>}
       </div>
       <div className="mt-1.5 flex gap-1" aria-hidden="true">
         {ITEM_STAGES.map((step, stepIndex) => (
@@ -118,8 +117,6 @@ const STAGE_ICONS = {
   assigned: Truck,
   shipped: Truck,
   arrived: MapPin,
-  ready_for_pickup: MapPin,
-  collected: House,
 }
 
 export function StageIcon({ stage, size = 18, className }) {

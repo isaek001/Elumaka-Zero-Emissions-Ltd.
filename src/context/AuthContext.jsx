@@ -86,7 +86,6 @@ export function AuthProvider({ children }) {
       loading,
       isAuthenticated: Boolean(session?.user),
       isAdmin: roles.includes('admin'),
-      isStaff: roles.includes('admin') || roles.includes('collection_officer'),
       signIn,
       signUp,
       signOut,

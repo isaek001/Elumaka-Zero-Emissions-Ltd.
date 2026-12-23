@@ -3,7 +3,7 @@
  *
  * Implements the same API contract as the Supabase backend against a
  * localStorage-persisted relational store. It exists so the complete
- * customer → payment → approval → shipping batch → collection workflow can be
+ * customer → payment → approval → shipping batch → delivery workflow can be
  * demonstrated and tested without cloud credentials. Production deployments
  * use the Supabase implementation in `supabaseBackend.js`.
  */
@@ -49,22 +49,13 @@ const demoUsers = [
     email_verified: true,
     created_at: '2026-03-02T11:15:00.000Z',
   },
-  {
-    id: 'user-officer',
-    email: 'officer@elumaka.ng',
-    password: DEMO_PASSWORD,
-    full_name: 'Collection Officer',
-    phone: '08030000004',
-    email_verified: true,
-    created_at: '2026-01-20T10:00:00.000Z',
-  },
 ]
 
 const demoRoles = [
   { id: 'role-1', user_id: 'user-admin', role: 'admin' },
   { id: 'role-2', user_id: 'user-customer', role: 'customer' },
   { id: 'role-3', user_id: 'user-customer-2', role: 'customer' },
-  { id: 'role-4', user_id: 'user-officer', role: 'collection_officer' },
+
 ]
 
 function freshStore() {
@@ -93,7 +84,6 @@ function freshStore() {
     batches: [],
     batch_items: [],
     batch_history: [],
-    collection_records: [],
     notifications: [],
     activity_logs: [],
     login_activities: [],
@@ -115,6 +105,34 @@ function loadStore() {
     const parsed = JSON.parse(raw)
     // Merge newly shipped settings keys without losing operator edits.
     parsed.settings = { ...JSON.parse(JSON.stringify(seedSettings)), ...(parsed.settings ?? {}) }
+    // Retired pickup/collection settings are never restored from old storage.
+    delete parsed.settings.collection_locations
+    if (typeof parsed.settings.announcement === 'string' && /collection/i.test(parsed.settings.announcement)) {
+      parsed.settings.announcement = seedSettings.announcement
+    }
+    const heroSubtitle = parsed.settings.hero?.subtitle
+    if (typeof heroSubtitle === 'string' && /collection point/i.test(heroSubtitle)) {
+      parsed.settings.hero = { ...seedSettings.hero, ...parsed.settings.hero, subtitle: seedSettings.hero.subtitle }
+    }
+    const promoBody = parsed.settings.promo?.body
+    if (typeof promoBody === 'string' && /to collection/i.test(promoBody)) {
+      parsed.settings.promo = { ...seedSettings.promo, ...parsed.settings.promo, body: seedSettings.promo.body }
+    }
+    if (Array.isArray(parsed.settings.faqs)) {
+      parsed.settings.faqs = parsed.settings.faqs.filter(
+        (faq) => !/pickup|collection|collecting|outside Lagos/i.test(`${faq?.q ?? ''} ${faq?.a ?? ''}`),
+      )
+    }
+    // Keep the high voltage battery service and its picture on older stores.
+    parsed.services = Array.isArray(parsed.services) ? parsed.services : []
+    for (const seedService of seedServices) {
+      const existing = parsed.services.find((s) => s.id === seedService.id)
+      if (!existing) parsed.services.push({ ...seedService })
+      else if (!existing.image_url) existing.image_url = seedService.image_url ?? null
+    }
+    // Older local demo stores may still have the portable panel at zero stock.
+    const portablePanel = parsed.products?.find((product) => product.id === '22222222-2222-4222-8222-222222222204')
+    if (portablePanel && Number(portablePanel.stock_quantity) <= 0) portablePanel.stock_quantity = 20
     return parsed
   } catch {
     const store = freshStore()
@@ -184,7 +202,7 @@ function requireRole(role) {
   const user = requireUser()
   const roles = rolesFor(user.id)
   if (role === 'admin' && !roles.includes('admin')) throw new Error('Administrator access is required.')
-  if (role === 'staff' && !roles.includes('admin') && !roles.includes('collection_officer'))
+  if (role === 'staff' && !roles.includes('admin'))
     throw new Error('Authorised staff access is required.')
   return user
 }
@@ -265,10 +283,7 @@ function orderView(order) {
       const batchQty = store.batch_items
         .filter((bi) => bi.order_item_id === item.id)
         .reduce((sum, bi) => sum + bi.quantity, 0)
-      const collectedQty = store.collection_records
-        .filter((record) => record.order_item_id === item.id)
-        .reduce((sum, record) => sum + record.quantity, 0)
-      return { ...item, batch_quantity: batchQty, collected_quantity: collectedQty }
+      return { ...item, batch_quantity: batchQty }
     })
   const payments = store.payments
     .filter((p) => p.order_id === order.id)
@@ -279,9 +294,6 @@ function orderView(order) {
 function batchItemView(batchItem) {
   const orderItem = store.order_items.find((oi) => oi.id === batchItem.order_item_id)
   const order = orderItem ? store.orders.find((o) => o.id === orderItem.order_id) : null
-  const collected = store.collection_records
-    .filter((r) => r.batch_item_id === batchItem.id)
-    .reduce((sum, r) => sum + r.quantity, 0)
   return {
     ...batchItem,
     order_item_id: batchItem.order_item_id,
@@ -296,8 +308,7 @@ function batchItemView(batchItem) {
     customer_name: order?.customer_name ?? '—',
     customer_phone: order?.customer_phone ?? '',
     customer_email: order?.customer_email ?? '',
-    collected_quantity: collected,
-    remaining_quantity: Math.max(batchItem.quantity - collected, 0),
+    remaining_quantity: batchItem.quantity,
   }
 }
 
@@ -360,15 +371,26 @@ function cartView(userId) {
   return { id: cart.id, items, subtotal, item_count: items.reduce((n, i) => n + i.quantity, 0) }
 }
 
+function batchStage(status) {
+  if (status === 'completed') return 'delivered'
+  if (status === 'arrived') return 'arrived'
+  if (status === 'shipped') return 'shipped'
+  return 'assigned'
+}
+
 function itemStage(item) {
   if (item.approval_status === 'rejected') return 'rejected'
-  if (item.quantity > 0 && item.collected_quantity >= item.quantity) return 'collected'
   const batchItems = store.batch_items.filter((bi) => bi.order_item_id === item.id)
   if (batchItems.length) {
-    const statuses = batchItems
-      .map((bi) => store.batches.find((b) => b.id === bi.batch_id)?.status)
+    const batches = batchItems
+      .map((bi) => store.batches.find((b) => b.id === bi.batch_id))
       .filter(Boolean)
-    if (statuses.includes('ready_for_pickup')) return 'ready_for_pickup'
+    const deliveredQuantity = batchItems.reduce((sum, bi) => {
+      const batch = store.batches.find((b) => b.id === bi.batch_id)
+      return batch?.status === 'completed' ? sum + Number(bi.quantity ?? 0) : sum
+    }, 0)
+    if (deliveredQuantity >= Number(item.quantity ?? 0)) return 'delivered'
+    const statuses = batches.map((batch) => batch.status)
     if (statuses.includes('arrived')) return 'arrived'
     if (statuses.includes('shipped')) return 'shipped'
     if (statuses.includes('ready_for_shipment') || statuses.includes('preparing')) return 'assigned'
@@ -380,13 +402,7 @@ function itemStage(item) {
 function purchaseView(orderItem) {
   const order = store.orders.find((o) => o.id === orderItem.order_id)
   const product = store.products.find((p) => p.id === orderItem.product_id)
-  // Collection totals are always derived from the collection records (the
-  // same way the Supabase `my_purchases` function derives them) so partial
-  // handovers across several batches are reflected immediately.
-  const collectedQuantity = store.collection_records
-    .filter((record) => record.order_item_id === orderItem.id)
-    .reduce((sum, record) => sum + Number(record.quantity || 0), 0)
-  const stage = itemStage({ ...orderItem, collected_quantity: collectedQuantity })
+  const stage = itemStage(orderItem)
   const rawBatchItems = store.batch_items.filter((bi) => bi.order_item_id === orderItem.id)
   const relatedBatches = rawBatchItems
     .map((bi) => store.batches.find((b) => b.id === bi.batch_id))
@@ -394,14 +410,16 @@ function purchaseView(orderItem) {
     .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
   const first = (field) =>
     relatedBatches.map((batch) => batch[field]).filter(Boolean).sort()[0] ?? null
+  const last = (field) =>
+    relatedBatches.map((batch) => batch[field]).filter(Boolean).sort().pop() ?? null
+  const deliveredQuantity = rawBatchItems.reduce((sum, bi) => {
+    const batch = store.batches.find((b) => b.id === bi.batch_id)
+    return batch?.status === 'completed' ? sum + Number(bi.quantity ?? 0) : sum
+  }, 0)
   const assignedAt = rawBatchItems
     .map((bi) => bi.assigned_at)
     .filter(Boolean)
     .sort()[0] ?? null
-  const collectedRecord = store.collection_records
-    .filter((record) => record.order_item_id === orderItem.id)
-    .sort((a, b) => new Date(b.collected_at) - new Date(a.collected_at))[0]
-
   const batchItems = rawBatchItems
     .map((bi) => {
       const batch = store.batches.find((b) => b.id === bi.batch_id)
@@ -410,11 +428,11 @@ function purchaseView(orderItem) {
             id: batch.id,
             batch_number: batch.batch_number,
             status: batch.status,
-            collection_location: batch.collection_location,
-            collection_instructions: batch.collection_instructions,
+            stage: batchStage(batch.status),
+            destination: batch.destination,
             shipped_at: batch.shipped_at,
             actual_arrival_date: batch.actual_arrival_date,
-            ready_for_pickup_at: batch.ready_for_pickup_at,
+            completed_at: batch.completed_at,
             quantity: bi.quantity,
           }
         : null
@@ -440,14 +458,12 @@ function purchaseView(orderItem) {
       assigned: assignedAt,
       shipped: first('shipped_at'),
       arrived: first('actual_arrival_date'),
-      ready_for_pickup: first('ready_for_pickup_at'),
-      collected: collectedRecord?.collected_at ?? null,
+      delivered: stage === 'delivered' ? last('completed_at') : null,
     },
-    collected_quantity: collectedQuantity,
-    remaining_quantity: Math.max(orderItem.quantity - collectedQuantity, 0),
+    delivered_quantity: deliveredQuantity,
+    remaining_quantity: Math.max(Number(orderItem.quantity ?? 0) - deliveredQuantity, 0),
   }
 }
-
 /* -------------------------------------------------------------------------- */
 /* Public API                                                                  */
 /* -------------------------------------------------------------------------- */
@@ -517,7 +533,7 @@ export const localBackend = {
       store.users.push(user)
       store.roles.push({ id: uid('role'), user_id: user.id, role: 'customer' })
       logActivity(user, 'register', 'auth', user.id)
-      notify(user.id, 'system', 'Welcome to Elumaka', 'Your account is ready. Browse solar products and track every order from payment to collection.', { link: '/shop' })
+      notify(user.id, 'system', 'Welcome to Elumaka', 'Your account is ready. Browse solar products and track every order from payment to delivery.', { link: '/shop' })
       writeSession({ userId: user.id, created_at: nowIso() })
       persist()
       return this.getSession()
@@ -922,7 +938,6 @@ export const localBackend = {
         delivery_address: payload.address || null,
         state: payload.state,
         city: payload.city,
-        collection_location: payload.collectionLocation || null,
         delivery_notes: payload.notes || null,
         subtotal,
         discount_total: discount,
@@ -1054,9 +1069,8 @@ export const localBackend = {
         totalOrders: orders.length,
         pendingOrders: orders.filter((o) => o.approval_status === 'pending' && o.payment_status === 'paid').length,
         approvedOrders: orders.filter((o) => o.approval_status === 'approved').length,
-        shippedItems: purchases.filter((p) => ['shipped', 'arrived', 'ready_for_pickup'].includes(p.stage)).length,
-        readyForPickup: purchases.filter((p) => p.stage === 'ready_for_pickup').length,
-        completedPurchases: purchases.filter((p) => p.stage === 'collected').length,
+        shippedItems: purchases.filter((p) => ['shipped', 'arrived'].includes(p.stage)).length,
+        completedPurchases: purchases.filter((p) => p.stage === 'delivered').length,
         unpaidOrders: orders.filter((o) => o.payment_status === 'pending').length,
       }
     },
@@ -1066,17 +1080,6 @@ export const localBackend = {
       const orders = store.orders.filter((o) => o.user_id === user.id && o.payment_status !== 'failed')
       const items = store.order_items.filter((oi) => orders.some((o) => o.id === oi.order_id))
       return items.map(purchaseView).sort((a, b) => new Date(b.order_date) - new Date(a.order_date))
-    },
-
-    async readyForPickup() {
-      const user = requireUser()
-      const purchases = await this.myPurchases()
-      return purchases
-        .filter((p) => p.stage === 'ready_for_pickup')
-        .map((p) => {
-          const batch = p.batches.find((b) => b.status === 'ready_for_pickup') ?? p.batches[0]
-          return { ...p, batch }
-        })
     },
 
     async listAdmin({ status = 'all', search = '', paymentStatus = 'all', page = 1, pageSize = 20 } = {}) {
@@ -1372,12 +1375,9 @@ export const localBackend = {
         actual_arrival_date: null,
         origin: payload.origin,
         destination: payload.destination,
-        collection_location: payload.collectionLocation,
-        collection_instructions: payload.collectionInstructions || '',
         max_capacity: Number(payload.maxCapacity),
         notes: payload.notes || '',
         shipped_at: null,
-        ready_for_pickup_at: null,
         completed_at: null,
         created_by: admin.id,
         created_at: nowIso(),
@@ -1400,7 +1400,7 @@ export const localBackend = {
       const admin = requireRole('admin')
       const batch = store.batches.find((b) => b.id === id)
       if (!batch) throw new Error('Batch not found.')
-      if (['shipped', 'arrived', 'ready_for_pickup', 'completed'].includes(batch.status))
+      if (['shipped', 'arrived', 'completed'].includes(batch.status))
         throw new Error('A shipped batch can no longer be edited.')
       Object.assign(batch, {
         name: patch.name ?? batch.name,
@@ -1408,8 +1408,6 @@ export const localBackend = {
         expected_arrival_date: patch.expectedArrivalDate ?? batch.expected_arrival_date,
         origin: patch.origin ?? batch.origin,
         destination: patch.destination ?? batch.destination,
-        collection_location: patch.collectionLocation ?? batch.collection_location,
-        collection_instructions: patch.collectionInstructions ?? batch.collection_instructions,
         max_capacity: patch.maxCapacity ? Number(patch.maxCapacity) : batch.max_capacity,
         notes: patch.notes ?? batch.notes,
       })
@@ -1525,8 +1523,6 @@ export const localBackend = {
       const batch = store.batches.find((b) => b.id === batchItem.batch_id)
       if (!batch || !['preparing', 'ready_for_shipment'].includes(batch.status))
         throw new Error('Assignments cannot be removed after a batch has shipped.')
-      if (store.collection_records.some((r) => r.batch_item_id === batchItemId))
-        throw new Error('Collected units cannot be removed from a batch.')
       store.batch_items = store.batch_items.filter((bi) => bi.id !== batchItemId)
       store.batch_history.push({
         id: uid('bh'),
@@ -1550,8 +1546,7 @@ export const localBackend = {
         ready: { from: ['preparing'], to: 'ready_for_shipment', note: 'Marked ready for shipment' },
         ship: { from: ['preparing', 'ready_for_shipment'], to: 'shipped', note: 'Batch shipped' },
         arrive: { from: ['shipped'], to: 'arrived', note: 'Batch arrived at destination' },
-        pickup: { from: ['arrived'], to: 'ready_for_pickup', note: 'Products ready for pickup' },
-        complete: { from: ['ready_for_pickup'], to: 'completed', note: 'Batch completed' },
+        complete: { from: ['arrived'], to: 'completed', note: 'Batch delivered' },
       }
       const transition = transitions[action]
       if (!transition) throw new Error('Unknown batch action.')
@@ -1559,20 +1554,9 @@ export const localBackend = {
         throw new Error(`This batch cannot move from ${batch.status.replace(/_/g, ' ')} to ${transition.to.replace(/_/g, ' ')}.`)
       if (action !== 'complete' && !items.length) throw new Error('Add products to this batch before changing its status.')
 
-      if (action === 'complete') {
-        const outstanding = items.some(
-          (bi) =>
-            store.collection_records
-              .filter((r) => r.batch_item_id === bi.id)
-              .reduce((sum, r) => sum + r.quantity, 0) < bi.quantity,
-        )
-        if (outstanding) throw new Error('All assigned units must be collected before the batch can be completed.')
-      }
-
       batch.status = transition.to
       if (action === 'ship') batch.shipped_at = nowIso()
       if (action === 'arrive') batch.actual_arrival_date = nowIso()
-      if (action === 'pickup') batch.ready_for_pickup_at = nowIso()
       if (action === 'complete') batch.completed_at = nowIso()
 
       store.batch_history.push({
@@ -1599,30 +1583,29 @@ export const localBackend = {
           ship: {
             type: 'batch_shipped',
             title: 'Your products have shipped',
-            body: `Order ${order.order_number}: ${orderItems} left on ${batch.batch_number}. We will notify you when it arrives at ${batch.collection_location}.`,
+            body: `Order ${order.order_number}: ${orderItems} left on ${batch.batch_number}. We will notify you when it arrives at ${batch.destination}.`,
           },
           arrive: {
             type: 'batch_arrived',
             title: 'Batch arrived',
-            body: `Order ${order.order_number}: ${orderItems} arrived at ${batch.collection_location} on ${batch.batch_number}. We will confirm when it is ready for pickup.`,
+            body: `Order ${order.order_number}: ${orderItems} arrived at ${batch.destination} on ${batch.batch_number}. They are out for delivery.`,
           },
-          pickup: {
-            type: 'ready_for_pickup',
-            title: 'Ready for pickup',
-            body: `Order ${order.order_number}: ${orderItems} is ready for collection at ${batch.collection_location}. ${batch.collection_instructions || 'Bring your order number and a valid ID.'}`,
+          complete: {
+            type: 'order_delivered',
+            title: 'Order delivered',
+            body: `Order ${order.order_number}: ${orderItems} has been delivered to ${batch.destination}.`,
           },
         }
         const message = messages[action]
         if (message) {
           notify(order.user_id, message.type, message.title, message.body, {
-            link: action === 'pickup' ? '/account/pickup' : '/account/purchases',
+            link: '/account/purchases',
             order_id: order.id,
             batch_id: batch.id,
             dedupe_key: `${action}:${batch.id}:${order.id}`,
           })
         }
         if (action === 'ship') order.order_status = 'in_transit'
-        if (action === 'pickup') order.order_status = 'ready_for_pickup'
         if (action === 'complete') order.order_status = 'completed'
       }
 
@@ -1631,141 +1614,6 @@ export const localBackend = {
       return batchView(batch)
     },
 
-    async pickupQueue() {
-      requireRole('staff')
-      return store.batch_items
-        .map(batchItemView)
-        .filter((item) => {
-          const batch = store.batches.find((b) => b.id === item.batch_id)
-          return ['arrived', 'ready_for_pickup'].includes(batch?.status) && item.remaining_quantity > 0
-        })
-        .map((item) => ({
-          ...item,
-          batch_number: store.batches.find((b) => b.id === item.batch_id)?.batch_number,
-          batch_status: store.batches.find((b) => b.id === item.batch_id)?.status,
-          collection_location: store.batches.find((b) => b.id === item.batch_id)?.collection_location,
-          ready_for_pickup_at: store.batches.find((b) => b.id === item.batch_id)?.ready_for_pickup_at,
-        }))
-    },
-
-    async lookupForCollection(query) {
-      requireRole('staff')
-      const q = String(query ?? '').trim().toLowerCase()
-      if (q.length < 2) return []
-      return store.batch_items
-        .map(batchItemView)
-        .filter((item) => {
-          const batch = store.batches.find((b) => b.id === item.batch_id)
-          if (!['arrived', 'ready_for_pickup'].includes(batch?.status)) return false
-          if (item.remaining_quantity <= 0) return false
-          return `${item.order_number} ${item.customer_name} ${item.customer_phone} ${item.product_name}`
-            .toLowerCase()
-            .includes(q)
-        })
-        .map((item) => {
-          const batch = store.batches.find((b) => b.id === item.batch_id)
-          return {
-            ...item,
-            batch_number: batch?.batch_number,
-            batch_status: batch?.status,
-            collection_location: batch?.collection_location,
-            collection_instructions: batch?.collection_instructions,
-          }
-        })
-    },
-  },
-
-  collections: {
-    async list({ search = '' } = {}) {
-      requireRole('staff')
-      const q = search.toLowerCase()
-      return store.collection_records
-        .map((record) => {
-          const batchItem = store.batch_items.find((bi) => bi.id === record.batch_item_id)
-          const item = batchItem ? batchItemView(batchItem) : null
-          const batch = store.batches.find((b) => b.id === record.batch_id)
-          return {
-            ...record,
-            batch_number: batch?.batch_number,
-            order_number: item?.order_number,
-            order_id: item?.order_id ?? null,
-            customer_name: item?.customer_name,
-            product_name: item?.product_name,
-          }
-        })
-        .filter((record) =>
-          q ? `${record.order_number} ${record.customer_name} ${record.product_name} ${record.collected_by}`.toLowerCase().includes(q) : true,
-        )
-        .sort((a, b) => new Date(b.collected_at) - new Date(a.collected_at))
-    },
-
-    async record({ batchItemId, quantity, collectedBy, idType, idNumber, authorisedBy, notes }) {
-      const staff = requireRole('staff')
-      const batchItem = store.batch_items.find((bi) => bi.id === batchItemId)
-      if (!batchItem) throw new Error('Batch assignment not found.')
-      const batch = store.batches.find((b) => b.id === batchItem.batch_id)
-      if (!batch || !['arrived', 'ready_for_pickup'].includes(batch.status))
-        throw new Error('This product is not available for collection yet.')
-      const collected = store.collection_records
-        .filter((r) => r.batch_item_id === batchItemId)
-        .reduce((sum, r) => sum + r.quantity, 0)
-      const remaining = batchItem.quantity - collected
-      const qty = Number(quantity)
-      if (qty < 1) throw new Error('Enter a quantity of at least 1.')
-      if (qty > remaining) throw new Error(`Only ${remaining} unit(s) remain to be collected.`)
-
-      const record = {
-        id: uid('col'),
-        collection_reference: `COL-${Date.now().toString(36).toUpperCase()}`,
-        batch_item_id: batchItemId,
-        batch_id: batch.id,
-        order_item_id: batchItem.order_item_id,
-        quantity: qty,
-        collected_by: collectedBy,
-        id_type: idType || null,
-        id_number: idNumber || null,
-        authorised_by: authorisedBy,
-        collected_by_staff: staff.id,
-        notes: notes || null,
-        collected_at: nowIso(),
-        created_at: nowIso(),
-      }
-      store.collection_records.unshift(record)
-
-      const item = batchItemView(batchItem)
-      notify(item.customer_id, 'collected', 'Collection recorded', `${qty} × ${item.product_name} from order ${item.order_number} was collected. Collection reference ${record.collection_reference}.`, {
-        link: '/account/purchases',
-        order_id: item.order_id,
-        batch_id: batch.id,
-        dedupe_key: `collected:${record.id}`,
-      })
-      logActivity(staff, 'collection_recorded', 'collection', record.id, { quantity: qty, batch: batch.batch_number })
-      persist()
-      return { ...record, batch_number: batch.batch_number, order_number: item.order_number, product_name: item.product_name }
-    },
-
-    async myCollections() {
-      const user = requireUser()
-      const orders = store.orders.filter((o) => o.user_id === user.id)
-      const orderIds = orders.map((o) => o.id)
-      return store.collection_records
-        .filter((record) => {
-          const oi = store.order_items.find((i) => i.id === record.order_item_id)
-          return oi && orderIds.includes(oi.order_id)
-        })
-        .map((record) => {
-          const batch = store.batches.find((b) => b.id === record.batch_id)
-          const oi = store.order_items.find((i) => i.id === record.order_item_id)
-          const order = store.orders.find((o) => o.id === oi?.order_id)
-          return {
-            ...record,
-            batch_number: batch?.batch_number,
-            product_name: oi?.product_name,
-            order_number: order?.order_number,
-          }
-        })
-        .sort((a, b) => new Date(b.collected_at) - new Date(a.collected_at))
-    },
   },
 
   notifications: {
@@ -1852,17 +1700,12 @@ export const localBackend = {
         shippedBatches: batches.filter((b) => b.status === 'shipped').length,
         inTransitBatches: batches.filter((b) => b.status === 'shipped').length,
         arrivedBatches: batches.filter((b) => b.status === 'arrived').length,
-        readyBatches: batches.filter((b) => b.status === 'ready_for_pickup').length,
-        completedBatches: batches.filter((b) => b.status === 'completed').length,
-        awaitingCollection: store.batch_items.reduce((sum, bi) => {
+        deliveredBatches: batches.filter((b) => b.status === 'completed').length,
+        deliveredUnits: store.batch_items.reduce((sum, bi) => {
           const batch = store.batches.find((b) => b.id === bi.batch_id)
-          if (!['arrived', 'ready_for_pickup'].includes(batch?.status)) return sum
-          const collected = store.collection_records
-            .filter((r) => r.batch_item_id === bi.id)
-            .reduce((s, r) => s + r.quantity, 0)
-          return sum + Math.max(bi.quantity - collected, 0)
+          if (batch?.status !== 'completed') return sum
+          return sum + bi.quantity
         }, 0),
-        collected: store.collection_records.reduce((sum, r) => sum + r.quantity, 0),
       }
 
       const days = []
@@ -1923,11 +1766,6 @@ export const localBackend = {
         providerMap.set(payment.provider, current)
       }
 
-      const collectionSeries = days.map((date) => ({
-        date,
-        count: store.collection_records.filter((r) => dayKey(r.collected_at) === date).reduce((sum, r) => sum + r.quantity, 0),
-      }))
-
       return {
         metrics,
         salesSeries,
@@ -1946,7 +1784,6 @@ export const localBackend = {
             return acc
           }, {}),
         ).map(([status, count]) => ({ status, count })),
-        collectionSeries,
         recentOrders: [...store.orders]
           .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
           .slice(0, 6)
@@ -2000,7 +1837,7 @@ export const localBackend = {
 
     async setRole(userId, role) {
       const admin = requireRole('admin')
-      if (!['customer', 'admin', 'collection_officer'].includes(role)) throw new Error('Unknown role.')
+      if (!['customer', 'admin'].includes(role)) throw new Error('Unknown role.')
       if (userId === admin.id && role !== 'admin') throw new Error('You cannot remove your own administrator access.')
       store.roles = store.roles.filter((r) => r.user_id !== userId)
       store.roles.push({ id: uid('role'), user_id: userId, role })
@@ -2257,6 +2094,7 @@ export const localBackend = {
           title: payload.title,
           summary: payload.summary,
           description: payload.description,
+          image_url: payload.imageUrl || null,
           price_from: Number(payload.priceFrom ?? 0),
           is_active: payload.isActive ?? true,
         })
@@ -2269,6 +2107,7 @@ export const localBackend = {
         title: payload.title,
         summary: payload.summary,
         description: payload.description,
+        image_url: payload.imageUrl || null,
         price_from: Number(payload.priceFrom ?? 0),
         is_active: payload.isActive ?? true,
         sort_order: store.services.length + 1,
@@ -2396,38 +2235,6 @@ export const localBackend = {
               customers: view.customer_count,
               shipping_date: b.shipping_date,
               expected_arrival: b.expected_arrival_date,
-            }
-          })
-        case 'pickup':
-          return (await this.dashboard(range)).metrics.awaitingCollection !== undefined
-            ? store.batch_items
-                .map(batchItemView)
-                .filter((i) => {
-                  const batch = store.batches.find((b) => b.id === i.batch_id)
-                  return ['arrived', 'ready_for_pickup'].includes(batch?.status) && i.remaining_quantity > 0
-                })
-                .map((i) => ({
-                  order_number: i.order_number,
-                  customer: i.customer_name,
-                  phone: i.customer_phone,
-                  product: i.product_name,
-                  quantity: i.remaining_quantity,
-                  batch: store.batches.find((b) => b.id === i.batch_id)?.batch_number,
-                  location: store.batches.find((b) => b.id === i.batch_id)?.collection_location,
-                }))
-            : []
-        case 'collections':
-          return store.collection_records.map((r) => {
-            const item = batchItemView(store.batch_items.find((bi) => bi.id === r.batch_item_id))
-            return {
-              reference: r.collection_reference,
-              order_number: item?.order_number,
-              customer: item?.customer_name,
-              product: item?.product_name,
-              quantity: r.quantity,
-              collected_by: r.collected_by,
-              authorised_by: r.authorised_by,
-              date: r.collected_at,
             }
           })
         default:

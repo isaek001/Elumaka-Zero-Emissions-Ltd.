@@ -4,10 +4,7 @@ import {
   Buildings,
   FloppyDisk,
   Gear,
-  MapPin,
   Megaphone,
-  Plus,
-  Trash,
   Truck,
   WarningCircle,
 } from '@phosphor-icons/react'
@@ -57,7 +54,6 @@ export default function Settings() {
       socials: { facebook: '', instagram: '', x: '', linkedin: '', ...(data.socials ?? {}) },
       hero: { title: '', subtitle: '', cta_label: '', cta_link: '', ...(data.hero ?? {}) },
       promo: { title: '', body: '', cta_label: '', cta_link: '', ...(data.promo ?? {}) },
-      collection_locations: (data.collection_locations ?? []).map((location) => ({ ...location })),
     })
     setHydrated(true)
   }, [data, hydrated])
@@ -72,40 +68,6 @@ export default function Settings() {
     setFormError('')
   }
 
-  const updateLocation = (index, key, value) => {
-    setValues((current) => ({
-      ...current,
-      collection_locations: current.collection_locations.map((location, locationIndex) =>
-        locationIndex === index ? { ...location, [key]: value } : location,
-      ),
-    }))
-    setFormError('')
-  }
-
-  const addLocation = () => {
-    setValues((current) => ({
-      ...current,
-      collection_locations: [
-        ...current.collection_locations,
-        {
-          id: `location-${Date.now().toString(36)}`,
-          name: '',
-          address: '',
-          city: '',
-          state: '',
-          hours: '',
-        },
-      ],
-    }))
-  }
-
-  const removeLocation = (index) => {
-    setValues((current) => ({
-      ...current,
-      collection_locations: current.collection_locations.filter((_, locationIndex) => locationIndex !== index),
-    }))
-  }
-
   const submit = async (event) => {
     event.preventDefault()
     setFormError('')
@@ -117,10 +79,6 @@ export default function Settings() {
       setFormError('Support email and phone number are required so customers can reach you.')
       return
     }
-    if ((values.collection_locations ?? []).some((location) => !location.name.trim() || !location.address.trim())) {
-      setFormError('Every collection location needs a name and an address before saving.')
-      return
-    }
     setSaving(true)
     try {
       await api.admin.saveSettings({
@@ -128,11 +86,6 @@ export default function Settings() {
         company_name: values.company_name.trim(),
         delivery_fee: Number(values.delivery_fee) || 0,
         free_delivery_threshold: Number(values.free_delivery_threshold) || 0,
-        collection_locations: (values.collection_locations ?? []).map((location) => ({
-          ...location,
-          name: location.name.trim(),
-          address: location.address.trim(),
-        })),
       })
       await refreshPublicSettings()
       toast.success('Settings saved and published to the storefront.')
@@ -163,7 +116,7 @@ export default function Settings() {
     <div>
       <PageHeader
         title="Settings"
-        description="Company details, storefront content, commerce rules, collection points and social links. Changes go live as soon as you save."
+        description="Company details, storefront content, commerce rules and social links. Changes go live as soon as you save."
         actions={
           <Button type="submit" form="settings-form" loading={saving} icon={FloppyDisk}>
             Save changes
@@ -318,75 +271,6 @@ export default function Settings() {
             </div>
           </Section>
 
-          <Section
-            icon={MapPin}
-            title="Collection locations"
-            description="Physical points where customers collect orders. Only publish addresses and opening hours that are confirmed."
-          >
-            <div className="space-y-3">
-              {values.collection_locations.length === 0 && (
-                <p className="rounded-card border border-dashed border-line px-3 py-5 text-center text-small text-muted">
-                  No collection locations configured. Add at least one so customers can choose pickup at checkout.
-                </p>
-              )}
-              {values.collection_locations.map((location, index) => (
-                <div key={location.id ?? index} className="rounded-card border border-line bg-surface p-3.5">
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <p className="text-caption font-semibold uppercase tracking-wide text-muted">
-                      Location {index + 1}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => removeLocation(index)}
-                      className="inline-flex h-8 items-center gap-1 rounded-btn border border-line bg-white px-2.5 text-caption font-semibold text-danger hover:border-danger/40 hover:bg-danger-soft"
-                    >
-                      <Trash size={14} /> Remove
-                    </button>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Input
-                      label="Location name"
-                      required
-                      value={location.name}
-                      onChange={(event) => updateLocation(index, 'name', event.target.value)}
-                      placeholder="e.g. Lagos collection hub"
-                    />
-                    <Input
-                      label="Opening hours"
-                      value={location.hours ?? ''}
-                      onChange={(event) => updateLocation(index, 'hours', event.target.value)}
-                      placeholder="e.g. Monday to Saturday, 9:00am - 5:00pm"
-                    />
-                    <Input
-                      label="Address"
-                      required
-                      containerClassName="sm:col-span-2"
-                      value={location.address}
-                      onChange={(event) => updateLocation(index, 'address', event.target.value)}
-                      placeholder="Confirmed street address customers should visit"
-                    />
-                    <Input
-                      label="City"
-                      value={location.city ?? ''}
-                      onChange={(event) => updateLocation(index, 'city', event.target.value)}
-                    />
-                    <Input
-                      label="State"
-                      value={location.state ?? ''}
-                      onChange={(event) => updateLocation(index, 'state', event.target.value)}
-                    />
-                  </div>
-                </div>
-              ))}
-              <Button type="button" variant="secondary" icon={Plus} onClick={addLocation}>
-                Add collection location
-              </Button>
-              <p className="text-caption text-muted">
-                Collection location names are used on shipping batches. Renaming a location does not change existing
-                batches, which keep the name they were created with.
-              </p>
-            </div>
-          </Section>
         </div>
 
         <aside className="space-y-4 xl:sticky xl:top-20">
@@ -462,7 +346,7 @@ export default function Settings() {
               </h2>
               <p className="mt-1 text-caption leading-relaxed text-body">
                 This preview runs on the local demo backend stored in your browser. Resetting clears all orders,
-                payments, batches, collections, reviews, stock movements and settings edits, restores the seeded
+                payments, batches, reviews, stock movements and settings edits, restores the seeded
                 catalogue, and signs you out.
               </p>
               <Button
@@ -484,7 +368,7 @@ export default function Settings() {
         onClose={() => (resetting ? null : setResetOpen(false))}
         onConfirm={resetDemo}
         title="Reset all demo data?"
-        description="Every order, payment, batch, collection, review, stock movement and settings change in this browser will be erased and the seeded catalogue restored. You will be signed out."
+        description="Every order, payment, batch, review, stock movement and settings change in this browser will be erased and the seeded catalogue restored. You will be signed out."
         confirmLabel="Reset demo data"
         tone="danger"
         loading={resetting}

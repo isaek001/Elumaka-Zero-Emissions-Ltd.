@@ -15,7 +15,6 @@ const PAGE_SIZE = 20
 const ENTITY_TONES = {
   order: 'brand',
   batch: 'info',
-  collection: 'success',
   product: 'neutral',
   user: 'warning',
   settings: 'neutral',
@@ -53,7 +52,7 @@ export default function ActivityLogs() {
     <div>
       <PageHeader
         title="Activity logs"
-        description="Audit trail of approvals, rejections, stock changes, batch movements, collections, role changes and settings updates."
+        description="Audit trail of approvals, rejections, stock changes, batch movements, role changes and settings updates."
         actions={
           <Button variant="secondary" icon={ArrowClockwise} onClick={reload} loading={loading}>
             Refresh
@@ -90,7 +89,7 @@ export default function ActivityLogs() {
           description={
             search
               ? 'Try a different action, user name or entity type.'
-              : 'Administrative actions such as approvals, batch changes, stock adjustments and collection records will appear here.'
+              : 'Administrative actions such as approvals, batch changes, stock adjustments and settings updates will appear here.'
           }
           action={
             search ? (

@@ -5,10 +5,10 @@
 -- This mirrors src/data/seed.js for the documented development dataset:
 --   * 4 categories
 --   * 12 sample products (specs + one product photo each, all under /products/)
---   * 4 installation / support services
+--   * 5 installation / support services (including high voltage battery
+--     and monitoring system)
 --   * coupon WELCOME5 (5% off, minimum subtotal ₦200,000, max discount ₦50,000)
---   * site settings (contact details, delivery fees, hero/promo copy,
---     collection locations, FAQs)
+--   * site settings (contact details, delivery fees, hero/promo copy, FAQs)
 --
 -- Deliberately NOT seeded: reviews, ratings, sales figures, orders,
 -- payments, batches or user accounts. sold_count stays 0 until real verified
@@ -75,7 +75,7 @@ insert into public.products (
    'SunVolt', 'SV-P200', 'ELM-PNL-200F',
    'Foldable panel for travel, camping and small emergency charging.',
    'A lightweight folding panel with a protective carry sleeve, suitable for charging small power stations and 12V accessories outdoors. Not intended as a permanent rooftop installation. Output varies with sunlight angle and cloud cover.',
-   98000, 0, 0, 5, '1-year limited warranty', true, false, 0),
+   98000, 0, 20, 5, '1-year limited warranty', true, false, 0),
 
   ('22222222-2222-4222-8222-222222222205', '11111111-1111-4111-8111-111111111102',
    '3.5kVA 24V Hybrid Solar Inverter', '3-5kva-24v-hybrid-solar-inverter',
@@ -279,23 +279,27 @@ insert into public.product_specs (product_id, label, value, sort_order) values
 -- ----------------------------------------------------------------------------
 -- Services
 -- ----------------------------------------------------------------------------
-insert into public.services (id, title, summary, description, price_from, is_active, sort_order) values
+insert into public.services (id, title, summary, description, image_url, price_from, is_active, sort_order) values
   ('33333333-3333-4333-8333-333333333301', 'Solar system installation',
    'Site assessment, system sizing, mounting and commissioning by qualified technicians.',
    'We assess your load profile, roof or ground space and battery requirements, then install and commission a system sized for your actual consumption. Installation includes mounting, wiring, earthing, protection devices and a handover walkthrough.',
-   150000, true, 1),
+   '/service-installation.jpg', 150000, true, 1),
   ('33333333-3333-4333-8333-333333333302', 'Energy audit and system sizing',
    'Understand your consumption before you spend on panels, inverters or batteries.',
    'A structured review of your appliances, daily energy demand and backup expectations. You receive a sizing recommendation covering array wattage, inverter capacity and battery bank, with an indicative budget. Recommended before any significant purchase.',
-   45000, true, 2),
+   '/service-maintenance.jpg', 45000, true, 2),
   ('33333333-3333-4333-8333-333333333303', 'Maintenance and performance checks',
    'Scheduled inspection, cleaning and performance verification for existing systems.',
    'Panel cleaning, connection inspection, battery health checks and inverter configuration review. A short report records measured performance and any recommended corrective work. Available as a one-off visit or a scheduled plan.',
-   35000, true, 3),
+   '/service-maintenance.jpg', 35000, true, 3),
   ('33333333-3333-4333-8333-333333333304', 'Repair and component replacement',
    'Diagnosis and repair of underperforming or faulty solar systems.',
    'Fault diagnosis for inverters, charge controllers, battery banks and wiring. Where a component has failed, we confirm the correct replacement specification before fitting. Repair work is quoted after diagnosis.',
-   25000, true, 4)
+   '/service-installation.jpg', 25000, true, 4),
+  ('33333333-3333-4333-8333-333333333305', 'High voltage battery and monitoring system',
+   'High voltage battery storage design, installation and live system monitoring.',
+   'We specify, install and commission high voltage lithium battery systems with compatible inverters, then configure monitoring so you can follow state of charge, charge and discharge activity and system alarms. The service covers battery rack installation, high voltage cabling, protective devices, commissioning checks and a monitoring handover.',
+   '/service-high-voltage-battery.jpg', 350000, true, 5)
 on conflict (id) do nothing;
 
 -- ----------------------------------------------------------------------------
@@ -312,47 +316,29 @@ insert into public.site_settings (key, value) values
   ('company_name', to_jsonb('Elumaka Zero Emissions Ltd.'::text)),
   ('tagline', to_jsonb('Reliable solar power for Nigerian homes and businesses'::text)),
   ('about_short', to_jsonb('Elumaka Zero Emissions Ltd. supplies solar panels, inverters, batteries and installation services for homes, businesses and community projects across Nigeria.'::text)),
-  ('email', to_jsonb('support@elumaka.ng'::text)),
-  ('phone', to_jsonb('+234 800 000 0000'::text)),
-  ('whatsapp', to_jsonb('+234 800 000 0000'::text)),
-  ('address', to_jsonb('Elumaka Zero Emissions Ltd., Lagos, Nigeria'::text)),
-  ('city', to_jsonb('Lagos'::text)),
-  ('state', to_jsonb('Lagos'::text)),
+  ('email', to_jsonb('elumakazeltd@gmail.com'::text)),
+  ('phone', to_jsonb('09131718924'::text)),
+  ('whatsapp', to_jsonb('09131718924'::text)),
+  ('address', to_jsonb('8, Oheme Close Agidi Ehe Quarters, Ogwashi Uku, Delta State, Nigeria'::text)),
+  ('city', to_jsonb('Ogwashi Uku'::text)),
+  ('state', to_jsonb('Delta State'::text)),
   ('support_hours', to_jsonb('Monday to Saturday, 8:00am – 6:00pm'::text)),
   ('socials', $json${"facebook": "", "instagram": "", "x": "", "linkedin": ""}$json$::jsonb),
   ('delivery_fee', to_jsonb(25000)),
   ('free_delivery_threshold', to_jsonb(1500000)),
-  ('announcement', to_jsonb('Verified payments via Paystack · Nationwide collection points'::text)),
+  ('announcement', to_jsonb('Verified payments via Paystack · Delivery nationwide'::text)),
   ('hero', $json${
     "title": "Solar power you can plan around",
-    "subtitle": "Genuine panels, inverters and batteries with clear specifications, verified payments and tracked delivery to your collection point.",
-    "cta_label": "Shop solar products",
+    "subtitle": "Genuine panels, inverters and batteries with clear specifications, verified payments and tracked delivery across Nigeria.",
+    "cta_label": "View products",
     "cta_link": "/shop"
   }$json$::jsonb),
   ('promo', $json${
     "title": "Build your system with confidence",
-    "body": "Compare real specifications, confirm stock before you pay, and follow every unit from approval to collection.",
+    "body": "Compare real specifications, confirm stock before you pay, and follow every unit from approval to delivery.",
     "cta_label": "Browse special offers",
     "cta_link": "/shop?offer=true"
   }$json$::jsonb),
-  ('collection_locations', $json$[
-    {
-      "id": "lagos-hub",
-      "name": "Lagos collection hub",
-      "address": "Collection address to be confirmed by support before pickup",
-      "city": "Lagos",
-      "state": "Lagos",
-      "hours": "Monday to Saturday, 9:00am – 5:00pm"
-    },
-    {
-      "id": "abuja-hub",
-      "name": "Abuja collection point",
-      "address": "Collection address to be confirmed by support before pickup",
-      "city": "Abuja",
-      "state": "FCT - Abuja",
-      "hours": "Monday to Friday, 9:00am – 5:00pm"
-    }
-  ]$json$::jsonb),
   ('testimonials', '[]'::jsonb),
   ('faqs', $json$[
     {
@@ -365,19 +351,15 @@ insert into public.site_settings (key, value) values
     },
     {
       "q": "Can my order be shipped in parts?",
-      "a": "Yes. If you buy several units, they can travel in different shipping batches. Each batch is tracked separately, and your purchase page shows exactly how many units are assigned, shipped, ready for pickup and collected."
+      "a": "Yes. If you buy several units, they can travel in different shipping batches. Each batch is tracked separately, and your purchase page shows exactly how many units are assigned, shipped, arrived and delivered."
     },
     {
-      "q": "What do I need to collect my order?",
-      "a": "Bring a valid means of identification and your order number. If someone else is collecting on your behalf, they should present the order number and identification, and our team will record who authorised the collection."
+      "q": "How is my order delivered?",
+      "a": "Orders are delivered to the address you provide at checkout. We confirm dispatch and arrival through your account notifications, and you can follow each shipping batch from your purchases page."
     },
     {
       "q": "Are payments verified?",
       "a": "Every Paystack transaction is verified on our backend before an order is marked as paid. A browser success message alone is never treated as proof of payment."
-    },
-    {
-      "q": "Is delivery available outside Lagos and Abuja?",
-      "a": "Delivery and collection options depend on the destination and batch schedule. Enter your state at checkout to see the arrangement available to you, or contact support before ordering."
     }
   ]$json$::jsonb),
   ('terms_note', to_jsonb('Product specifications are supplied by manufacturers and should be confirmed against your installation requirements. Prices are in Nigerian Naira and include applicable taxes unless stated otherwise.'::text))

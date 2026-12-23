@@ -208,34 +208,13 @@ export default function Contact() {
             </ul>
           </section>
 
-          <section className="rounded-card border border-line bg-paper p-5 md:p-6">
-            <h2 className="font-display text-[22px] font-semibold tracking-[-0.025em] text-ink">
-              Collection locations
-            </h2>
-            <p className="mt-1 text-caption text-muted">
-              Exact collection addresses are confirmed in your pickup notification before you travel.
-            </p>
-            <ul className="mt-3 space-y-2.5">
-              {(settings.collection_locations ?? []).map((location) => (
-                <li key={location.id ?? location.name} className="rounded-md border border-line bg-surface p-3">
-                  <p className="text-small font-semibold text-ink">{location.name}</p>
-                  <p className="text-caption text-body">{location.address}</p>
-                  <p className="text-caption text-muted">
-                    {location.city}, {location.state} · {location.hours}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-
           <section className="rounded-card border border-success/20 bg-success-soft/50 p-4">
             <p className="flex items-center gap-1.5 text-small font-semibold text-brand-deep">
               <CheckCircle size={17} weight="fill" /> Before you write to us
             </p>
             <p className="mt-1 text-caption leading-relaxed text-body">
-              Many questions about delivery, approvals, partial shipments and collection are answered in the
-              frequently asked questions on our home page. For order-specific issues, include your order number in
-              your message.
+              Many questions about delivery, approvals and partial shipments are answered in the frequently asked
+              questions on our home page. For order-specific issues, include your order number in your message.
             </p>
           </section>
         </aside>

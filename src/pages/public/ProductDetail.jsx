@@ -18,7 +18,6 @@ import { useAddToCart } from '../../hooks/useAddToCart'
 import { useAuth } from '../../context/AuthContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { useToast } from '../../context/ToastContext'
-import { useSettings } from '../../context/SettingsContext'
 import { validate, reviewSchema } from '../../lib/schemas'
 import { cn, formatDate } from '../../lib/utils'
 import { ProductImage, RatingStars, QuantityStepper } from '../../components/commerce/Primitives'
@@ -34,7 +33,6 @@ export default function ProductDetail() {
   const shopBase = useShopBase()
   const homeTo = shopBase || '/'
   const homeLabel = shopBase ? 'Dashboard' : 'Home'
-  const { settings } = useSettings()
   const { isAuthenticated } = useAuth()
   const { idSet, toggle } = useWishlist()
   const { addToCart, pendingId } = useAddToCart()
@@ -191,7 +189,7 @@ export default function ProductDetail() {
             {[
               { icon: ShieldCheck, title: 'Genuine product', text: 'Specifications from the manufacturer record.' },
               { icon: Truck, title: 'Tracked shipping', text: 'Batch assignment visible in your account.' },
-              { icon: MapPin, title: 'Collection', text: 'Collect at the confirmed hub with your order number.' },
+              { icon: MapPin, title: 'Delivery', text: 'Delivered to your address with updates at every stage.' },
             ].map(({ icon: Icon, title, text }) => (
               <div key={title} className="rounded-card border border-line bg-white p-2.5">
                 <Icon size={17} weight="fill" className="mb-1 text-brand" aria-hidden="true" />
@@ -280,17 +278,16 @@ export default function ProductDetail() {
               <div className="flex items-start gap-2">
                 <Truck size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                 <p className="text-body">
-                  <span className="font-medium text-ink">Delivery &amp; collection: </span>
-                  Orders are approved, assigned to a shipping batch, then made available at your selected collection
-                  location. You will be notified at each stage.
+                  <span className="font-medium text-ink">Delivery: </span>
+                  Orders are approved, assigned to a shipping batch, and delivered to your address. You will be
+                  notified at each stage.
                 </p>
               </div>
               <div className="flex items-start gap-2">
                 <MapPin size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                 <p className="text-body">
-                  <span className="font-medium text-ink">Collection hubs: </span>
-                  {(settings.collection_locations ?? []).map((location) => location.name).join(' · ') ||
-                    'Collection locations are confirmed by support.'}
+                  <span className="font-medium text-ink">Delivery coverage: </span>
+                  We deliver across Nigeria. Delivery fees are confirmed at checkout based on your address.
                 </p>
               </div>
             </div>

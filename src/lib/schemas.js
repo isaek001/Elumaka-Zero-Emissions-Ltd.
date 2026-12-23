@@ -69,29 +69,13 @@ export const checkoutSchema = z.object({
     .trim()
     .min(1, 'Phone number is required')
     .refine((value) => phoneRegex.test(value.replace(/[\s-]/g, '')), 'Enter a valid Nigerian phone number'),
-  fulfilmentMethod: z.enum(['pickup', 'delivery']),
+  fulfilmentMethod: z.literal('delivery').optional(),
   state: z.string().trim().min(1, 'Select a state'),
   city: z.string().trim().min(2, 'Enter your city or town'),
-  address: z.string().trim().optional().or(z.literal('')),
-  collectionLocation: z.string().trim().optional().or(z.literal('')),
+  address: z.string().trim().min(8, 'Enter a delivery address (street, area, landmark)'),
   notes: z.string().trim().max(500, 'Keep instructions under 500 characters').optional().or(z.literal('')),
   paymentProvider: z.enum(['paystack']),
   couponCode: z.string().trim().optional().or(z.literal('')),
-}).superRefine((data, ctx) => {
-  if (data.fulfilmentMethod === 'delivery' && (!data.address || data.address.length < 8)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['address'],
-      message: 'Enter a delivery address (street, area, landmark)',
-    })
-  }
-  if (data.fulfilmentMethod === 'pickup' && !data.collectionLocation) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['collectionLocation'],
-      message: 'Choose a collection location',
-    })
-  }
 })
 
 export const reviewSchema = z.object({
@@ -122,18 +106,7 @@ export const batchSchema = z.object({
   expectedArrivalDate: z.string().min(1, 'Select an expected arrival date'),
   origin: z.string().trim().min(2, 'Enter the origin'),
   destination: z.string().trim().min(2, 'Enter the destination'),
-  collectionLocation: z.string().trim().min(2, 'Enter the collection location'),
-  collectionInstructions: z.string().trim().max(500).optional().or(z.literal('')),
   maxCapacity: z.coerce.number().int().min(1, 'Capacity must be at least 1'),
-  notes: z.string().trim().max(500).optional().or(z.literal('')),
-})
-
-export const collectionSchema = z.object({
-  quantity: z.coerce.number().int().min(1, 'Enter the quantity collected'),
-  collectedBy: z.string().trim().min(3, 'Record the name of the person collecting'),
-  idType: z.string().trim().optional().or(z.literal('')),
-  idNumber: z.string().trim().optional().or(z.literal('')),
-  authorisedBy: z.string().trim().min(3, 'Record who authorised the collection'),
   notes: z.string().trim().max(500).optional().or(z.literal('')),
 })
 
@@ -167,6 +140,7 @@ export const serviceSchema = z.object({
   title: z.string().trim().min(3, 'Enter a service title'),
   summary: z.string().trim().min(10, 'Add a short summary'),
   description: z.string().trim().min(20, 'Add a description'),
+  imageUrl: z.string().trim().optional().or(z.literal('')),
   priceFrom: z.coerce.number().min(0).optional().default(0),
   isActive: z.boolean().optional().default(true),
 })

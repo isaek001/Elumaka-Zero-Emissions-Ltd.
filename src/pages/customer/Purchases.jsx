@@ -4,7 +4,7 @@ import { ArrowRight, Package, ShoppingCart } from '@phosphor-icons/react'
 import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
 import { cn, formatDate, formatDateTime, formatNaira } from '../../lib/utils'
-import { ITEM_STAGE_INDEX } from '../../lib/constants'
+import { BATCH_STATUS, ITEM_STAGE_INDEX } from '../../lib/constants'
 import { PageHeader } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
@@ -17,15 +17,15 @@ const FILTERS = [
   { id: 'open', label: 'In progress' },
   { id: 'approved', label: 'Approved' },
   { id: 'shipped', label: 'Shipped' },
-  { id: 'ready_for_pickup', label: 'Ready for pickup' },
-  { id: 'collected', label: 'Collected' },
+  { id: 'arrived', label: 'Arrived' },
+  { id: 'delivered', label: 'Delivered' },
   { id: 'rejected', label: 'Rejected' },
 ]
 
 function matchesFilter(item, filter) {
   if (filter === 'all') return true
-  if (filter === 'open') return !['collected', 'rejected'].includes(item.stage)
-  if (filter === 'shipped') return ['shipped', 'arrived', 'ready_for_pickup'].includes(item.stage)
+  if (filter === 'open') return !['delivered', 'rejected'].includes(item.stage)
+  if (filter === 'shipped') return ['shipped', 'arrived'].includes(item.stage)
   return item.stage === filter
 }
 
@@ -49,7 +49,7 @@ export default function Purchases() {
     <div>
       <PageHeader
         title="My purchases"
-        description="Every product unit you have bought, tracked step by step from approval to collection — including partial shipments."
+        description="Every product unit you have bought, tracked step by step from approval to delivery — including partial shipments."
         actions={
           <Button to="/account/shop" variant="secondary" icon={ShoppingCart}>
             Browse products
@@ -147,7 +147,7 @@ export default function Purchases() {
                             Assigned to batches: <strong className="font-semibold text-ink">{assignedQty}</strong>
                           </span>
                           <span className="tnum">
-                            Collected: <strong className="font-semibold text-ink">{item.collected_quantity ?? 0}</strong>
+                            Delivered: <strong className="font-semibold text-ink">{item.delivered_quantity ?? 0}</strong>
                           </span>
                           <span className="tnum">
                             Total: <strong className="font-semibold text-ink">{formatNaira(item.line_total)}</strong>
@@ -176,7 +176,7 @@ export default function Purchases() {
                                 <span className="font-semibold text-ink">{batch.batch_number}</span>
                                 <span className="tnum">{batch.quantity} unit(s)</span>
                                 <Badge size="sm" tone={batch.status === 'completed' ? 'success' : 'info'}>
-                                  {batch.status.replace(/_/g, ' ')}
+                                  {BATCH_STATUS[batch.status]?.label ?? batch.status.replace(/_/g, ' ')}
                                 </Badge>
                               </span>
                             ))}
@@ -216,26 +216,18 @@ export default function Purchases() {
                                         <span className="tnum">{batch.quantity} unit(s)</span>
                                       </p>
                                       <p className="mt-1 text-body">
-                                        Collection: <span className="font-medium text-ink">{batch.collection_location}</span>
+                                        Destination: <span className="font-medium text-ink">{batch.destination || 'Confirmed by support'}</span>
                                       </p>
                                       {batch.shipped_at && <p className="text-body">Shipped {formatDateTime(batch.shipped_at)}</p>}
                                       {batch.actual_arrival_date && (
                                         <p className="text-body">Arrived {formatDateTime(batch.actual_arrival_date)}</p>
                                       )}
-                                      {batch.ready_for_pickup_at && (
-                                        <p className="text-success">Ready for pickup {formatDateTime(batch.ready_for_pickup_at)}</p>
-                                      )}
-                                      {batch.status === 'ready_for_pickup' && batch.collection_instructions && (
-                                        <p className="mt-1 text-body">{batch.collection_instructions}</p>
+                                      {batch.completed_at && (
+                                        <p className="text-success">Delivered {formatDateTime(batch.completed_at)}</p>
                                       )}
                                     </li>
                                   ))}
                                 </ul>
-                              )}
-                              {item.stage === 'ready_for_pickup' && (
-                                <Button to="/account/pickup" size="sm" className="mt-3" iconRight={ArrowRight}>
-                                  Pickup instructions
-                                </Button>
                               )}
                             </div>
                           </div>

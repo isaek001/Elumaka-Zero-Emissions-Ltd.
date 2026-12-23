@@ -13,17 +13,16 @@ import { InlineNotice } from '../../components/ui/States'
 const DEMO_ACCOUNTS = [
   { label: 'Customer', email: 'customer@elumaka.ng', icon: UserCircle },
   { label: 'Administrator', email: 'admin@elumaka.ng', icon: LockKey },
-  { label: 'Collection officer', email: 'officer@elumaka.ng', icon: UserCircle },
 ]
 
 export default function Login() {
-  const { signIn, isAuthenticated, isAdmin, isStaff } = useAuth()
+  const { signIn, isAuthenticated, isAdmin } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const toast = useToast()
   const next = params.get('next')
   const safeNext = next && next.startsWith('/') && next !== '/' ? next : null
-  const defaultLanding = isAdmin ? '/admin' : isStaff ? '/admin/pickup' : '/account'
+  const defaultLanding = isAdmin ? '/admin' : '/account'
   const [values, setValues] = useState({ email: params.get('email') ?? '', password: '' })
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
@@ -47,13 +46,7 @@ export default function Login() {
     try {
       const result = await signIn(credentials)
       toast.success(`Welcome back, ${result?.profile?.full_name?.split(' ')[0] ?? 'there'}!`)
-      const target =
-        safeNext ??
-        (result?.roles?.includes('admin')
-          ? '/admin'
-          : result?.roles?.includes('collection_officer')
-            ? '/admin/pickup'
-            : '/account')
+      const target = safeNext ?? (result?.roles?.includes('admin') ? '/admin' : '/account')
       navigate(target, { replace: true })
     } catch (error) {
       setFormError(error.message || 'We could not sign you in. Check your email and password.')

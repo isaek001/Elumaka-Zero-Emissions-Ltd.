@@ -4,15 +4,13 @@ import { MagnifyingGlass, Plus, Truck } from '@phosphor-icons/react'
 import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
 import { useToast } from '../../context/ToastContext'
-import { useSettings } from '../../context/SettingsContext'
 import { batchSchema, validate } from '../../lib/schemas'
 import { BATCH_STATUS } from '../../lib/constants'
 import { cn, formatDate, formatNumber, formatNaira } from '../../lib/utils'
 import { PageHeader } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
-import { Badge } from '../../components/ui/Badge'
 import { ProgressBar } from '../../components/ui/Navigation'
-import { Input, Select, Textarea } from '../../components/ui/Form'
+import { Input } from '../../components/ui/Form'
 import { Modal } from '../../components/ui/Modal'
 import { EmptyState, ErrorState, InlineNotice, LoadingBlock } from '../../components/ui/States'
 import { BatchStatusBadge } from '../../components/order/OrderPieces'
@@ -26,19 +24,16 @@ const dateInput = (date) => {
   return d.toISOString().slice(0, 10)
 }
 
-const emptyForm = (locations) => {
+const emptyForm = () => {
   const today = new Date()
   const arrival = new Date(today)
   arrival.setDate(arrival.getDate() + 5)
-  const defaultLocation = locations?.[0]
   return {
     name: '',
     shippingDate: dateInput(today),
     expectedArrivalDate: dateInput(arrival),
     origin: 'Lagos, Nigeria',
-    destination: defaultLocation ? `${defaultLocation.city}, ${defaultLocation.state}` : '',
-    collectionLocation: defaultLocation?.name ?? '',
-    collectionInstructions: '',
+    destination: '',
     maxCapacity: '50',
     notes: '',
   }
@@ -47,7 +42,6 @@ const emptyForm = (locations) => {
 export default function Batches() {
   const navigate = useNavigate()
   const toast = useToast()
-  const { settings } = useSettings()
   const [status, setStatus] = useState('all')
   const [search, setSearch] = useState('')
   const { data: batches, loading, error, reload } = useAsync(
@@ -55,15 +49,14 @@ export default function Batches() {
     [status, search],
   )
 
-  const locations = settings.collection_locations ?? []
   const [createOpen, setCreateOpen] = useState(false)
-  const [values, setValues] = useState(emptyForm(locations))
+  const [values, setValues] = useState(emptyForm)
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
 
   const openCreate = () => {
-    setValues(emptyForm(locations))
+    setValues(emptyForm())
     setErrors({})
     setFormError('')
     setCreateOpen(true)
@@ -100,13 +93,14 @@ export default function Batches() {
   }
 
   const list = batches ?? []
-  const active = list.filter((batch) => ['preparing', 'ready_for_shipment', 'shipped', 'arrived', 'ready_for_pickup'].includes(batch.status))
+  const active = list.filter((batch) => ['preparing', 'ready_for_shipment', 'shipped', 'arrived'].includes(batch.status))
+  const delivered = list.filter((batch) => batch.status === 'completed')
 
   return (
     <div>
       <PageHeader
         title="Shipping batches"
-        description="Group approved units from different customers into shipment batches and move each batch from preparation to collection."
+        description="Group approved units from different customers into shipment batches and move each batch from preparation to delivery."
         actions={
           <Button icon={Plus} onClick={openCreate}>
             New batch
@@ -130,18 +124,8 @@ export default function Batches() {
           </p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Awaiting collection</p>
-          <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">
-            {formatNumber(
-              list
-                .filter((batch) => ['arrived', 'ready_for_pickup'].includes(batch.status))
-                .reduce(
-                  (sum, batch) =>
-                    sum + (batch.items ?? []).reduce((inner, item) => inner + Number(item.remaining_quantity ?? 0), 0),
-                  0,
-                ),
-            )}
-          </p>
+          <p className="text-[12px] font-medium text-body">Delivered batches</p>
+          <p className="mt-1.5 text-[22px] font-bold leading-none text-success tnum">{formatNumber(delivered.length)}</p>
         </div>
       </div>
 
@@ -180,7 +164,7 @@ export default function Batches() {
         </div>
       </div>
 
-      {loading && !batches && <LoadingBlock label="Loading shipping batches…" />}
+      {loading && !batches && <LoadingBlock label="Loading shipping batches..." />}
       {error && <ErrorState title="Could not load shipping batches" message={error.message} onRetry={reload} />}
 
       {!error && batches && list.length === 0 && !loading ? (
@@ -242,10 +226,9 @@ export default function Batches() {
                             {batch.batch_number}
                           </Link>
                           <p className="max-w-[220px] truncate text-caption text-body">{batch.name}</p>
-                          <p className="text-caption text-muted">{batch.collection_location}</p>
                         </Td>
                         <Td className="text-caption text-body">
-                          {batch.origin} → {batch.destination}
+                          {batch.origin} to {batch.destination}
                         </Td>
                         <Td className="whitespace-nowrap text-caption text-body">
                           <span className="block">Ship: {formatDate(batch.shipping_date)}</span>
@@ -273,9 +256,6 @@ export default function Batches() {
                         </Td>
                         <Td>
                           <BatchStatusBadge status={batch.status} />
-                          <p className="mt-1 text-[11px] text-muted tnum">
-                            {batch.items.reduce((sum, item) => sum + Number(item.remaining_quantity ?? 0), 0)} unit(s) to collect
-                          </p>
                         </Td>
                         <Td align="right">
                           <Link
@@ -318,7 +298,7 @@ export default function Batches() {
         open={createOpen}
         onClose={() => (saving ? null : setCreateOpen(false))}
         title="Create shipping batch"
-        description="Set the route, schedule, collection point and capacity. You will add products on the next screen."
+        description="Set the route, schedule and capacity. You will add products on the next screen."
         size="lg"
         footer={
           <div className="flex justify-end gap-2">
@@ -374,25 +354,6 @@ export default function Batches() {
               error={errors.destination}
               placeholder="e.g. Abuja, FCT - Abuja"
             />
-            <Select
-              label="Collection location"
-              required
-              value={values.collectionLocation}
-              onChange={update('collectionLocation')}
-              error={errors.collectionLocation}
-              containerClassName="sm:col-span-2"
-              hint="Choose from the collection points configured in Settings."
-            >
-              <option value="">Select a collection location</option>
-              {locations.map((location) => (
-                <option key={location.id ?? location.name} value={location.name}>
-                  {location.name} — {location.city}, {location.state}
-                </option>
-              ))}
-              {values.collectionLocation && !locations.some((location) => location.name === values.collectionLocation) && (
-                <option value={values.collectionLocation}>{values.collectionLocation}</option>
-              )}
-            </Select>
             <Input
               label="Maximum capacity (units)"
               type="number"
@@ -413,18 +374,8 @@ export default function Batches() {
               placeholder="Internal notes for the operations team"
             />
           </div>
-          <Textarea
-            label="Collection instructions for customers"
-            optional
-            rows={3}
-            value={values.collectionInstructions}
-            onChange={update('collectionInstructions')}
-            error={errors.collectionInstructions}
-            placeholder="e.g. Bring your order number and a valid ID. Pickup window 9am–5pm, Monday to Saturday."
-            hint="Shown to customers once the batch is marked ready for pickup, and included in their notification."
-          />
           <p className="text-caption text-muted">
-            Batches move through: preparing → ready for shipment → shipped → arrived → ready for pickup → completed.
+            Batches move through: preparing, ready for shipment, shipped, arrived, delivered.
           </p>
         </form>
       </Modal>

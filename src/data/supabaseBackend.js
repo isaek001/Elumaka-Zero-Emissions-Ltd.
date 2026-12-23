@@ -2,7 +2,7 @@
  * Supabase production backend.
  *
  * Reads use PostgREST with Row Level Security applied to the signed-in user.
- * Every workflow that touches money, stock, shipping batches or collections is
+ * Every workflow that touches money, stock, shipping batches or deliveries is
  * executed through a database function or Edge Function so the rules cannot be
  * bypassed from the browser.
  */
@@ -11,6 +11,20 @@ import { prepareImageFile } from '../lib/imageUpload'
 
 function fail(error) {
   throw new Error(errorMessage(error))
+}
+
+function batchStage(status) {
+  if (status === 'completed') return 'delivered'
+  if (status === 'arrived') return 'arrived'
+  if (status === 'shipped') return 'shipped'
+  return 'assigned'
+}
+
+// PostgREST returns embedded to-one relationships (such as a user's single
+// role row) as an object, while to-many relationships come back as arrays.
+function roleCodes(roles) {
+  const rows = Array.isArray(roles) ? roles : roles ? [roles] : []
+  return rows.map((row) => (typeof row === 'string' ? row : row?.role)).filter(Boolean)
 }
 
 const PRODUCT_SELECT = `
@@ -71,14 +85,9 @@ function mapOrder(row) {
   const items = (row.items ?? []).map((item) => {
     const batchItems = item.batch_items ?? []
     const assigned = batchItems.reduce((sum, bi) => sum + (bi.quantity ?? 0), 0)
-    const collected = batchItems.reduce(
-      (sum, bi) => sum + (bi.collected_quantity ?? 0),
-      0,
-    )
     return {
       ...item,
       batch_quantity: assigned,
-      collected_quantity: collected,
       batches: batchItems,
     }
   })
@@ -601,11 +610,10 @@ export const supabaseBackend = {
           customer_name: payload.customerName,
           customer_email: payload.customerEmail,
           customer_phone: payload.customerPhone,
-          fulfilment_method: payload.fulfilmentMethod,
+          fulfilment_method: 'delivery',
           delivery_address: payload.address || null,
           state: payload.state,
           city: payload.city,
-          collection_location: payload.collectionLocation || null,
           delivery_notes: payload.notes || null,
           coupon_code: payload.couponCode || null,
         },
@@ -660,9 +668,8 @@ export const supabaseBackend = {
         totalOrders: orders.length,
         pendingOrders: orders.filter((o) => o.approval_status === 'pending' && o.payment_status === 'paid').length,
         approvedOrders: orders.filter((o) => o.approval_status === 'approved').length,
-        shippedItems: purchases.filter((p) => ['shipped', 'arrived', 'ready_for_pickup'].includes(p.stage)).length,
-        readyForPickup: purchases.filter((p) => p.stage === 'ready_for_pickup').length,
-        completedPurchases: purchases.filter((p) => p.stage === 'collected').length,
+        shippedItems: purchases.filter((p) => ['shipped', 'arrived'].includes(p.stage)).length,
+        completedPurchases: purchases.filter((p) => p.stage === 'delivered').length,
         unpaidOrders: orders.filter((o) => o.payment_status === 'pending').length,
         itemCount: items.length,
       }
@@ -674,7 +681,7 @@ export const supabaseBackend = {
       const { data, error } = await supabase
         .from('order_items')
         .select(
-          '*, order:orders!inner(id,order_number,user_id,placed_at,created_at,payment_status,approval_status,approved_at), batch_items:shipping_batch_items(*, collections:collection_records(collected_at), batch:shipping_batches(id,batch_number,status,collection_location,collection_instructions,shipped_at,actual_arrival_date,ready_for_pickup_at))',
+          '*, order:orders!inner(id,order_number,user_id,placed_at,created_at,payment_status,approval_status,approved_at), batch_items:shipping_batch_items(*, batch:shipping_batches(id,batch_number,status,destination,shipped_at,actual_arrival_date,completed_at))',
         )
         .eq('order.user_id', session.user.id)
         .order('created_at', { ascending: false })
@@ -687,31 +694,22 @@ export const supabaseBackend = {
             id: bi.batch.id,
             batch_number: bi.batch.batch_number,
             status: bi.batch.status,
-            collection_location: bi.batch.collection_location,
-            collection_instructions: bi.batch.collection_instructions,
+            stage: batchStage(bi.batch.status),
+            destination: bi.batch.destination,
             shipped_at: bi.batch.shipped_at,
             actual_arrival_date: bi.batch.actual_arrival_date,
-            ready_for_pickup_at: bi.batch.ready_for_pickup_at,
+            completed_at: bi.batch.completed_at,
             quantity: bi.quantity,
             assigned_at: bi.assigned_at,
           }))
           .sort((a, b) => new Date(a.assigned_at) - new Date(b.assigned_at))
         const statuses = batches.map((b) => b.status)
-        const collected = (item.batch_items ?? []).reduce(
-          (sum, bi) => sum + (bi.collected_quantity ?? 0),
-          0,
-        )
-        const collectedAt =
-          (item.batch_items ?? [])
-            .flatMap((bi) => bi.collections ?? [])
-            .map((record) => record.collected_at)
-            .filter(Boolean)
-            .sort()
-            .pop() ?? null
+        const deliveredQuantity = batches
+          .filter((b) => b.status === 'completed')
+          .reduce((sum, b) => sum + Number(b.quantity ?? 0), 0)
         let stage = 'placed'
         if (item.approval_status === 'rejected') stage = 'rejected'
-        else if (collected >= item.quantity) stage = 'collected'
-        else if (statuses.includes('ready_for_pickup')) stage = 'ready_for_pickup'
+        else if (deliveredQuantity >= Number(item.quantity ?? 0)) stage = 'delivered'
         else if (statuses.includes('arrived')) stage = 'arrived'
         else if (statuses.includes('shipped')) stage = 'shipped'
         else if (statuses.includes('preparing') || statuses.includes('ready_for_shipment')) stage = 'assigned'
@@ -737,23 +735,15 @@ export const supabaseBackend = {
             assigned: batches[0]?.assigned_at ?? null,
             shipped: batches.map((b) => b.shipped_at).filter(Boolean).sort()[0] ?? null,
             arrived: batches.map((b) => b.actual_arrival_date).filter(Boolean).sort()[0] ?? null,
-            ready_for_pickup: batches.map((b) => b.ready_for_pickup_at).filter(Boolean).sort()[0] ?? null,
-            collected: collectedAt,
+            delivered:
+              stage === 'delivered'
+                ? batches.map((b) => b.completed_at).filter(Boolean).sort().pop() ?? null
+                : null,
           },
-          collected_quantity: collected,
-          remaining_quantity: Math.max(item.quantity - collected, 0),
+          delivered_quantity: deliveredQuantity,
+          remaining_quantity: Math.max(Number(item.quantity ?? 0) - deliveredQuantity, 0),
         }
       })
-    },
-
-    async readyForPickup() {
-      const purchases = await this.myPurchases()
-      return purchases
-        .filter((p) => p.stage === 'ready_for_pickup')
-        .map((p) => ({
-          ...p,
-          batch: p.batches.find((b) => b.status === 'ready_for_pickup') ?? p.batches[0],
-        }))
     },
 
     async listAdmin({ status = 'all', search = '', paymentStatus = 'all', page = 1, pageSize = 20 } = {}) {
@@ -931,7 +921,7 @@ export const supabaseBackend = {
         customer_name: bi.order_item?.order?.customer_name,
         customer_phone: bi.order_item?.order?.customer_phone,
         customer_email: bi.order_item?.order?.customer_email,
-        remaining_quantity: Math.max((bi.quantity ?? 0) - (bi.collected_quantity ?? 0), 0),
+        remaining_quantity: bi.quantity ?? 0,
       }))
       const assigned = items.reduce((sum, item) => sum + item.quantity, 0)
       return {
@@ -954,8 +944,6 @@ export const supabaseBackend = {
           expected_arrival_date: payload.expectedArrivalDate,
           origin: payload.origin,
           destination: payload.destination,
-          collection_location: payload.collectionLocation,
-          collection_instructions: payload.collectionInstructions || null,
           max_capacity: Number(payload.maxCapacity),
           notes: payload.notes || null,
           status: 'preparing',
@@ -975,8 +963,6 @@ export const supabaseBackend = {
           expected_arrival_date: patch.expectedArrivalDate,
           origin: patch.origin,
           destination: patch.destination,
-          collection_location: patch.collectionLocation,
-          collection_instructions: patch.collectionInstructions || null,
           max_capacity: Number(patch.maxCapacity),
           notes: patch.notes || null,
         })
@@ -1053,98 +1039,6 @@ export const supabaseBackend = {
       return this.get(id)
     },
 
-    async pickupQueue() {
-      const { data, error } = await supabase
-        .from('shipping_batch_items')
-        .select(
-          '*, batch:shipping_batches!inner(batch_number,status,collection_location,ready_for_pickup_at), order_item:order_items(*, order:orders(id,order_number,user_id,customer_name,customer_phone))',
-        )
-        .in('batch.status', ['arrived', 'ready_for_pickup'])
-      if (error) fail(error)
-      return (data ?? [])
-        .map((bi) => ({
-          id: bi.id,
-          batch_id: bi.batch_id,
-          batch_number: bi.batch.batch_number,
-          batch_status: bi.batch.status,
-          collection_location: bi.batch.collection_location,
-          ready_for_pickup_at: bi.batch.ready_for_pickup_at,
-          quantity: bi.quantity,
-          collected_quantity: bi.collected_quantity ?? 0,
-          remaining_quantity: Math.max((bi.quantity ?? 0) - (bi.collected_quantity ?? 0), 0),
-          product_id: bi.order_item?.product_id,
-          product_name: bi.order_item?.product_name,
-          product_image: bi.order_item?.product_image,
-          order_id: bi.order_item?.order?.id,
-          order_number: bi.order_item?.order?.order_number,
-          customer_id: bi.order_item?.order?.user_id,
-          customer_name: bi.order_item?.order?.customer_name,
-          customer_phone: bi.order_item?.order?.customer_phone,
-        }))
-        .filter((row) => row.remaining_quantity > 0)
-    },
-
-    async lookupForCollection(query) {
-      const term = String(query ?? '').replace(/[%_]/g, '').trim()
-      if (term.length < 2) return []
-      const { data, error } = await supabase.rpc('collection_lookup', { p_query: term })
-      if (error) fail(error)
-      return data ?? []
-    },
-  },
-
-  collections: {
-    async list({ search = '' } = {}) {
-      let query = supabase
-        .from('collection_records')
-        .select(
-          '*, batch:shipping_batches(batch_number), order_item:order_items(product_name, order:orders(order_number, customer_name))',
-        )
-        .order('collected_at', { ascending: false })
-        .limit(200)
-      if (search) query = query.or(`collected_by.ilike.%${search}%,collection_reference.ilike.%${search}%`)
-      const { data, error } = await query
-      if (error) fail(error)
-      return (data ?? []).map((row) => ({
-        ...row,
-        batch_number: row.batch?.batch_number,
-        product_name: row.order_item?.product_name,
-        order_number: row.order_item?.order?.order_number,
-        customer_name: row.order_item?.order?.customer_name,
-      }))
-    },
-
-    async record(payload) {
-      const { data, error } = await supabase.rpc('record_collection', {
-        p_batch_item_id: payload.batchItemId,
-        p_quantity: Number(payload.quantity),
-        p_collected_by: payload.collectedBy,
-        p_id_type: payload.idType || null,
-        p_id_number: payload.idNumber || null,
-        p_authorised_by: payload.authorisedBy,
-        p_notes: payload.notes || null,
-      })
-      if (error) fail(error)
-      return data
-    },
-
-    async myCollections() {
-      const session = await currentSession()
-      if (!session) throw new Error('Please sign in to continue.')
-      const { data, error } = await supabase
-        .from('collection_records')
-        .select('*, batch:shipping_batches(batch_number), order_item:order_items(product_name, order:orders(order_number, user_id))')
-        .order('collected_at', { ascending: false })
-      if (error) fail(error)
-      return (data ?? [])
-        .filter((row) => row.order_item?.order?.user_id === session.user.id)
-        .map((row) => ({
-          ...row,
-          batch_number: row.batch?.batch_number,
-          product_name: row.order_item?.product_name,
-          order_number: row.order_item?.order?.order_number,
-        }))
-    },
   },
 
   notifications: {
@@ -1247,7 +1141,7 @@ export const supabaseBackend = {
       if (error) fail(error)
       return (data ?? []).map((row) => ({
         ...row,
-        roles: (row.roles ?? []).map((r) => r.role),
+        roles: roleCodes(row.roles),
         order_count: row.orders?.[0]?.count ?? 0,
       }))
     },
@@ -1262,7 +1156,7 @@ export const supabaseBackend = {
       if (!data) return null
       return {
         ...data,
-        roles: (data.roles ?? []).map((r) => r.role),
+        roles: roleCodes(data.roles),
         orders: (data.orders ?? []).map(mapOrder),
         payments: (data.orders ?? []).flatMap((order) => order.payments ?? []),
       }
@@ -1446,6 +1340,7 @@ export const supabaseBackend = {
         title: payload.title,
         summary: payload.summary,
         description: payload.description,
+        image_url: payload.imageUrl || null,
         price_from: Number(payload.priceFrom ?? 0),
         is_active: payload.isActive ?? true,
       }

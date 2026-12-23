@@ -16,7 +16,7 @@ export function NotificationList({
   onMarkAllRead,
   marking = false,
   emptyTitle = 'No notifications yet',
-  emptyDescription = 'Order, payment, shipping and collection updates will appear here.',
+  emptyDescription = 'Order, payment and delivery updates will appear here.',
   showCustomer = false,
 }) {
   const resolveLink = useShopHref()

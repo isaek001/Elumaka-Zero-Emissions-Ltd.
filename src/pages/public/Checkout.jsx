@@ -5,12 +5,9 @@ import {
   CheckCircle,
   CreditCard,
   Info,
-  MapPin,
   ShieldCheck,
   ShoppingCart,
-  Storefront,
   Tag,
-  Truck,
   X,
 } from '@phosphor-icons/react'
 import { api } from '../../data'
@@ -19,7 +16,7 @@ import { useCart } from '../../context/CartContext'
 import { useSettings } from '../../context/SettingsContext'
 import { useToast } from '../../context/ToastContext'
 import { checkoutSchema, validate } from '../../lib/schemas'
-import { FULFILMENT_METHODS, NIGERIAN_STATES, PAYMENT_PROVIDERS } from '../../lib/constants'
+import { NIGERIAN_STATES, PAYMENT_PROVIDERS } from '../../lib/constants'
 import { cn, formatNaira } from '../../lib/utils'
 import { useShopBase } from '../../hooks/useShopBase'
 import { ProductImage } from '../../components/commerce/Primitives'
@@ -39,11 +36,10 @@ export default function Checkout() {
     customerName: '',
     customerEmail: '',
     customerPhone: '',
-    fulfilmentMethod: 'pickup',
+    fulfilmentMethod: 'delivery',
     state: '',
     city: '',
     address: '',
-    collectionLocation: '',
     notes: '',
     paymentProvider: 'paystack',
     couponCode: '',
@@ -77,11 +73,8 @@ export default function Checkout() {
     setErrors((current) => ({ ...current, [key]: undefined }))
   }
 
-  const locations = settings.collection_locations ?? []
   const deliveryFee =
-    values.fulfilmentMethod === 'delivery' && subtotal < (settings.free_delivery_threshold ?? 0)
-      ? Number(settings.delivery_fee ?? 0)
-      : 0
+    subtotal < (settings.free_delivery_threshold ?? 0) ? Number(settings.delivery_fee ?? 0) : 0
 
   const discount = useMemo(() => {
     if (!coupon) return 0
@@ -210,7 +203,7 @@ export default function Checkout() {
         Checkout
       </h1>
       <p className="mt-2 text-small text-body">
-        Confirm your delivery or collection details and choose how you want to pay.
+        Confirm your delivery details and choose how you want to pay.
       </p>
 
       <form onSubmit={submit} noValidate className="mt-5 grid items-start gap-5 lg:grid-cols-[1.45fr_1fr]">
@@ -269,43 +262,11 @@ export default function Checkout() {
                 2
               </span>
               <h2 className="font-display text-[19px] font-semibold tracking-[-0.025em] text-ink">
-                Delivery or collection
+                Delivery details
               </h2>
             </div>
 
-            <div className="grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Fulfilment method">
-              {FULFILMENT_METHODS.map((method) => {
-                const active = values.fulfilmentMethod === method.id
-                const Icon = method.id === 'pickup' ? Storefront : Truck
-                return (
-                  <button
-                    key={method.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => {
-                      update('fulfilmentMethod')({ target: { value: method.id } })
-                    }}
-                    className={cn(
-                      'flex items-start gap-2.5 rounded-card border p-3 text-left transition-colors',
-                      active ? 'border-brand bg-mint' : 'border-line bg-white hover:border-brand/40',
-                    )}
-                  >
-                    <Icon size={19} weight={active ? 'fill' : 'regular'} className="mt-0.5 shrink-0 text-brand-dark" />
-                    <span>
-                      <span className="block text-small font-semibold text-ink">{method.label}</span>
-                      <span className="mt-0.5 block text-caption text-body">
-                        {method.id === 'pickup'
-                          ? 'Collect at one of our collection points when your batch is ready.'
-                          : 'Delivered to your address. Delivery fee is shown in the summary.'}
-                      </span>
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Select label="State" required value={values.state} onChange={update('state')} error={errors.state}>
                 <option value="">Select your state</option>
                 {NIGERIAN_STATES.map((state) => (
@@ -325,45 +286,19 @@ export default function Checkout() {
               />
             </div>
 
-            {values.fulfilmentMethod === 'delivery' ? (
-              <div className="mt-4">
-                <Textarea
-                  label="Delivery address"
-                  required
-                  rows={3}
-                  value={values.address}
-                  onChange={update('address')}
-                  error={errors.address}
-                  autoComplete="street-address"
-                  placeholder="House number, street, area, landmark"
-                />
-              </div>
-            ) : (
-              <div className="mt-4">
-                <label className="field-label" htmlFor="collectionLocation">
-                  Collection location<span className="ml-0.5 text-danger">*</span>
-                </label>
-                <select
-                  id="collectionLocation"
-                  value={values.collectionLocation}
-                  onChange={update('collectionLocation')}
-                  aria-invalid={Boolean(errors.collectionLocation)}
-                  className={cn('field', errors.collectionLocation && 'field-error')}
-                >
-                  <option value="">Choose a collection location</option>
-                  {locations.map((location) => (
-                    <option key={location.id ?? location.name} value={location.name}>
-                      {location.name} — {location.city}, {location.state}
-                    </option>
-                  ))}
-                </select>
-                {errors.collectionLocation && <p className="field-message">{errors.collectionLocation}</p>}
-                <p className="field-hint">
-                  <MapPin size={12} className="mr-1 inline" aria-hidden="true" />
-                  The exact address and pickup instructions are confirmed in your notification before you travel.
-                </p>
-              </div>
-            )}
+            <div className="mt-4">
+              <Textarea
+                label="Delivery address"
+                required
+                rows={3}
+                value={values.address}
+                onChange={update('address')}
+                error={errors.address}
+                autoComplete="street-address"
+                placeholder="House number, street, area, landmark"
+                hint="Orders are delivered to this address. Our team may call to confirm delivery details."
+              />
+            </div>
 
             <div className="mt-4">
               <Textarea
@@ -511,9 +446,7 @@ export default function Checkout() {
               <div className="flex justify-between gap-2">
                 <dt className="text-body">Delivery</dt>
                 <dd className="text-ink">
-                  {values.fulfilmentMethod === 'pickup' ? (
-                    <span className="font-medium text-success">Collection — free</span>
-                  ) : deliveryFee === 0 ? (
+                  {deliveryFee === 0 ? (
                     <span className="font-medium text-success">Free</span>
                   ) : (
                     <span className="font-medium tnum">{formatNaira(deliveryFee)}</span>

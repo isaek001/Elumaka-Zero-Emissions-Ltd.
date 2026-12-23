@@ -7,7 +7,7 @@ import { Spinner } from '../ui/States'
 const HIGHLIGHTS = [
   { icon: ShieldCheck, text: 'Payments verified on our backend before orders are confirmed.' },
   { icon: Truck, text: 'Batch-level shipping with partial shipment tracking.' },
-  { icon: CheckCircle, text: 'Collection records for every unit you collect.' },
+  { icon: CheckCircle, text: 'Delivery updates at every stage of your order.' },
 ]
 
 /**
@@ -46,7 +46,7 @@ export function AuthLayout({ title, description, children, footer }) {
             </h2>
             <p className="mt-5 max-w-md text-[14.5px] leading-relaxed text-cream/75">
               Browse verified panels, inverters and batteries, pay securely, and follow every unit from approval to
-              collection.
+              delivery.
             </p>
 
             <ul className="mt-8 space-y-3 border-t border-cream/15 pt-7">
@@ -126,7 +126,7 @@ export function RequireAuth({ children }) {
 }
 
 export function RequireAdmin({ children }) {
-  const { isAuthenticated, isAdmin, isStaff, loading } = useAuth()
+  const { isAuthenticated, isAdmin, loading } = useAuth()
   const location = useLocation()
 
   if (loading) {
@@ -140,33 +140,6 @@ export function RequireAdmin({ children }) {
     return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   }
   if (!isAdmin) {
-    if (isStaff) {
-      return (
-        <div className="page-container py-16 text-center">
-          <h1 className="font-display text-[28px] font-semibold tracking-[-0.03em] text-ink">
-            Administrator access required
-          </h1>
-          <p className="mx-auto mt-2 max-w-md text-small text-body">
-            This section is limited to administrators. As a collection officer you can work from the pickup and
-            collection desk.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <Link
-              to="/admin/pickup"
-              className="inline-flex h-11 items-center rounded-btn bg-brand px-5 text-small font-semibold text-cream hover:bg-brand-dark"
-            >
-              Open the pickup desk
-            </Link>
-            <Link
-              to="/account"
-              className="inline-flex h-11 items-center rounded-btn border border-line bg-white px-5 text-small font-semibold text-ink hover:border-ink"
-            >
-              Return to my account
-            </Link>
-          </div>
-        </div>
-      )
-    }
     return (
       <div className="page-container py-16 text-center">
         <h1 className="font-display text-[28px] font-semibold tracking-[-0.03em] text-ink">
@@ -175,40 +148,6 @@ export function RequireAdmin({ children }) {
         <p className="mx-auto mt-2 max-w-md text-small text-body">
           Your account does not have permission to view the administration area. If you believe this is an error,
           contact the platform administrator.
-        </p>
-        <Link
-          to="/account"
-          className="mt-5 inline-flex h-11 items-center rounded-btn bg-brand px-5 text-small font-semibold text-cream hover:bg-brand-dark"
-        >
-          Return to my account
-        </Link>
-      </div>
-    )
-  }
-  return children ?? <Outlet />
-}
-
-export function RequireStaff({ children }) {
-  const { isAuthenticated, isStaff, loading } = useAuth()
-  const location = useLocation()
-  if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Spinner size={28} />
-      </div>
-    )
-  }
-  if (!isAuthenticated) {
-    return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
-  }
-  if (!isStaff) {
-    return (
-      <div className="page-container py-16 text-center">
-        <h1 className="font-display text-[28px] font-semibold tracking-[-0.03em] text-ink">
-          Authorised staff access required
-        </h1>
-        <p className="mx-auto mt-2 max-w-md text-small text-body">
-          Collection operations are limited to administrators and collection officers.
         </p>
         <Link
           to="/account"

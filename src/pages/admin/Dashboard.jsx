@@ -86,7 +86,7 @@ export default function Dashboard() {
     <div>
       <PageHeader
         title="Dashboard"
-        description="Live operational picture built from real orders, payments, inventory, shipping batches and collections."
+        description="Live operational picture built from real orders, payments, inventory, shipping batches and deliveries."
         actions={
           <>
             <Button to="/admin/reports" variant="secondary" icon={ChartBar}>
@@ -160,12 +160,12 @@ export default function Dashboard() {
               to="/admin/batches"
             />
             <StatCard
-              label="Ready for pickup"
-              value={formatNumber(m.readyBatches)}
-              icon="MapPin"
+              label="Delivered batches"
+              value={formatNumber(m.deliveredBatches ?? 0)}
+              icon="Package"
               tone="success"
-              hint={`${formatNumber(m.awaitingCollection)} unit(s) awaiting collection`}
-              to="/admin/pickup"
+              hint={`${formatNumber(m.deliveredUnits ?? 0)} unit(s) delivered`}
+              to="/admin/batches"
             />
             <StatCard
               label="Stock alerts"
@@ -176,12 +176,12 @@ export default function Dashboard() {
               to="/admin/inventory"
             />
             <StatCard
-              label="Units collected"
-              value={formatNumber(m.collected)}
+              label="Active products"
+              value={formatNumber(m.products)}
               icon="Package"
-              tone="success"
-              hint={`${formatNumber(m.products)} active products · ${formatNumber(m.batches)} total batches`}
-              to="/admin/collections"
+              tone="brand"
+              hint={`${formatNumber(m.batches)} total batch(es)`}
+              to="/admin/products"
             />
           </MetricGrid>
 
@@ -385,9 +385,6 @@ export default function Dashboard() {
                 <Button to="/admin/batches" size="sm" variant="secondary" iconRight={ArrowRight}>
                   All batches
                 </Button>
-                <Button to="/admin/pickup" size="sm" variant="ghost" icon={Truck}>
-                  Pickup queue
-                </Button>
               </div>
             </Panel>
           </div>
@@ -431,10 +428,10 @@ export default function Dashboard() {
                     tone: 'info',
                   },
                   {
-                    to: '/admin/pickup',
+                    to: '/admin/batches',
                     icon: Package,
-                    label: 'Units awaiting collection',
-                    count: m.awaitingCollection,
+                    label: 'Arrived batches awaiting delivery',
+                    count: m.arrivedBatches,
                     tone: 'brand',
                   },
                   {

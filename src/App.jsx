@@ -7,7 +7,7 @@ import { WishlistProvider } from './context/WishlistContext'
 import { StoreLayout } from './components/layout/StoreLayout'
 import { CustomerLayout } from './components/layout/CustomerLayout'
 import { AdminLayout } from './components/layout/AdminLayout'
-import { RequireAdmin, RequireAuth, RequireStaff } from './components/layout/AuthLayout'
+import { RequireAdmin, RequireAuth } from './components/layout/AuthLayout'
 
 import Home from './pages/public/Home'
 import Shop from './pages/public/Shop'
@@ -36,7 +36,6 @@ import Purchases from './pages/customer/Purchases'
 import Wishlist from './pages/customer/Wishlist'
 import Payments from './pages/customer/Payments'
 import Shipping from './pages/customer/Shipping'
-import Pickup from './pages/customer/Pickup'
 import Notifications from './pages/customer/Notifications'
 import Support from './pages/customer/Support'
 
@@ -53,9 +52,6 @@ import AdminOrderDetail from './pages/admin/OrderDetail'
 import AdminPayments from './pages/admin/Payments'
 import Batches from './pages/admin/Batches'
 import BatchDetail from './pages/admin/BatchDetail'
-import AdminPickup from './pages/admin/Pickup'
-import Collections from './pages/admin/Collections'
-import CollectionVerify from './pages/admin/CollectionVerify'
 import Reviews from './pages/admin/Reviews'
 import AdminNotifications from './pages/admin/Notifications'
 import AdminServices from './pages/admin/Services'
@@ -120,22 +116,8 @@ export default function App() {
                     <Route path="wishlist" element={<Wishlist />} />
                     <Route path="payments" element={<Payments />} />
                     <Route path="shipping" element={<Shipping />} />
-                    <Route path="pickup" element={<Pickup />} />
                     <Route path="notifications" element={<Notifications />} />
                     <Route path="support" element={<Support />} />
-                  </Route>
-
-                  {/* Pickup and collection desk: administrators and collection officers */}
-                  <Route
-                    element={
-                      <RequireStaff>
-                        <AdminLayout />
-                      </RequireStaff>
-                    }
-                  >
-                    <Route path="admin/pickup" element={<AdminPickup />} />
-                    <Route path="admin/collections" element={<Collections />} />
-                    <Route path="admin/collections/verify" element={<CollectionVerify />} />
                   </Route>
 
                   <Route

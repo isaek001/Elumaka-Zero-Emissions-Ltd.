@@ -16,7 +16,7 @@ The interface must communicate trust, product quality, affordability, clarity, a
 1. **Commerce first:** Customers should quickly find a product, understand its specifications and price, and add it to their cart.
 2. **Clear hierarchy:** Search, categories, prices, availability, and purchase actions must be easy to locate.
 3. **Product-led presentation:** Use clear, accurate product photography and readable product information.
-4. **Trust through transparency:** Display genuine prices, stock availability, warranty information, delivery or collection details, and verified reviews where available.
+4. **Trust through transparency:** Display genuine stock availability, warranty information, clear delivery details, and verified reviews where available; keep storefront prices hidden while preserving accurate cart, checkout and order totals.
 5. **Consistent brand identity:** Use white and green as the dominant visual language.
 6. **Responsive by default:** Shopping, checkout, order tracking, and administrative workflows must work on mobile, tablet, and desktop.
 7. **Operational clarity:** Admin interfaces should prioritise data readability, status visibility, efficient actions, and safe confirmation of important operations.
@@ -183,7 +183,7 @@ Group links logically:
 - Overview
 - My Orders
 - My Purchases
-- Ready for Pickup
+- Shipping & Tracking
 - Wishlist
 - Payments
 - Notifications
@@ -198,7 +198,7 @@ Group administrative links into:
 - Overview
 - Catalogue: Products, Categories, Inventory
 - Commerce: Orders, Payments, Customers
-- Logistics: Shipping Batches, Ready for Pickup, Collection Records
+- Logistics: Shipping Batches, Delivery Tracking
 - Engagement: Reviews, Notifications, Services
 - Insights: Reports, Activity Logs
 - Configuration: Settings
@@ -233,13 +233,12 @@ Each card should support:
 - Product image with a consistent aspect ratio.
 - Product name.
 - Brand or model when available.
-- Current price in NGN.
-- Previous price when discounted.
-- Discount badge when applicable.
 - Stock availability.
 - Rating and review count only when real review data exists.
 - Wishlist action.
-- Add-to-cart action.
+- Link to the product detail page.
+
+Listed product cards do not carry a quick Add to Cart button; the Add to Cart action lives on the product detail purchase panel. Storefront prices remain hidden; cart, checkout and order totals stay functional.
 
 Use a white surface, subtle border, and 12px radius. Product images should sit on a clean neutral or white background where possible. Maintain consistent image sizing using `object-fit: contain` for isolated product photography.
 
@@ -247,11 +246,11 @@ On hover, use a restrained border or shadow change. Do not make the entire card 
 
 ### Price display
 
-- Display prices using Nigerian Naira formatting.
-- Make the current price prominent.
+- Format monetary totals using Nigerian Naira in the cart, checkout and order views.
+- Keep storefront product cards and product detail pages free of prices; totals still calculate from live catalogue prices in cart and checkout.
 - Show previous prices with strikethrough only when a genuine discount exists.
 - Never invent discounts or discount percentages.
-- Clearly distinguish product price from delivery charges and other fees.
+- Clearly distinguish product price from delivery charges and other fees in cart and checkout.
 
 ### Product detail layout
 
@@ -264,12 +263,11 @@ On mobile, stack the gallery and product information vertically.
 The purchase panel should clearly show:
 - Product name.
 - Brand and model.
-- Price.
 - Availability.
 - Quantity selector.
 - Add-to-cart action.
 - Warranty.
-- Delivery or collection information when configured.
+- Delivery information (nationwide delivery to the address entered at checkout).
 
 Present technical specifications in a structured table or grouped specification list. Do not bury important electrical ratings in long paragraphs.
 
@@ -294,7 +292,7 @@ Destructive:
 - Use Error Red for delete, reject, or other destructive actions.
 - Require confirmation for irreversible actions.
 
-Button labels should describe the action: “Add to Cart”, “Continue to Checkout”, “Approve Order”, “Ship Batch”, and “Confirm Collection”.
+Button labels should describe the action: “Add to Cart”, “Continue to Checkout”, “Approve Order”, “Ship Batch”, and “Mark Delivered”.
 
 ### Badges and status chips
 
@@ -307,7 +305,7 @@ Suggested semantic mapping:
 - Informational / in transit: pale blue surface with dark blue text.
 - Neutral / draft: light gray surface with graphite text.
 
-Use the same status colours consistently across orders, payments, batches, and collection records. Never rely on colour alone; always include a readable status label.
+Use the same status colours consistently across orders, payments, batches, and deliveries. Never rely on colour alone; always include a readable status label.
 
 ### Forms and inputs
 
@@ -337,7 +335,7 @@ Admin tables should prioritise scanning and data accuracy.
 
 Use dialogs for confirmations and short focused tasks. Use drawers for filters or secondary workflows where appropriate.
 
-High-impact actions such as payment refunds, order rejection, batch shipment, and collection confirmation must show a clear confirmation step.
+High-impact actions such as payment refunds, order rejection, batch shipment, and marking a batch delivered must show a clear confirmation step.
 
 ## 8. Homepage Composition
 
@@ -410,7 +408,7 @@ Use compact summary cards for:
 - Total orders.
 - Pending orders.
 - Shipped items.
-- Ready for pickup.
+- Delivered items.
 - Completed purchases.
 
 ### Order list
@@ -432,25 +430,24 @@ Show a clear chronological progress tracker for each order-item quantity:
 2. Purchase Approved
 3. Assigned to Shipping Batch
 4. Shipped
-5. Arrived at Collection Location
-6. Ready for Pickup
-7. Collected
+5. Arrived at Destination
+6. Delivered
 
 Display the timestamp for completed steps when available. Clearly distinguish the current step from future steps.
 
-### Ready for Pickup
+### Delivery tracking
 
 Use a prominent but restrained information card showing:
 - Product image and name.
-- Quantity ready for collection.
+- Quantity assigned to the batch.
 - Order number.
 - Batch number.
-- Collection location.
-- Collection instructions.
-- Ready date.
+- Delivery destination.
+- Delivery updates.
+- Delivered date when completed.
 - Current status.
 
-Never imply that a product is ready for pickup until the backend status confirms it.
+Never imply that a product has arrived or been delivered until the backend batch status confirms it.
 
 ## 11. Shipping and Batch Management UI
 
@@ -487,31 +484,19 @@ Use consistent status labels:
 - Ready for Shipment
 - Shipped
 - Arrived
-- Ready for Pickup
-- Completed
+- Delivered
 
 ### High-impact batch actions
 
 Use clearly labelled actions:
-- Mark Ready for Shipment
+- Ready for Shipment
 - Ship Batch
-- Mark Batch as Arrived
-- Mark Batch as Ready for Pickup
-- Complete Batch
+- Confirm Arrival
+- Mark Delivered
 
 Before a status-changing action, show a confirmation dialog with the batch number and the effect of the action.
 
 The interface must make it clear which customers and quantities are affected. Do not imply that every item in a customer's order is included when only part of that order is assigned to a batch.
-
-### Collection interface
-
-Design for fast, accurate staff use:
-- Search by order number, customer, or phone.
-- Display the relevant order item and batch.
-- Show quantity assigned and quantity already collected.
-- Allow authorised staff to record the quantity collected.
-- Confirm before saving.
-- Display a clear success result and collection reference.
 
 ## 12. Admin Dashboard Visualisation
 
@@ -656,7 +641,7 @@ Never allow horizontal overflow across the page.
 - Do not use pill-shaped controls for every input and button.
 - Do not overuse gradients, glassmorphism, or heavy shadows.
 - Do not invent ratings, reviews, product specifications, prices, discounts, or stock.
-- Do not hide important delivery, collection, or warranty information.
+- Do not hide important delivery or warranty information.
 - Do not make the admin dashboard look like the customer storefront.
 - Do not use Lucide React or another icon library; use Phosphor Icons only.
 
@@ -786,7 +771,7 @@ Use the same token names and values across:
 - Customer dashboard.
 - Admin dashboard.
 - Checkout.
-- Shipping and collection workflows.
+- Shipping and delivery workflows.
 
 Do not create separate, conflicting colour palettes for individual pages.
 
@@ -811,8 +796,8 @@ Before implementing the interface:
 
 The finished product should feel like a polished Nigerian solar-energy e-commerce business: easy to shop, easy to trust, and easy to operate.
 
-A customer should immediately understand how to search for a solar panel, compare an inverter, check a battery's specifications, add products to a cart, pay securely, and track a purchase through shipping and collection.
+A customer should immediately understand how to search for a solar panel, compare an inverter, check a battery's specifications, add products to a cart, pay securely, and track a purchase through shipping and delivery.
 
-An administrator should be able to manage products, inventory, customers, orders, payments, shipping batches, and collections through a consistent and efficient dashboard.
+An administrator should be able to manage products, inventory, customers, orders, payments, shipping batches, and deliveries through a consistent and efficient dashboard.
 
 The visual system must support the actual business workflows—not compete with them.

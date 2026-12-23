@@ -15,7 +15,6 @@ const TABS = [
   { id: 'awaiting_approval', label: 'Awaiting approval' },
   { id: 'processing', label: 'Processing' },
   { id: 'in_transit', label: 'In transit' },
-  { id: 'ready_for_pickup', label: 'Ready for pickup' },
   { id: 'completed', label: 'Completed' },
   { id: 'cancelled', label: 'Rejected / cancelled' },
 ]
@@ -30,8 +29,6 @@ function matchesTab(order, tab) {
       return order.approval_status === 'approved' && ['processing', 'placed'].includes(order.order_status)
     case 'in_transit':
       return order.order_status === 'in_transit'
-    case 'ready_for_pickup':
-      return order.order_status === 'ready_for_pickup'
     case 'completed':
       return order.order_status === 'completed'
     case 'cancelled':

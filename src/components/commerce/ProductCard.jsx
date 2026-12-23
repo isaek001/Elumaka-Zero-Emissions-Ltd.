@@ -1,15 +1,13 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Heart, ShoppingCart, CircleNotch, ArrowUpRight } from '@phosphor-icons/react'
+import { Heart, CircleNotch, ArrowUpRight } from '@phosphor-icons/react'
 import { cn, discountPercent } from '../../lib/utils'
 import { useShopBase } from '../../hooks/useShopBase'
 import { ProductImage, PriceTag, RatingStars } from './Primitives'
-import { useAddToCart } from '../../hooks/useAddToCart'
 import { useWishlist } from '../../context/WishlistContext'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 
 export function ProductCard({ product, className, compact = false, showPrice = true, style }) {
-  const { addToCart, pendingId } = useAddToCart()
   const { idSet, toggle, pendingId: wishPending } = useWishlist()
   const { isAuthenticated } = useAuth()
   const toast = useToast()
@@ -22,7 +20,6 @@ export function ProductCard({ product, className, compact = false, showPrice = t
   const outOfStock = Number(product.stock_quantity) <= 0
   const wished = idSet.has(product.id)
   const image = product.images?.[0]?.url
-  const adding = pendingId === product.id
 
   const onWishlist = async (event) => {
     event.preventDefault()
@@ -38,12 +35,6 @@ export function ProductCard({ product, className, compact = false, showPrice = t
     } catch {
       toast.error('Could not update your wishlist. Please try again.')
     }
-  }
-
-  const onAdd = async (event) => {
-    event.preventDefault()
-    event.stopPropagation()
-    await addToCart(product, 1)
   }
 
   return (
@@ -159,25 +150,6 @@ export function ProductCard({ product, className, compact = false, showPrice = t
                 : 'In stock'}
           </p>
 
-          <button
-            type="button"
-            onClick={onAdd}
-            disabled={outOfStock || adding}
-            className={cn(
-              'mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-btn border text-[12.5px] font-semibold tracking-[0.01em]',
-              'transition duration-200 active:scale-[0.98]',
-              outOfStock
-                ? 'cursor-not-allowed border-line bg-paper text-muted'
-                : 'border-ink/35 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-cream active:bg-brand-deep',
-            )}
-          >
-            {adding ? (
-              <CircleNotch size={15} className="animate-spin" />
-            ) : (
-              <ShoppingCart size={15} weight="bold" />
-            )}
-            {outOfStock ? 'Unavailable' : adding ? 'Adding…' : 'Add to Cart'}
-          </button>
         </div>
       </div>
     </article>

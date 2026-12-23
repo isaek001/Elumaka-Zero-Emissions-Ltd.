@@ -37,7 +37,7 @@ export default function Notifications() {
     <div>
       <PageHeader
         title="Notifications"
-        description="Order, payment, approval, shipping and collection updates are recorded here."
+        description="Order, payment, approval, shipping and delivery updates are recorded here."
         actions={
           unread > 0 ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-3 py-1 text-caption font-semibold text-brand-dark">

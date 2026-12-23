@@ -90,7 +90,7 @@ export default function Profile() {
 
   return (
     <div>
-      <PageHeader title="My profile" description="Keep your contact details up to date so orders and collections go smoothly." />
+      <PageHeader title="My profile" description="Keep your contact details up to date so orders and deliveries go smoothly." />
 
       <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
         <form onSubmit={submitProfile} noValidate className="rounded-card border border-line bg-white p-4 md:p-5">

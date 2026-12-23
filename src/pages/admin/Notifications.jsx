@@ -32,7 +32,7 @@ export default function Notifications() {
     <div>
       <PageHeader
         title="Notifications"
-        description="Every notification sent to customers for order, payment, approval, shipping and collection events. Generated automatically by the workflow."
+        description="Every notification sent to customers for order, payment, approval, shipping and delivery events. Generated automatically by the workflow."
         actions={
           <Button variant="secondary" icon={Bell} onClick={reload} loading={loading}>
             Refresh
@@ -113,7 +113,7 @@ export default function Notifications() {
             emptyDescription={
               search || type !== 'all'
                 ? 'Try a different notification type or search term.'
-                : 'Customers receive notifications when they place orders, when payments are confirmed, and at each shipping and collection milestone.'
+                : 'Customers receive notifications when they place orders, when payments are confirmed, and at each shipping and delivery milestone.'
             }
           />
         </div>

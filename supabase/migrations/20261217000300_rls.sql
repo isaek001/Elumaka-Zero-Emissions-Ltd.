@@ -5,13 +5,10 @@
 -- Model
 --   * anon / authenticated read the public storefront (active products,
 --     categories, services, approved reviews, images, specs, site settings)
---     and may submit a service request.
 --   * Customers read and maintain their own cart, wishlist, profile and
---     notifications; they read their own orders, payments, batches and
---     collection records. All money / stock / shipping / collection state is
---     changed only through the SECURITY DEFINER RPCs (migration 2).
---   * Collection officers (staff) can read the batches, order items, orders
---     and collection records needed by the pickup and collection desk.
+--     notifications; they read their own orders, payments and batches. All
+--     money / stock / shipping state is changed only through the SECURITY
+--     DEFINER RPCs (migration 2).
 --   * Administrators manage the catalogue, customers, orders, batches,
 --     settings and reviews directly where the admin UI uses table writes, and
 --     through RPCs elsewhere.
@@ -51,7 +48,7 @@ begin
     'product_reviews', 'services', 'site_settings', 'service_requests', 'coupons',
     'carts', 'cart_items', 'wishlist_items', 'orders', 'order_items', 'order_status_history',
     'payments', 'shipping_batches', 'shipping_batch_items', 'batch_status_history',
-    'collection_records', 'notifications', 'login_activities', 'inventory_movements',
+    'notifications', 'login_activities', 'inventory_movements',
     'activity_logs'
   ]
   loop
@@ -345,7 +342,6 @@ create policy orders_select_access on public.orders
   using (
     user_id = auth.uid()
     or public.is_admin()
-    or public.staff_can_view_order(id)
   );
 
 drop policy if exists order_items_select_access on public.order_items;
@@ -354,7 +350,6 @@ create policy order_items_select_access on public.order_items
   using (
     public.user_owns_order(order_id)
     or public.is_admin()
-    or public.staff_can_view_order_item(id)
   );
 
 drop policy if exists order_status_history_select_access on public.order_status_history;
@@ -372,7 +367,7 @@ create policy payments_select_access on public.payments
   );
 
 -- ============================================================================
--- Shipping batches & collection desk
+-- Shipping batches
 -- ============================================================================
 drop policy if exists shipping_batches_select_access on public.shipping_batches;
 create policy shipping_batches_select_access on public.shipping_batches
@@ -380,7 +375,6 @@ create policy shipping_batches_select_access on public.shipping_batches
   using (
     public.is_admin()
     or public.user_owns_batch(id)
-    or public.staff_can_view_batch(id)
   );
 
 drop policy if exists shipping_batches_admin_insert on public.shipping_batches;
@@ -405,7 +399,6 @@ create policy shipping_batch_items_select_access on public.shipping_batch_items
   using (
     public.is_admin()
     or public.user_owns_batch(batch_id)
-    or public.staff_can_view_batch(batch_id)
   );
 
 drop policy if exists shipping_batch_items_admin_insert on public.shipping_batch_items;
@@ -430,19 +423,6 @@ create policy batch_status_history_select_access on public.batch_status_history
   using (
     public.is_admin()
     or public.user_owns_batch(batch_id)
-    or public.staff_can_view_batch(batch_id)
-  );
-
--- Collection records are visible to the customer who owns the order item, to
--- any staff member, and to administrators. They are written only by
--- record_collection().
-drop policy if exists collection_records_select_access on public.collection_records;
-create policy collection_records_select_access on public.collection_records
-  for select to authenticated
-  using (
-    public.is_admin()
-    or public.is_staff()
-    or public.user_owns_order_item(order_item_id)
   );
 
 -- ============================================================================

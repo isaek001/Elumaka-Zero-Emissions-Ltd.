@@ -19,7 +19,7 @@ import { Header } from './Header'
 const NAV_GROUPS = [
   {
     label: 'Shopping',
-    paths: ['/account/shop', '/account/orders', '/account/purchases', '/account/pickup', '/account/shipping', '/account/payments', '/account/wishlist'],
+    paths: ['/account/shop', '/account/orders', '/account/purchases', '/account/shipping', '/account/payments', '/account/wishlist'],
   },
   {
     label: 'Account',
@@ -57,8 +57,7 @@ function AccountTabBar() {
       active:
         path.startsWith('/account/orders') ||
         path.startsWith('/account/purchases') ||
-        path.startsWith('/account/shipping') ||
-        path.startsWith('/account/pickup'),
+        path.startsWith('/account/shipping'),
     },
     {
       to: '/account/cart',

@@ -7,7 +7,7 @@ const forceLocal = String(import.meta.env.VITE_FORCE_LOCAL_BACKEND ?? '').toLowe
 /**
  * The production backend is Supabase. When project credentials are absent the
  * application runs against a fully-featured local backend so the complete
- * workflow (catalogue → checkout → payment → approval → batch → collection)
+ * workflow (catalogue → checkout → payment → approval → batch → delivery)
  * can be exercised during development. The local backend is never used when
  * Supabase credentials are supplied.
  */

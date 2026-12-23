@@ -122,43 +122,7 @@ const REPORTS = [
       { key: 'expected_arrival', label: 'Expected arrival', format: 'date' },
     ],
   },
-  {
-    id: 'pickup',
-    label: 'Pickup queue',
-    description: 'Units on arrived or ready batches that are still waiting to be collected.',
-    dated: false,
-    totalKey: 'quantity',
-    totalLabel: 'Units awaiting collection',
-    totalFormat: 'number',
-    columns: [
-      { key: 'order_number', label: 'Order' },
-      { key: 'customer', label: 'Customer' },
-      { key: 'phone', label: 'Phone' },
-      { key: 'product', label: 'Product' },
-      { key: 'quantity', label: 'Qty remaining', format: 'number' },
-      { key: 'batch', label: 'Batch' },
-      { key: 'location', label: 'Collection location' },
-    ],
-  },
-  {
-    id: 'collections',
-    label: 'Collections',
-    description: 'Recorded handovers with collector, authoriser, batch and quantity.',
-    dated: false,
-    totalKey: 'quantity',
-    totalLabel: 'Units collected',
-    totalFormat: 'number',
-    columns: [
-      { key: 'reference', label: 'Collection reference' },
-      { key: 'order_number', label: 'Order' },
-      { key: 'customer', label: 'Customer' },
-      { key: 'product', label: 'Product' },
-      { key: 'quantity', label: 'Qty', format: 'number' },
-      { key: 'collected_by', label: 'Collected by' },
-      { key: 'authorised_by', label: 'Authorised by' },
-      { key: 'date', label: 'Collected at', format: 'datetime' },
-    ],
-  },
+
 ]
 
 function formatCell(value, format) {

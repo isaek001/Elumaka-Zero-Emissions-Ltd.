@@ -45,7 +45,7 @@ create table if not exists public.profiles (
 create table if not exists public.user_roles (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null unique references public.profiles (id) on delete cascade,
-  role text not null check (role in ('customer', 'admin', 'collection_officer')),
+  role text not null check (role in ('customer', 'admin')),
   created_at timestamptz not null default now()
 );
 create index if not exists user_roles_role_idx on public.user_roles (role);
@@ -249,6 +249,7 @@ create table if not exists public.services (
   title text not null,
   summary text,
   description text,
+  image_url text,
   price_from numeric(14, 2) not null default 0 check (price_from >= 0),
   is_active boolean not null default true,
   sort_order int not null default 0,
@@ -344,11 +345,10 @@ create table if not exists public.orders (
   customer_name text not null,
   customer_email text not null,
   customer_phone text not null,
-  fulfilment_method text not null check (fulfilment_method in ('pickup', 'delivery')),
+  fulfilment_method text not null default 'delivery' check (fulfilment_method = 'delivery'),
   delivery_address text,
   state text,
   city text,
-  collection_location text,
   delivery_notes text,
   subtotal numeric(14, 2) not null default 0 check (subtotal >= 0),
   discount_total numeric(14, 2) not null default 0 check (discount_total >= 0),
@@ -360,7 +360,7 @@ create table if not exists public.orders (
   approval_status text not null default 'pending'
     check (approval_status in ('pending', 'approved', 'partially_approved', 'rejected')),
   order_status text not null default 'pending_payment'
-    check (order_status in ('pending_payment', 'placed', 'processing', 'in_transit', 'ready_for_pickup', 'completed', 'cancelled', 'rejected')),
+    check (order_status in ('pending_payment', 'placed', 'processing', 'in_transit', 'completed', 'cancelled', 'rejected')),
   rejection_reason text,
   placed_at timestamptz not null default now(),
   approved_at timestamptz,
@@ -442,25 +442,22 @@ create index if not exists payments_user_idx on public.payments (user_id, create
 create index if not exists payments_status_idx on public.payments (status, created_at desc);
 
 -- ============================================================================
--- Shipping batches & collection desk
+-- Shipping batches
 -- ============================================================================
 create table if not exists public.shipping_batches (
   id uuid primary key default gen_random_uuid(),
   batch_number text unique,
   name text not null,
   status text not null default 'preparing'
-    check (status in ('preparing', 'ready_for_shipment', 'shipped', 'arrived', 'ready_for_pickup', 'completed')),
+    check (status in ('preparing', 'ready_for_shipment', 'shipped', 'arrived', 'completed')),
   shipping_date date,
   expected_arrival_date date,
   actual_arrival_date date,
   origin text,
   destination text,
-  collection_location text,
-  collection_instructions text,
   max_capacity int not null default 0 check (max_capacity >= 0),
   notes text,
   shipped_at timestamptz,
-  ready_for_pickup_at timestamptz,
   completed_at timestamptz,
   created_by uuid,
   created_at timestamptz not null default now(),
@@ -493,11 +490,9 @@ create table if not exists public.shipping_batch_items (
   batch_id uuid not null references public.shipping_batches (id) on delete cascade,
   order_item_id uuid not null references public.order_items (id) on delete cascade,
   quantity int not null check (quantity > 0),
-  collected_quantity int not null default 0 check (collected_quantity >= 0),
   assigned_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
-  unique (batch_id, order_item_id),
-  check (collected_quantity <= quantity)
+  unique (batch_id, order_item_id)
 );
 create index if not exists shipping_batch_items_batch_idx on public.shipping_batch_items (batch_id);
 create index if not exists shipping_batch_items_order_item_idx on public.shipping_batch_items (order_item_id);
@@ -511,26 +506,6 @@ create table if not exists public.batch_status_history (
   created_at timestamptz not null default now()
 );
 create index if not exists batch_status_history_batch_idx on public.batch_status_history (batch_id, created_at desc);
-
-create table if not exists public.collection_records (
-  id uuid primary key default gen_random_uuid(),
-  collection_reference text not null unique,
-  batch_item_id uuid not null references public.shipping_batch_items (id) on delete restrict,
-  batch_id uuid not null references public.shipping_batches (id) on delete restrict,
-  order_item_id uuid not null references public.order_items (id) on delete restrict,
-  quantity int not null check (quantity > 0),
-  collected_by text not null check (char_length(trim(collected_by)) between 1 and 200),
-  id_type text,
-  id_number text,
-  authorised_by text not null check (char_length(trim(authorised_by)) between 1 and 200),
-  collected_by_staff uuid references public.profiles (id) on delete set null,
-  notes text,
-  collected_at timestamptz not null default now(),
-  created_at timestamptz not null default now()
-);
-create index if not exists collection_records_batch_item_idx on public.collection_records (batch_item_id);
-create index if not exists collection_records_order_item_idx on public.collection_records (order_item_id);
-create index if not exists collection_records_collected_at_idx on public.collection_records (collected_at desc);
 
 -- ============================================================================
 -- Notifications, audit & login activity

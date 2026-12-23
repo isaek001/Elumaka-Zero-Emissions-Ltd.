@@ -4,8 +4,8 @@
 -- and by the Edge Functions.
 --
 -- Security model
---   * Functions are SECURITY DEFINER so they can update stock, orders, batches
---     and collections atomically while bypassing RLS. They re-implement every
+--   * Functions are SECURITY DEFINER so they can update stock, orders and
+--     shipping batches atomically while bypassing RLS. They re-implement every
 --     authorisation and business rule from the client contract.
 --   * Functions that callers reach through PostgREST (`/rpc/...`) check
 --     auth.uid() / roles themselves. Their EXECUTE privilege is granted to
@@ -39,16 +39,6 @@ security definer
 set search_path = public, pg_temp
 as $$
   select public.has_role('admin');
-$$;
-
-create or replace function public.is_staff()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public, pg_temp
-as $$
-  select public.has_role('admin') or public.has_role('collection_officer');
 $$;
 
 -- Reads a site_settings value regardless of whether it is stored as a JSON
@@ -216,61 +206,6 @@ as $$
   );
 $$;
 
--- Staff (admin or collection officer) at the pickup desk may see batches that
--- have arrived / are ready for pickup, plus batches that already have
--- collection records (so the collection-records page keeps working).
-create or replace function public.staff_can_view_batch(p_batch_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = public, pg_temp
-as $$
-  select public.is_staff() and exists (
-    select 1 from public.shipping_batches b
-    where b.id = p_batch_id
-      and (
-        b.status in ('arrived', 'ready_for_pickup')
-        or exists (select 1 from public.collection_records cr where cr.batch_id = b.id)
-      )
-  );
-$$;
-
-create or replace function public.staff_can_view_order_item(p_order_item_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = public, pg_temp
-as $$
-  select public.is_staff() and (
-    exists (
-      select 1
-      from public.shipping_batch_items bi
-      join public.shipping_batches b on b.id = bi.batch_id
-      where bi.order_item_id = p_order_item_id
-        and b.status in ('arrived', 'ready_for_pickup')
-    )
-    or exists (
-      select 1 from public.collection_records cr where cr.order_item_id = p_order_item_id
-    )
-  );
-$$;
-
-create or replace function public.staff_can_view_order(p_order_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = public, pg_temp
-as $$
-  select public.is_staff() and exists (
-    select 1 from public.order_items oi
-    where oi.order_id = p_order_id
-      and public.staff_can_view_order_item(oi.id)
-  );
-$$;
-
 -- ============================================================================
 -- 2. Client-callable helpers
 -- ============================================================================
@@ -431,10 +366,7 @@ begin
     raise exception 'Checkout details are required.';
   end if;
 
-  v_fulfilment := coalesce(nullif(trim(coalesce(p_customer ->> 'fulfilment_method', '')), ''), 'pickup');
-  if v_fulfilment not in ('pickup', 'delivery') then
-    raise exception 'Choose a delivery or pickup option.';
-  end if;
+  v_fulfilment := 'delivery';
 
   select c.id into v_cart_id from public.carts c where c.user_id = v_uid;
   if v_cart_id is null or not exists (select 1 from public.cart_items ci where ci.cart_id = v_cart_id) then
@@ -494,9 +426,14 @@ begin
 
   v_total := greatest(v_subtotal - v_discount + v_delivery_fee, 0);
 
+  if nullif(trim(coalesce(p_customer ->> 'delivery_address', '')), '') is null
+     or nullif(trim(coalesce(p_customer ->> 'city', '')), '') is null then
+    raise exception 'A delivery address and city are required.';
+  end if;
+
   insert into public.orders (
     user_id, customer_name, customer_email, customer_phone, fulfilment_method,
-    delivery_address, state, city, collection_location, delivery_notes,
+    delivery_address, state, city, delivery_notes,
     subtotal, discount_total, delivery_fee, total, coupon_code,
     payment_status, approval_status, order_status, placed_at
   ) values (
@@ -508,7 +445,6 @@ begin
     nullif(trim(coalesce(p_customer ->> 'delivery_address', '')), ''),
     nullif(trim(coalesce(p_customer ->> 'state', '')), ''),
     nullif(trim(coalesce(p_customer ->> 'city', '')), ''),
-    nullif(trim(coalesce(p_customer ->> 'collection_location', '')), ''),
     nullif(trim(coalesce(p_customer ->> 'delivery_notes', '')), ''),
     v_subtotal, v_discount, v_delivery_fee, v_total,
     case when v_coupon_applied then v_coupon.code else null end,
@@ -788,7 +724,7 @@ end;
 $$;
 
 -- ============================================================================
--- 4. Shipping batches & collections
+-- 4. Shipping batches
 -- ============================================================================
 create or replace function public.assign_batch_items(p_batch_id uuid, p_items jsonb)
 returns jsonb
@@ -937,11 +873,6 @@ begin
     raise exception 'Assignments cannot be removed after a batch has shipped.';
   end if;
 
-  if v_batch_item.collected_quantity > 0
-     or exists (select 1 from public.collection_records cr where cr.batch_item_id = p_batch_item_id) then
-    raise exception 'Collected units cannot be removed from a batch.';
-  end if;
-
   delete from public.shipping_batch_items where id = p_batch_item_id;
 
   insert into public.batch_status_history (batch_id, status, note, created_by)
@@ -967,7 +898,6 @@ declare
   v_item_count int;
   v_order record;
   v_items_text text;
-  v_instructions text;
 begin
   if not public.is_admin() then
     raise exception 'Administrator access is required.';
@@ -997,18 +927,12 @@ begin
       end if;
       v_to := 'arrived';
       v_note := 'Batch arrived at destination';
-    when 'pickup' then
-      if v_batch.status <> 'arrived' then
-        raise exception 'This batch cannot move from % to %.', replace(v_batch.status, '_', ' '), 'ready for pickup';
-      end if;
-      v_to := 'ready_for_pickup';
-      v_note := 'Products ready for pickup';
     when 'complete' then
-      if v_batch.status <> 'ready_for_pickup' then
-        raise exception 'This batch cannot move from % to %.', replace(v_batch.status, '_', ' '), 'completed';
+      if v_batch.status <> 'arrived' then
+        raise exception 'This batch cannot move from % to %.', replace(v_batch.status, '_', ' '), 'delivered';
       end if;
       v_to := 'completed';
-      v_note := 'Batch completed';
+      v_note := 'Batch delivered';
     else
       raise exception 'Unknown batch action.';
   end case;
@@ -1017,25 +941,17 @@ begin
   if p_action <> 'complete' and v_item_count = 0 then
     raise exception 'Add products to this batch before changing its status.';
   end if;
-  if p_action = 'complete' and exists (
-    select 1 from public.shipping_batch_items
-    where batch_id = p_batch_id and collected_quantity < quantity
-  ) then
-    raise exception 'All assigned units must be collected before the batch can be completed.';
-  end if;
-
   update public.shipping_batches
   set status = v_to,
       shipped_at = case when p_action = 'ship' then now() else shipped_at end,
       actual_arrival_date = case when p_action = 'arrive' then current_date else actual_arrival_date end,
-      ready_for_pickup_at = case when p_action = 'pickup' then now() else ready_for_pickup_at end,
       completed_at = case when p_action = 'complete' then now() else completed_at end
   where id = p_batch_id;
 
   insert into public.batch_status_history (batch_id, status, note, created_by)
   values (p_batch_id, v_to, v_note, v_admin);
 
-  if p_action in ('ship', 'arrive', 'pickup', 'complete') then
+  if p_action in ('ship', 'arrive', 'complete') then
     for v_order in
       select distinct o.id, o.order_number, o.user_id
       from public.shipping_batch_items bi
@@ -1054,38 +970,31 @@ begin
           perform public._notify(
             v_order.user_id, 'batch_shipped', 'Your products have shipped',
             format('Order %s: %s left on %s. We will notify you when it arrives at %s.',
-                   v_order.order_number, v_items_text, v_batch.batch_number, v_batch.collection_location),
+                   v_order.order_number, v_items_text, v_batch.batch_number, v_batch.destination),
             '/account/purchases', v_order.id, p_batch_id,
             'ship:' || p_batch_id::text || ':' || v_order.id::text
           );
         elsif p_action = 'arrive' then
           perform public._notify(
             v_order.user_id, 'batch_arrived', 'Batch arrived',
-            format('Order %s: %s arrived at %s on %s. We will confirm when it is ready for pickup.',
-                   v_order.order_number, v_items_text, v_batch.collection_location, v_batch.batch_number),
+            format('Order %s: %s arrived at %s on %s. Your items are out for delivery.',
+                   v_order.order_number, v_items_text, v_batch.destination, v_batch.batch_number),
             '/account/purchases', v_order.id, p_batch_id,
             'arrive:' || p_batch_id::text || ':' || v_order.id::text
           );
-        elsif p_action = 'pickup' then
-          v_instructions := coalesce(
-            nullif(trim(coalesce(v_batch.collection_instructions, '')), ''),
-            'Bring your order number and a valid ID.'
-          );
+        elsif p_action = 'complete' then
           perform public._notify(
-            v_order.user_id, 'ready_for_pickup', 'Ready for pickup',
-            format('Order %s: %s is ready for collection at %s. %s',
-                   v_order.order_number, v_items_text, v_batch.collection_location, v_instructions),
-            '/account/pickup', v_order.id, p_batch_id,
-            'pickup:' || p_batch_id::text || ':' || v_order.id::text
+            v_order.user_id, 'order_delivered', 'Order delivered',
+            format('Order %s: %s has been delivered to %s.',
+                   v_order.order_number, v_items_text, v_batch.destination),
+            '/account/purchases', v_order.id, p_batch_id,
+            'complete:' || p_batch_id::text || ':' || v_order.id::text
           );
         end if;
       end if;
 
       if p_action = 'ship' then
         update public.orders set order_status = 'in_transit'
-        where id = v_order.id and order_status not in ('cancelled', 'rejected', 'completed');
-      elsif p_action = 'pickup' then
-        update public.orders set order_status = 'ready_for_pickup'
         where id = v_order.id and order_status not in ('cancelled', 'rejected', 'completed');
       elsif p_action = 'complete' then
         update public.orders set order_status = 'completed'
@@ -1097,182 +1006,6 @@ begin
   perform public._log_activity(v_admin, 'batch_' || p_action, 'batch', p_batch_id::text, jsonb_build_object('batch_number', v_batch.batch_number));
 
   return jsonb_build_object('id', p_batch_id, 'batch_number', v_batch.batch_number, 'status', v_to);
-end;
-$$;
-
--- Desk search: uncollected units on arrived / ready-for-pickup batches that
--- match an order number, customer name, phone, product or batch number.
-create or replace function public.collection_lookup(p_query text)
-returns table (
-  id uuid,
-  batch_id uuid,
-  batch_number text,
-  batch_status text,
-  collection_location text,
-  collection_instructions text,
-  ready_for_pickup_at timestamptz,
-  quantity int,
-  collected_quantity int,
-  remaining_quantity int,
-  order_item_id uuid,
-  product_id uuid,
-  product_name text,
-  product_image text,
-  unit_price numeric,
-  purchased_quantity int,
-  order_id uuid,
-  order_number text,
-  customer_id uuid,
-  customer_name text,
-  customer_phone text,
-  customer_email text
-)
-language plpgsql
-stable
-security definer
-set search_path = public, pg_temp
-as $$
-declare
-  v_q text := lower(trim(coalesce(p_query, '')));
-begin
-  if not public.is_staff() then
-    raise exception 'Authorised staff access is required.';
-  end if;
-  if char_length(v_q) < 2 then
-    return;
-  end if;
-
-  return query
-    select
-      bi.id,
-      bi.batch_id,
-      b.batch_number,
-      b.status,
-      b.collection_location,
-      b.collection_instructions,
-      b.ready_for_pickup_at,
-      bi.quantity,
-      bi.collected_quantity,
-      greatest(bi.quantity - bi.collected_quantity, 0) as remaining_quantity,
-      bi.order_item_id,
-      oi.product_id,
-      oi.product_name,
-      oi.product_image,
-      oi.unit_price,
-      oi.quantity as purchased_quantity,
-      o.id as order_id,
-      o.order_number,
-      o.user_id as customer_id,
-      o.customer_name,
-      o.customer_phone,
-      o.customer_email
-    from public.shipping_batch_items bi
-    join public.shipping_batches b on b.id = bi.batch_id
-    join public.order_items oi on oi.id = bi.order_item_id
-    join public.orders o on o.id = oi.order_id
-    where b.status in ('arrived', 'ready_for_pickup')
-      and bi.quantity - bi.collected_quantity > 0
-      and position(
-        v_q in lower(concat_ws(' ', o.order_number, o.customer_name, o.customer_phone, oi.product_name, b.batch_number, b.collection_location))
-      ) > 0
-    order by bi.assigned_at, bi.id;
-end;
-$$;
-
-create or replace function public.record_collection(
-  p_batch_item_id uuid,
-  p_quantity numeric,
-  p_collected_by text,
-  p_id_type text default null,
-  p_id_number text default null,
-  p_authorised_by text default null,
-  p_notes text default null
-)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public, pg_temp
-as $$
-declare
-  v_staff uuid := auth.uid();
-  v_bi public.shipping_batch_items%rowtype;
-  v_batch public.shipping_batches%rowtype;
-  v_oi public.order_items%rowtype;
-  v_order public.orders%rowtype;
-  v_remaining int;
-  v_qty int;
-  v_collected_by text := trim(coalesce(p_collected_by, ''));
-  v_authorised_by text := trim(coalesce(p_authorised_by, ''));
-  v_reference text;
-  v_record public.collection_records%rowtype;
-begin
-  if not public.is_staff() then
-    raise exception 'Authorised staff access is required.';
-  end if;
-
-  select * into v_bi from public.shipping_batch_items where id = p_batch_item_id for update;
-  if not found then
-    raise exception 'Batch assignment not found.';
-  end if;
-
-  select * into v_batch from public.shipping_batches where id = v_bi.batch_id;
-  if not found or v_batch.status not in ('arrived', 'ready_for_pickup') then
-    raise exception 'This product is not available for collection yet.';
-  end if;
-
-  v_remaining := v_bi.quantity - v_bi.collected_quantity;
-  if p_quantity is null or p_quantity <> trunc(p_quantity) then
-    raise exception 'Enter a quantity of at least 1.';
-  end if;
-  v_qty := p_quantity::int;
-  if v_qty < 1 then
-    raise exception 'Enter a quantity of at least 1.';
-  end if;
-  if v_qty > v_remaining then
-    raise exception 'Only % unit(s) remain to be collected.', v_remaining;
-  end if;
-  if v_collected_by = '' then
-    raise exception 'Enter the name of the person collecting.';
-  end if;
-  if v_authorised_by = '' then
-    raise exception 'Enter who authorised the collection.';
-  end if;
-
-  select * into v_oi from public.order_items where id = v_bi.order_item_id;
-  select * into v_order from public.orders where id = v_oi.order_id;
-
-  v_reference := 'COL-' || upper(to_hex((extract(epoch from clock_timestamp()) * 1000)::bigint))
-    || upper(substr(md5(random()::text || p_batch_item_id::text), 1, 4));
-
-  insert into public.collection_records (
-    collection_reference, batch_item_id, batch_id, order_item_id, quantity,
-    collected_by, id_type, id_number, authorised_by, collected_by_staff, notes, collected_at
-  ) values (
-    v_reference, v_bi.id, v_bi.batch_id, v_bi.order_item_id, v_qty,
-    left(v_collected_by, 200), nullif(trim(coalesce(p_id_type, '')), ''), nullif(trim(coalesce(p_id_number, '')), ''),
-    left(v_authorised_by, 200), v_staff, nullif(trim(coalesce(p_notes, '')), ''), now()
-  )
-  returning * into v_record;
-
-  update public.shipping_batch_items
-  set collected_quantity = collected_quantity + v_qty
-  where id = v_bi.id;
-
-  perform public._notify(
-    v_order.user_id, 'collected', 'Collection recorded',
-    format('%s × %s from order %s was collected. Collection reference %s.',
-           v_qty, v_oi.product_name, v_order.order_number, v_record.collection_reference),
-    '/account/purchases', v_order.id, v_batch.id,
-    'collected:' || v_record.id::text
-  );
-  perform public._log_activity(v_staff, 'collection_recorded', 'collection', v_record.id::text,
-    jsonb_build_object('quantity', v_qty, 'batch', v_batch.batch_number));
-
-  return to_jsonb(v_record) || jsonb_build_object(
-    'batch_number', v_batch.batch_number,
-    'order_number', v_order.order_number,
-    'product_name', v_oi.product_name
-  );
 end;
 $$;
 
@@ -1549,7 +1282,6 @@ declare
   v_provider jsonb;
   v_inventory jsonb;
   v_batch_perf jsonb;
-  v_collection_series jsonb;
   v_recent jsonb;
 begin
   if not public.is_admin() then
@@ -1640,20 +1372,14 @@ begin
     'arrivedBatches', (
       select count(*) from public.shipping_batches b where b.status = 'arrived'
     ),
-    'readyBatches', (
-      select count(*) from public.shipping_batches b where b.status = 'ready_for_pickup'
-    ),
-    'completedBatches', (
+    'deliveredBatches', (
       select count(*) from public.shipping_batches b where b.status = 'completed'
     ),
-    'awaitingCollection', (
-      select coalesce(sum(greatest(bi.quantity - bi.collected_quantity, 0)), 0)::int
+    'deliveredUnits', (
+      select coalesce(sum(bi.quantity), 0)::int
       from public.shipping_batch_items bi
       join public.shipping_batches b on b.id = bi.batch_id
-      where b.status in ('arrived', 'ready_for_pickup')
-    ),
-    'collected', (
-      select coalesce(sum(cr.quantity), 0)::int from public.collection_records cr
+      where b.status = 'completed'
     )
   ) into v_metrics;
 
@@ -1781,26 +1507,6 @@ begin
     select b.status, count(*)::int as cnt from public.shipping_batches b group by b.status
   ) t;
 
-  with days as (
-    select gs::date as day
-    from generate_series(
-      ((v_from at time zone 'UTC')::date)::timestamp,
-      least((v_to at time zone 'UTC')::date, (v_from at time zone 'UTC')::date + 119)::timestamp,
-      interval '1 day'
-    ) gs
-  ),
-  col as (
-    select (cr.collected_at at time zone 'UTC')::date as day, sum(cr.quantity)::int as qty
-    from public.collection_records cr
-    group by 1
-  )
-  select coalesce(jsonb_agg(
-    jsonb_build_object('date', to_char(d.day, 'YYYY-MM-DD'), 'count', coalesce(col.qty, 0)) order by d.day
-  ), '[]'::jsonb)
-  into v_collection_series
-  from days d
-  left join col on col.day = d.day;
-
   select coalesce(jsonb_agg(
     to_jsonb(o) || jsonb_build_object(
       'items', coalesce((
@@ -1821,7 +1527,6 @@ begin
     'providerBreakdown', v_provider,
     'inventoryStatus', v_inventory,
     'batchPerformance', v_batch_perf,
-    'collectionSeries', v_collection_series,
     'recentOrders', v_recent
   );
 end;
@@ -1947,44 +1652,6 @@ begin
       ), '[]'::jsonb)
       into v_result
       from public.shipping_batches b;
-
-    when 'pickup' then
-      select coalesce(jsonb_agg(
-        jsonb_build_object(
-          'order_number', o.order_number,
-          'customer', o.customer_name,
-          'phone', o.customer_phone,
-          'product', oi.product_name,
-          'quantity', bi.quantity - bi.collected_quantity,
-          'batch', b.batch_number,
-          'location', b.collection_location
-        ) order by o.order_number, bi.assigned_at
-      ), '[]'::jsonb)
-      into v_result
-      from public.shipping_batch_items bi
-      join public.shipping_batches b on b.id = bi.batch_id
-      join public.order_items oi on oi.id = bi.order_item_id
-      join public.orders o on o.id = oi.order_id
-      where b.status in ('arrived', 'ready_for_pickup')
-        and bi.quantity - bi.collected_quantity > 0;
-
-    when 'collections' then
-      select coalesce(jsonb_agg(
-        jsonb_build_object(
-          'reference', cr.collection_reference,
-          'order_number', o.order_number,
-          'customer', o.customer_name,
-          'product', oi.product_name,
-          'quantity', cr.quantity,
-          'collected_by', cr.collected_by,
-          'authorised_by', cr.authorised_by,
-          'date', cr.collected_at
-        ) order by cr.collected_at desc
-      ), '[]'::jsonb)
-      into v_result
-      from public.collection_records cr
-      join public.order_items oi on oi.id = cr.order_item_id
-      join public.orders o on o.id = oi.order_id;
 
     else
       v_result := '[]'::jsonb;
@@ -2148,7 +1815,7 @@ security definer
 set search_path = public, pg_temp
 as $$
 begin
-  if p_role is null or p_role not in ('customer', 'admin', 'collection_officer') then
+  if p_role is null or p_role not in ('customer', 'admin') then
     raise exception 'Unknown role.';
   end if;
   if not exists (select 1 from public.profiles where id = p_user_id) then
@@ -2189,26 +1856,18 @@ revoke all on function public._log_activity(uuid, text, text, text, jsonb) from 
 -- Policy helpers: evaluated as the signed-in (or anonymous) caller by RLS.
 revoke all on function public.has_role(text) from public;
 revoke all on function public.is_admin() from public;
-revoke all on function public.is_staff() from public;
 revoke all on function public.user_owns_cart(uuid) from public;
 revoke all on function public.user_owns_order(uuid) from public;
 revoke all on function public.user_owns_order_item(uuid) from public;
 revoke all on function public.user_owns_batch(uuid) from public;
 revoke all on function public.user_owns_batch_item(uuid) from public;
-revoke all on function public.staff_can_view_batch(uuid) from public;
-revoke all on function public.staff_can_view_order_item(uuid) from public;
-revoke all on function public.staff_can_view_order(uuid) from public;
 grant execute on function public.has_role(text) to anon, authenticated, service_role;
 grant execute on function public.is_admin() to anon, authenticated, service_role;
-grant execute on function public.is_staff() to anon, authenticated, service_role;
 grant execute on function public.user_owns_cart(uuid) to authenticated, service_role;
 grant execute on function public.user_owns_order(uuid) to anon, authenticated, service_role;
 grant execute on function public.user_owns_order_item(uuid) to anon, authenticated, service_role;
 grant execute on function public.user_owns_batch(uuid) to anon, authenticated, service_role;
 grant execute on function public.user_owns_batch_item(uuid) to anon, authenticated, service_role;
-grant execute on function public.staff_can_view_batch(uuid) to anon, authenticated, service_role;
-grant execute on function public.staff_can_view_order_item(uuid) to anon, authenticated, service_role;
-grant execute on function public.staff_can_view_order(uuid) to anon, authenticated, service_role;
 
 -- Customer / staff / admin RPCs: authenticated only (functions check roles).
 revoke all on function public.log_activity(text, text, text, jsonb) from public, anon;
@@ -2223,8 +1882,6 @@ revoke all on function public.reject_order(uuid, text) from public, anon;
 revoke all on function public.assign_batch_items(uuid, jsonb) from public, anon;
 revoke all on function public.remove_batch_item(uuid) from public, anon;
 revoke all on function public.transition_batch(uuid, text) from public, anon;
-revoke all on function public.collection_lookup(text) from public, anon;
-revoke all on function public.record_collection(uuid, numeric, text, text, text, text, text) from public, anon;
 revoke all on function public.adjust_stock(uuid, numeric, text) from public, anon;
 revoke all on function public.save_product(jsonb) from public, anon;
 revoke all on function public.admin_dashboard(timestamptz, timestamptz) from public, anon;
@@ -2242,8 +1899,6 @@ grant execute on function public.reject_order(uuid, text) to authenticated, serv
 grant execute on function public.assign_batch_items(uuid, jsonb) to authenticated, service_role;
 grant execute on function public.remove_batch_item(uuid) to authenticated, service_role;
 grant execute on function public.transition_batch(uuid, text) to authenticated, service_role;
-grant execute on function public.collection_lookup(text) to authenticated, service_role;
-grant execute on function public.record_collection(uuid, numeric, text, text, text, text, text) to authenticated, service_role;
 grant execute on function public.adjust_stock(uuid, numeric, text) to authenticated, service_role;
 grant execute on function public.save_product(jsonb) to authenticated, service_role;
 grant execute on function public.admin_dashboard(timestamptz, timestamptz) to authenticated, service_role;

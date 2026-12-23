@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChatCircleText, Clock, EnvelopeSimple, Phone, Question, ShieldCheck, Truck, Wallet } from '@phosphor-icons/react'
+import { ChatCircleText, Clock, EnvelopeSimple, Phone, ShieldCheck, Truck, Wallet } from '@phosphor-icons/react'
 import { api } from '../../data'
 import { useAuth } from '../../context/AuthContext'
 import { useSettings } from '../../context/SettingsContext'
@@ -33,11 +33,11 @@ const TOPICS = [
     link: 'View orders',
   },
   {
-    icon: Question,
-    title: 'Collecting on someone’s behalf',
-    text: 'Another person can collect for you if they present your order number and a valid ID. Our team records who authorised every collection.',
-    to: '/account/pickup',
-    link: 'Pickup details',
+    icon: Clock,
+    title: 'Delivery timelines',
+    text: 'Orders are delivered to the address entered at checkout. Track each shipping batch in your account and check your notifications for updates.',
+    to: '/account/shipping',
+    link: 'Track delivery',
   },
 ]
 
@@ -178,7 +178,7 @@ export default function Support() {
                     value={values.subject}
                     onChange={update('subject')}
                     error={errors.subject}
-                    placeholder="e.g. Collection for order ELM-2026-0001"
+                    placeholder="e.g. Delivery for order ELM-2026-0001"
                   />
                 </div>
                 <div className="mt-4">
@@ -247,7 +247,6 @@ export default function Support() {
             <ul className="mt-3 space-y-2 text-small">
               {[
                 { to: '/account/orders', label: 'Check your order status' },
-                { to: '/account/pickup', label: 'See what is ready for pickup' },
                 { to: '/account/payments', label: 'Verify a payment reference' },
                 { to: '/services', label: 'Request an installation or audit' },
               ].map((item) => (

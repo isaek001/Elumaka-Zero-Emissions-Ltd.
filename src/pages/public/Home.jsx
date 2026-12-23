@@ -9,7 +9,6 @@ import {
   CreditCard,
   EnvelopeSimple,
   Headphones,
-  Leaf,
   MapPin,
   Package,
   Phone,
@@ -44,8 +43,8 @@ const BENEFITS = [
     text: 'Large orders can travel in separate batches, with per-unit quantities you can follow from your account.',
   },
   {
-    title: 'Collection you can confirm',
-    text: 'Choose a collection location at checkout, then wait for the ready-for-pickup status before you travel.',
+    title: 'Delivery you can follow',
+    text: 'Track each shipping batch from approval to doorstep delivery, with status updates at every stage.',
   },
   {
     title: 'Genuine specifications',
@@ -82,9 +81,9 @@ const PROCESS_STEPS = [
   {
     step: '04',
     icon: Truck,
-    title: 'Delivery, pickup & records',
-    text: 'Follow each shipping batch, collect from your chosen location and see every collected unit in your account.',
-    tags: ['Tracked batches', 'Partial shipments', 'Collection record'],
+    title: 'Tracked delivery & records',
+    text: 'Follow each shipping batch to your doorstep and see every delivered unit in your account.',
+    tags: ['Tracked batches', 'Partial shipments', 'Delivery updates'],
   },
 ]
 
@@ -101,10 +100,9 @@ export default function Home() {
   const { settings } = useSettings()
   const mainRef = useRef(null)
   const { data, loading, error, reload } = useAsync(async () => {
-    const [categories, featured, offers, bestSellers, newArrivals, services, filterOptions] = await Promise.all([
+    const [categories, featured, bestSellers, newArrivals, services, filterOptions] = await Promise.all([
       api.catalog.listCategories(),
       api.catalog.listProducts({ featured: true, pageSize: 8 }),
-      api.catalog.listProducts({ onOffer: true, pageSize: 4 }),
       api.catalog.listProducts({ bestSellers: true, pageSize: 4 }),
       api.catalog.listProducts({ newArrivals: true, pageSize: 4 }),
       api.catalog.listServices(),
@@ -113,7 +111,6 @@ export default function Home() {
     return {
       categories,
       featured: featured.items,
-      offers: offers.items,
       bestSellers: bestSellers.items.filter((product) => Number(product.sold_count) > 0),
       newArrivals: newArrivals.items,
       services,
@@ -139,20 +136,17 @@ export default function Home() {
   const categories = data?.categories ?? []
   const services = data?.services ?? []
   const featured = data?.featured ?? []
-  const offers = data?.offers ?? []
   const newArrivals = data?.newArrivals ?? []
   const bestSellers = data?.bestSellers ?? []
   const brands = data?.brands ?? []
   const testimonials = Array.isArray(settings.testimonials) ? settings.testimonials : []
 
   const totalProducts = categories.reduce((sum, category) => sum + Number(category.product_count ?? 0), 0)
-  const hubCount = Array.isArray(settings.collection_locations) ? settings.collection_locations.length : 0
-  const countFor = (slug) => categories.find((category) => category.slug === slug)?.product_count ?? 0
 
   const heroTitleLines = splitHeroTitle(settings.hero?.title ?? 'Solar power you can plan around')
   const heroSubtitle =
     settings.hero?.subtitle ??
-    'Genuine panels, inverters and batteries with clear specifications, verified payments and tracked delivery to your collection point.'
+    'Genuine panels, inverters and batteries with clear specifications, verified payments and tracked delivery across Nigeria.'
   const heroCtaLabel = settings.hero?.cta_label ?? 'View products'
   const heroCtaLink = settings.hero?.cta_link ?? '/shop'
 
@@ -258,7 +252,7 @@ export default function Home() {
             </div>
             <p className="max-w-lg text-[14.5px] leading-relaxed text-body lg:pb-2 lg:text-[15.5px]">
               Buying solar should feel as dependable as the system itself. From the specification sheet to the
-              collection record, every step of an Elumaka order is visible in your account — real stock, verified
+              delivery update, every step of an Elumaka order is visible in your account — real stock, verified
               payments, tracked batches and support from qualified technicians.
             </p>
           </div>
@@ -312,29 +306,6 @@ export default function Home() {
             <ProductGrid products={featured.slice(0, 8)} showPrice={false} />
           )}
 
-          {offers.length > 0 && (
-            <div className="mt-16 border-t border-line pt-12">
-              <div className="reveal mb-6 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="eyebrow mb-2.5">Special offers</p>
-                  <h3 className="font-display text-[28px] font-semibold leading-tight tracking-[-0.035em] text-ink md:text-[36px]">
-                    Current discounts
-                  </h3>
-                  <p className="mt-2 max-w-xl text-small text-body">
-                    Explore selected products currently available at a discount in the catalogue.
-                  </p>
-                </div>
-                <Link
-                  to="/shop?offer=true"
-                  className="group inline-flex items-center gap-2 text-small font-semibold text-brand-dark hover:text-ink"
-                >
-                  All offers
-                  <ArrowRight size={14} weight="bold" className="transition-transform group-hover:translate-x-1" />
-                </Link>
-              </div>
-              <ProductGrid products={offers} showPrice={false} />
-            </div>
-          )}
         </div>
       </section>
 
@@ -456,45 +427,23 @@ export default function Home() {
               End to End
             </h2>
             <p className="max-w-md text-[14px] leading-relaxed text-body lg:justify-self-end lg:pb-2">
-              A connected catalogue and order workflow: every product, service and collection point below is live
-              in the platform today — no estimates, no inflated figures.
+              A connected catalogue and order workflow: every product and service below is live in the platform
+              today — no estimates, no inflated figures.
             </p>
           </div>
 
-          <div className="mt-12 grid items-center gap-10 md:mt-16 md:grid-cols-[1fr_auto_1fr] md:gap-12">
-            <div className="reveal text-center md:text-right">
-              <p className="font-display text-[64px] font-semibold leading-none tracking-[-0.055em] text-ink sm:text-[84px] lg:text-[104px]">
-                {totalProducts}
-                <span className="text-brand-dark">+</span>
-              </p>
-              <h3 className="mt-4 font-display text-[18px] font-semibold tracking-[-0.02em] text-ink">
-                Solar products in the catalogue
-              </h3>
-              <p className="mx-auto mt-2 max-w-xs text-[13px] leading-relaxed text-body md:ml-auto md:mr-0">
-                Panels, inverters, batteries and accessories, each with manufacturer specifications and live stock.
-              </p>
-            </div>
-
-            <div className="relative hidden h-full min-h-[240px] items-center justify-center md:flex" aria-hidden="true">
-              <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-ink/15" />
-              <span className="relative flex h-16 w-16 items-center justify-center rounded-full border border-ink/20 bg-cream text-ink">
-                <Leaf size={26} weight="regular" />
-              </span>
-            </div>
-
-            <div className="reveal text-center md:text-left">
-              <p className="font-display text-[64px] font-semibold leading-none tracking-[-0.055em] text-ink sm:text-[84px] lg:text-[104px]">
-                {hubCount}
-                <span className="text-brand-dark">+</span>
-              </p>
-              <h3 className="mt-4 font-display text-[18px] font-semibold tracking-[-0.02em] text-ink">
-                Collection locations across Nigeria
-              </h3>
-              <p className="mx-auto mt-2 max-w-xs text-[13px] leading-relaxed text-body md:ml-0 md:mr-auto">
-                Pickup points you select at checkout, with instructions and ready-for-pickup confirmation in your
-                account.
-              </p>
-            </div>
+          <div className="reveal mx-auto mt-10 max-w-xl text-center md:mt-14">
+            <p className="font-display text-[68px] font-semibold leading-none tracking-[-0.055em] text-ink sm:text-[88px] lg:text-[104px]">
+              {totalProducts}
+              <span className="text-brand-dark">+</span>
+            </p>
+            <h3 className="mt-4 font-display text-[20px] font-semibold tracking-[-0.02em] text-ink md:text-[24px]">
+              Solar products in the catalogue
+            </h3>
+            <p className="mx-auto mt-2.5 max-w-md text-[14px] leading-relaxed text-body">
+              Panels, inverters, batteries and accessories, each with manufacturer specifications and live stock,
+              delivered across Nigeria.
+            </p>
           </div>
         </div>
       </section>
@@ -512,7 +461,7 @@ export default function Home() {
               </h2>
             </div>
             <p className="max-w-sm text-[14px] leading-relaxed text-body">
-              Four clear stages take your order from catalogue to collection, with a record at every step.
+              Four clear stages take your order from catalogue to delivery, with a record at every step.
             </p>
           </div>
 
@@ -600,10 +549,6 @@ export default function Home() {
             className="absolute inset-0 bg-gradient-to-tr from-[#0c2119]/55 via-transparent to-[#b7d5a8]/20"
             aria-hidden="true"
           />
-          <span className="pill pill-glass absolute bottom-5 left-5">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
-            Live catalogue snapshot
-          </span>
         </div>
 
         <div className="flex flex-col justify-center px-5 py-14 sm:px-10 md:px-14 md:py-16 lg:px-16 lg:py-20 xl:px-20">
@@ -622,32 +567,24 @@ export default function Home() {
           <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-9 sm:gap-x-12 md:mt-12">
             {[
               {
-                value: countFor('solar-panels'),
                 label: 'Solar panel options',
                 note: 'Monocrystalline, polycrystalline, bifacial and portable modules.',
               },
               {
-                value: countFor('solar-inverters'),
                 label: 'Inverter options',
                 note: 'Hybrid and pure sine wave inverters for homes and offices.',
               },
               {
-                value: countFor('solar-batteries'),
                 label: 'Battery options',
                 note: 'Lithium, gel and AGM storage with published cycle ratings.',
               },
               {
-                value: services.length,
                 label: 'Services offered',
-                note: 'Sizing, installation, maintenance and repair by technicians.',
+                note: 'Sizing, installation, maintenance, high voltage battery support and repair by technicians.',
               },
             ].map((item, index) => (
               <div key={item.label} className="reveal" style={{ transitionDelay: `${index * 70}ms` }}>
-                <p className="font-display text-[40px] font-semibold leading-none tracking-[-0.045em] text-ink sm:text-[48px]">
-                  {item.value}
-                  {item.value > 0 && <span className="text-brand-dark">+</span>}
-                </p>
-                <h3 className="mt-2.5 text-[14px] font-semibold text-ink">{item.label}</h3>
+                <h3 className="text-[15px] font-semibold text-ink">{item.label}</h3>
                 <p className="mt-1.5 max-w-[230px] text-[12.5px] leading-relaxed text-body">{item.note}</p>
               </div>
             ))}
@@ -706,7 +643,7 @@ export default function Home() {
             <SectionHeader
               eyebrow="Solar services"
               title="Support beyond the product"
-              description="Sizing, installation, maintenance and repair carried out by qualified technicians."
+              description="Sizing, installation, maintenance, high voltage battery support and repair carried out by qualified technicians."
               action={
                 <Link
                   to="/services"
@@ -720,14 +657,14 @@ export default function Home() {
           </div>
 
           {loading ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, index) => (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              {Array.from({ length: 5 }).map((_, index) => (
                 <div key={index} className="skeleton h-[360px]" />
               ))}
             </div>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-              {services.slice(0, 4).map((service, index) => (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              {services.map((service, index) => (
                 <div
                   key={service.id}
                   className="reveal h-full"
@@ -736,7 +673,7 @@ export default function Home() {
                   <article className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-white transition-colors duration-200 hover:border-ink/50">
                   <div className="img-zoom relative aspect-[4/3] overflow-hidden border-b border-line">
                     <img
-                      src={index % 2 === 0 ? '/service-installation.jpg' : '/service-maintenance.jpg'}
+                      src={service.image_url || (index % 2 === 0 ? '/service-installation.jpg' : '/service-maintenance.jpg')}
                       alt=""
                       className="h-full w-full object-cover"
                       loading="lazy"

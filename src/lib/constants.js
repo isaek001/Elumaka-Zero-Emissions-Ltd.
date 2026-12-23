@@ -3,13 +3,11 @@
 export const ROLES = {
   CUSTOMER: 'customer',
   ADMIN: 'admin',
-  COLLECTION_OFFICER: 'collection_officer',
 }
 
 export const ROLE_LABELS = {
   customer: 'Customer',
   admin: 'Administrator',
-  collection_officer: 'Collection officer',
 }
 
 export const PAYMENT_PROVIDERS = [
@@ -37,7 +35,6 @@ export const ORDER_STATUS = {
   placed: { label: 'Order placed', tone: 'info' },
   processing: { label: 'Processing', tone: 'info' },
   in_transit: { label: 'In transit', tone: 'info' },
-  ready_for_pickup: { label: 'Ready for pickup', tone: 'success' },
   completed: { label: 'Completed', tone: 'success' },
   rejected: { label: 'Rejected', tone: 'danger' },
   cancelled: { label: 'Cancelled', tone: 'neutral' },
@@ -48,8 +45,7 @@ export const BATCH_STATUS = {
   ready_for_shipment: { label: 'Ready for shipment', tone: 'info' },
   shipped: { label: 'Shipped', tone: 'info' },
   arrived: { label: 'Arrived', tone: 'warning' },
-  ready_for_pickup: { label: 'Ready for pickup', tone: 'success' },
-  completed: { label: 'Completed', tone: 'success' },
+  completed: { label: 'Delivered', tone: 'success' },
   cancelled: { label: 'Cancelled', tone: 'danger' },
 }
 
@@ -58,7 +54,6 @@ export const BATCH_FLOW = [
   'ready_for_shipment',
   'shipped',
   'arrived',
-  'ready_for_pickup',
   'completed',
 ]
 
@@ -67,9 +62,8 @@ export const ITEM_STAGES = [
   { key: 'approved', label: 'Purchase Approved', short: 'Approved' },
   { key: 'assigned', label: 'Assigned to Shipping Batch', short: 'Assigned' },
   { key: 'shipped', label: 'Shipped', short: 'Shipped' },
-  { key: 'arrived', label: 'Arrived at Collection Location', short: 'Arrived' },
-  { key: 'ready_for_pickup', label: 'Ready for Pickup', short: 'Ready' },
-  { key: 'collected', label: 'Collected', short: 'Collected' },
+  { key: 'arrived', label: 'Arrived at Destination', short: 'Arrived' },
+  { key: 'delivered', label: 'Delivered', short: 'Delivered' },
 ]
 
 export const ITEM_STAGE_INDEX = ITEM_STAGES.reduce((acc, stage, index) => {
@@ -83,8 +77,7 @@ export const ORDER_ITEM_STATUS = {
   assigned: { label: 'Assigned to batch', tone: 'info' },
   shipped: { label: 'Shipped', tone: 'info' },
   arrived: { label: 'Arrived', tone: 'warning' },
-  ready_for_pickup: { label: 'Ready for pickup', tone: 'success' },
-  collected: { label: 'Collected', tone: 'success' },
+  delivered: { label: 'Delivered', tone: 'success' },
   rejected: { label: 'Rejected', tone: 'danger' },
   cancelled: { label: 'Cancelled', tone: 'neutral' },
 }
@@ -98,16 +91,12 @@ export const NOTIFICATION_TYPES = {
   batch_assigned: { label: 'Assigned to batch', tone: 'info' },
   batch_shipped: { label: 'Batch shipped', tone: 'info' },
   batch_arrived: { label: 'Batch arrived', tone: 'warning' },
-  ready_for_pickup: { label: 'Ready for pickup', tone: 'success' },
-  collected: { label: 'Collected', tone: 'success' },
+  order_delivered: { label: 'Order delivered', tone: 'success' },
   refund: { label: 'Refund update', tone: 'info' },
   system: { label: 'System', tone: 'neutral' },
 }
 
-export const FULFILMENT_METHODS = [
-  { id: 'pickup', label: 'Collect from a collection location' },
-  { id: 'delivery', label: 'Deliver to my address' },
-]
+export const FULFILMENT_METHODS = [{ id: 'delivery', label: 'Deliver to my address' }]
 
 export const NIGERIAN_STATES = [
   'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno',
@@ -167,12 +156,7 @@ export const ADMIN_NAV = [
   },
   {
     group: 'Logistics',
-    items: [
-      { to: '/admin/batches', label: 'Shipping batches', icon: 'Truck' },
-      { to: '/admin/pickup', label: 'Ready for pickup', icon: 'MapPin', staff: true },
-      { to: '/admin/collections/verify', label: 'Verify collection', icon: 'ShieldCheck', staff: true },
-      { to: '/admin/collections', label: 'Collection records', icon: 'PackageCheck', staff: true },
-    ],
+    items: [{ to: '/admin/batches', label: 'Shipping batches', icon: 'Truck' }],
   },
   {
     group: 'Engagement',
@@ -200,7 +184,6 @@ export const CUSTOMER_NAV = [
   { to: '/account/shop', label: 'Shop', icon: 'Storefront' },
   { to: '/account/orders', label: 'My Orders', icon: 'ClipboardText' },
   { to: '/account/purchases', label: 'My Purchases', icon: 'Package' },
-  { to: '/account/pickup', label: 'Ready for Pickup', icon: 'MapPin' },
   { to: '/account/wishlist', label: 'Wishlist', icon: 'Heart' },
   { to: '/account/payments', label: 'Payments', icon: 'Wallet' },
   { to: '/account/shipping', label: 'Shipping & Tracking', icon: 'Truck' },

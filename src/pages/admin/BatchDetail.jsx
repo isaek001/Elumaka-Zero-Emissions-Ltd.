@@ -6,7 +6,6 @@ import {
   Clock,
   Info,
   MagnifyingGlass,
-  MapPin,
   Package,
   PaperPlaneTilt,
   PencilSimple,
@@ -18,14 +17,13 @@ import {
 import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
 import { useToast } from '../../context/ToastContext'
-import { useSettings } from '../../context/SettingsContext'
 import { batchSchema, validate } from '../../lib/schemas'
 import { BATCH_STATUS } from '../../lib/constants'
 import { cn, formatDate, formatDateTime, formatNaira, formatNumber } from '../../lib/utils'
 import { PageHeader } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { ProgressBar } from '../../components/ui/Navigation'
-import { Input, Select, Textarea } from '../../components/ui/Form'
+import { Input } from '../../components/ui/Form'
 import { ConfirmDialog, Modal } from '../../components/ui/Modal'
 import { EmptyState, ErrorState, InlineNotice, LoadingBlock } from '../../components/ui/States'
 import { BatchStatusBadge, ItemStatusBadge } from '../../components/order/OrderPieces'
@@ -50,22 +48,16 @@ const ACTION_COPY = {
   arrive: {
     title: 'Confirm batch arrival?',
     description:
-      'This confirms the batch has arrived at its destination. Customers are notified that their units have arrived and are being prepared.',
+      'This confirms the batch has arrived at its destination. Customers are notified that their units have arrived and are out for delivery.',
     confirmLabel: 'Confirm arrival',
     success: 'Batch arrival confirmed. Customers have been notified.',
   },
-  pickup: {
-    title: 'Mark products ready for pickup?',
-    description:
-      'Customers are notified that their units are ready for collection and shown your collection instructions. Collection can now be recorded from the pickup queue.',
-    confirmLabel: 'Mark ready for pickup',
-    success: 'Products are now ready for pickup. Customers have been notified.',
-  },
   complete: {
-    title: 'Complete this batch?',
-    description: 'Every assigned unit has been collected. The batch will be closed and marked completed.',
-    confirmLabel: 'Complete batch',
-    success: 'Batch completed.',
+    title: 'Mark this batch as delivered?',
+    description:
+      'All assigned units in this batch will be marked delivered. Customers are notified and the batch is closed.',
+    confirmLabel: 'Mark delivered',
+    success: 'Batch marked delivered. Customers have been notified.',
   },
 }
 
@@ -76,12 +68,11 @@ function dateInput(value) {
   return date.toISOString().slice(0, 10)
 }
 
-function itemStage(batch, item) {
-  if (batch.status === 'completed' || item.remaining_quantity <= 0) return 'collected'
+function itemStage(batch) {
+  if (batch.status === 'completed') return 'delivered'
   if (batch.status === 'preparing' || batch.status === 'ready_for_shipment') return 'assigned'
   if (batch.status === 'shipped') return 'shipped'
   if (batch.status === 'arrived') return 'arrived'
-  if (batch.status === 'ready_for_pickup') return 'ready_for_pickup'
   return 'assigned'
 }
 
@@ -89,7 +80,6 @@ export default function BatchDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const toast = useToast()
-  const { settings } = useSettings()
   const { data: batch, loading, error, reload } = useAsync(() => api.batches.get(id), [id])
 
   const [confirm, setConfirm] = useState(null)
@@ -126,8 +116,6 @@ export default function BatchDetail() {
     setAssignError('')
   }, [assignOpen])
 
-  const locations = settings.collection_locations ?? []
-
   const eligibleRows = eligible ?? []
   const remainingCapacity = batch?.remaining_capacity ?? 0
   const plannedTotal = useMemo(
@@ -157,8 +145,6 @@ export default function BatchDetail() {
   }
 
   const items = batch.items ?? []
-  const outstanding = items.reduce((sum, item) => sum + Number(item.remaining_quantity ?? 0), 0)
-  const allCollected = items.length > 0 && outstanding === 0
   const editable = ['preparing', 'ready_for_shipment'].includes(batch.status)
   const loadPct = batch.max_capacity ? Math.round((batch.assigned_quantity / batch.max_capacity) * 100) : 0
 
@@ -185,8 +171,6 @@ export default function BatchDetail() {
       expectedArrivalDate: dateInput(batch.expected_arrival_date),
       origin: batch.origin ?? '',
       destination: batch.destination ?? '',
-      collectionLocation: batch.collection_location ?? '',
-      collectionInstructions: batch.collection_instructions ?? '',
       maxCapacity: String(batch.max_capacity ?? ''),
       notes: batch.notes ?? '',
     })
@@ -334,39 +318,13 @@ export default function BatchDetail() {
               </Button>
             )}
             {batch.status === 'arrived' && (
-              <Button size="sm" icon={CheckCircle} onClick={() => setConfirm({ action: 'pickup' })}>
-                Mark ready for pickup
-              </Button>
-            )}
-            {batch.status === 'ready_for_pickup' && (
-              <Button
-                size="sm"
-                icon={CheckCircle}
-                disabled={!allCollected}
-                onClick={() => setConfirm({ action: 'complete' })}
-                title={allCollected ? 'All units collected' : 'Collect all units before completing the batch'}
-              >
-                Complete batch
-              </Button>
-            )}
-            {['arrived', 'ready_for_pickup'].includes(batch.status) && (
-              <Button size="sm" variant="secondary" to="/admin/pickup">
-                Pickup queue
+              <Button size="sm" icon={CheckCircle} onClick={() => setConfirm({ action: 'complete' })}>
+                Mark delivered
               </Button>
             )}
           </div>
         }
       />
-
-      {batch.status === 'ready_for_pickup' && !allCollected && (
-        <InlineNotice tone="info" title="Collection in progress" className="mb-4">
-          {outstanding} unit(s) are still awaiting collection. Record collections from the{' '}
-          <Link to="/admin/pickup" className="font-semibold text-brand-dark underline">
-            pickup queue
-          </Link>{' '}
-          — the batch can be completed once every assigned unit has been collected.
-        </InlineNotice>
-      )}
 
       {items.length === 0 && editable && (
         <InlineNotice
@@ -389,7 +347,7 @@ export default function BatchDetail() {
             <span className="flex h-8 w-8 items-center justify-center rounded-md bg-mint text-brand-dark">
               <Warehouse size={17} />
             </span>
-            <h2 className="text-[15px] font-semibold text-ink">Route &amp; collection</h2>
+            <h2 className="text-[15px] font-semibold text-ink">Route</h2>
           </div>
           <dl className="space-y-2.5 text-small">
             <div>
@@ -400,18 +358,6 @@ export default function BatchDetail() {
               <dt className="text-caption text-muted">Destination</dt>
               <dd className="font-medium text-ink">{batch.destination}</dd>
             </div>
-            <div>
-              <dt className="flex items-center gap-1 text-caption text-muted">
-                <MapPin size={13} /> Collection location
-              </dt>
-              <dd className="font-medium text-ink">{batch.collection_location}</dd>
-            </div>
-            {batch.collection_instructions && (
-              <div className="rounded-md bg-surface p-2.5">
-                <dt className="text-caption font-semibold uppercase tracking-wide text-muted">Customer instructions</dt>
-                <dd className="mt-1 text-caption leading-relaxed text-body">{batch.collection_instructions}</dd>
-              </div>
-            )}
           </dl>
         </section>
 
@@ -442,13 +388,7 @@ export default function BatchDetail() {
               </dd>
             </div>
             <div>
-              <dt className="text-caption text-muted">Ready for pickup</dt>
-              <dd className="font-medium text-ink">
-                {batch.ready_for_pickup_at ? formatDateTime(batch.ready_for_pickup_at) : 'Not yet'}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-caption text-muted">Completed</dt>
+              <dt className="text-caption text-muted">Delivered</dt>
               <dd className="font-medium text-ink">
                 {batch.completed_at ? formatDateTime(batch.completed_at) : 'Not yet'}
               </dd>
@@ -480,8 +420,8 @@ export default function BatchDetail() {
               <dd className="mt-0.5 text-small font-bold text-ink tnum">{batch.customer_count}</dd>
             </div>
             <div className="rounded-md bg-surface p-2">
-              <dt className="text-[11px] text-muted">To collect</dt>
-              <dd className="mt-0.5 text-small font-bold text-ink tnum">{formatNumber(outstanding)}</dd>
+              <dt className="text-[11px] text-muted">Product lines</dt>
+              <dd className="mt-0.5 text-small font-bold text-ink tnum">{formatNumber(items.length)}</dd>
             </div>
           </dl>
           <p className="mt-3 border-t border-line pt-3 text-caption text-muted">
@@ -503,7 +443,7 @@ export default function BatchDetail() {
           <div>
             <h2 className="text-[17px] font-semibold text-ink">Products in this batch ({items.length})</h2>
             <p className="mt-0.5 text-caption text-body">
-              Units from different customer orders travelling together. Each line tracks its own collected quantity.
+              Units from different customer orders travelling together. Customers see delivery updates as the batch moves.
             </p>
           </div>
           {editable && (
@@ -535,15 +475,13 @@ export default function BatchDetail() {
                 <Th>Order</Th>
                 <Th>Customer</Th>
                 <Th align="right">Assigned</Th>
-                <Th align="right">Collected</Th>
-                <Th align="right">Remaining</Th>
                 <Th>Unit stage</Th>
                 {editable && <Th align="right">Action</Th>}
               </tr>
             </thead>
             <tbody>
               {items.length === 0 ? (
-                <TableEmpty colSpan={editable ? 8 : 7}>No products in this batch.</TableEmpty>
+                <TableEmpty colSpan={editable ? 6 : 5}>No products in this batch.</TableEmpty>
               ) : (
                 items.map((item) => (
                   <TableRow key={item.id}>
@@ -580,14 +518,8 @@ export default function BatchDetail() {
                     <Td align="right" className="tnum font-semibold">
                       {item.quantity}
                     </Td>
-                    <Td align="right" className="tnum">
-                      {item.collected_quantity ?? 0}
-                    </Td>
-                    <Td align="right" className={cn('tnum font-semibold', item.remaining_quantity > 0 ? 'text-warning' : 'text-success')}>
-                      {item.remaining_quantity ?? 0}
-                    </Td>
                     <Td>
-                      <ItemStatusBadge status={itemStage(batch, item)} />
+                      <ItemStatusBadge status={itemStage(batch)} />
                     </Td>
                     {editable && (
                       <Td align="right">
@@ -663,7 +595,7 @@ export default function BatchDetail() {
         open={editOpen}
         onClose={() => (savingEdit ? null : setEditOpen(false))}
         title={`Edit ${batch.batch_number}`}
-        description="Changes to dates, route, collection details and capacity are visible to staff immediately."
+        description="Changes to dates, route and capacity are visible to staff immediately."
         size="lg"
         footer={
           <div className="flex justify-end gap-2">
@@ -705,25 +637,6 @@ export default function BatchDetail() {
                 onChange={updateEdit('destination')}
                 error={editErrors.destination}
               />
-              <Select
-                label="Collection location"
-                required
-                containerClassName="sm:col-span-2"
-                value={editValues.collectionLocation}
-                onChange={updateEdit('collectionLocation')}
-                error={editErrors.collectionLocation}
-              >
-                <option value="">Select a collection location</option>
-                {locations.map((location) => (
-                  <option key={location.id ?? location.name} value={location.name}>
-                    {location.name} — {location.city}, {location.state}
-                  </option>
-                ))}
-                {editValues.collectionLocation &&
-                  !locations.some((location) => location.name === editValues.collectionLocation) && (
-                    <option value={editValues.collectionLocation}>{editValues.collectionLocation}</option>
-                  )}
-              </Select>
               <Input
                 label="Maximum capacity (units)"
                 type="number"
@@ -737,14 +650,6 @@ export default function BatchDetail() {
               />
               <Input label="Notes" optional value={editValues.notes} onChange={updateEdit('notes')} error={editErrors.notes} />
             </div>
-            <Textarea
-              label="Collection instructions for customers"
-              optional
-              rows={3}
-              value={editValues.collectionInstructions}
-              onChange={updateEdit('collectionInstructions')}
-              error={editErrors.collectionInstructions}
-            />
           </form>
         )}
       </Modal>

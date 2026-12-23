@@ -19,7 +19,10 @@ export default function Shipping() {
     for (const item of purchases ?? []) {
       if (item.stage === 'rejected') continue
       if (!item.batches?.length) {
-        if (['approved', 'placed'].includes(item.stage)) waiting.push(item)
+        const pendingQuantity = item.remaining_quantity ?? item.quantity
+        if (item.stage === 'approved' && pendingQuantity > 0) {
+          waiting.push({ ...item, pending_quantity: pendingQuantity })
+        }
         continue
       }
       for (const batch of item.batches) {
@@ -29,10 +32,9 @@ export default function Shipping() {
           order_number: item.order_number,
           product_name: item.product_name,
           product_image: item.product_image,
-          stage: item.stage,
+          stage: batch.stage ?? item.stage,
           quantity: batch.quantity,
           purchased: item.quantity,
-          collected: item.collected_quantity ?? 0,
           timeline: item.timeline ?? {},
         })
       }
@@ -88,7 +90,7 @@ export default function Shipping() {
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-small font-medium text-ink">{item.product_name}</p>
                           <p className="text-caption text-muted">
-                            {item.order_number} · {item.quantity} unit(s)
+                            {item.order_number} · {item.pending_quantity} unit(s)
                           </p>
                         </div>
                         <ItemStatusBadge status={item.stage} />
@@ -108,20 +110,13 @@ export default function Shipping() {
                       </div>
                       <p className="mt-1 flex items-center gap-1.5 text-small text-body">
                         <MapPin size={15} className="shrink-0 text-brand" aria-hidden="true" />
-                        {batch.collection_location}
+                        {batch.destination || 'Destination confirmed by support'}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {batch.status === 'ready_for_pickup' && (
-                        <Button to="/account/pickup" size="sm" icon={MapPin}>
-                          Pickup instructions
-                        </Button>
-                      )}
-                      {['shipped', 'arrived'].includes(batch.status) && (
-                        <Badge tone="info">
-                          {batch.status === 'shipped' ? 'On the way to your collection point' : 'Arrived — being prepared for pickup'}
-                        </Badge>
-                      )}
+                      {batch.status === 'shipped' && <Badge tone="info">On the way to your delivery address</Badge>}
+                      {batch.status === 'arrived' && <Badge tone="warning">Arrived — out for delivery</Badge>}
+                      {batch.status === 'completed' && <Badge tone="success">Delivered</Badge>}
                     </div>
                   </div>
 
@@ -137,9 +132,9 @@ export default function Shipping() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-muted">Ready for pickup</dt>
+                      <dt className="text-muted">Delivered</dt>
                       <dd className="mt-0.5 font-medium text-ink">
-                        {batch.ready_for_pickup_at ? formatDateTime(batch.ready_for_pickup_at) : 'Not yet'}
+                        {batch.completed_at ? formatDateTime(batch.completed_at) : 'Not yet'}
                       </dd>
                     </div>
                     <div>
@@ -150,11 +145,6 @@ export default function Shipping() {
                     </div>
                   </dl>
 
-                  {batch.status === 'ready_for_pickup' && batch.collection_instructions && (
-                    <div className="border-b border-line bg-success-soft/40 px-4 py-3 text-small text-brand-deep">
-                      <strong className="font-semibold">Pickup instructions:</strong> {batch.collection_instructions}
-                    </div>
-                  )}
 
                   <ul className="divide-y divide-line">
                     {batch.items.map((item, index) => (
@@ -171,12 +161,11 @@ export default function Shipping() {
                                 <p className="text-small font-medium text-ink">{item.product_name}</p>
                                 <p className="text-caption text-muted">
                                   Order {item.order_number} · {item.quantity} of {item.purchased} unit(s) in this batch
-                                  {item.collected > 0 ? ` · ${item.collected} collected` : ''}
                                 </p>
                               </div>
                               <ItemStatusBadge status={item.stage} />
                             </div>
-                            {item.stage !== 'collected' && (
+                            {item.stage !== 'delivered' && (
                               <div className="mt-2.5">
                                 <TrackerBar stage={item.stage} />
                               </div>
@@ -193,7 +182,7 @@ export default function Shipping() {
 
           {batches.length > 0 && (
             <p className="text-caption text-muted">
-              You are notified at every stage: when a batch ships, arrives and is ready for pickup.
+              You are notified at every stage: when a batch ships, arrives and is delivered.
             </p>
           )}
         </div>

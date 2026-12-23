@@ -59,7 +59,8 @@ export default function Services() {
             </h1>
             <p className="mt-5 max-w-xl text-[14.5px] leading-relaxed text-body">
               Buying hardware is only part of the job. Our team helps you size the system correctly, install it
-              safely and keep it performing. Every job starts with a conversation — not a sales script.
+              safely, set up high voltage battery storage and monitoring, and keep it performing. Every job starts
+              with a conversation — not a sales script.
             </p>
             <div className="mt-7 flex flex-wrap gap-2.5">
               <Button
@@ -103,23 +104,35 @@ export default function Services() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {(services ?? []).map((service) => (
-              <article key={service.id} className="flex flex-col rounded-card border border-line bg-paper p-5 md:p-6">
-                <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-ink text-gold">
-                  <Wrench size={20} weight="fill" />
-                </span>
-                <h2 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.03em] text-ink">
-                  {service.title}
-                </h2>
-                <p className="mt-1.5 text-small font-medium text-brand-dark">{service.summary}</p>
-                <p className="mt-2 flex-1 text-small leading-relaxed text-body">{service.description}</p>
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-                  <p className="text-caption text-muted">Quoted after assessment</p>
-                  <Link
-                    to={`/contact?service=${encodeURIComponent(service.title)}`}
-                    className="inline-flex items-center gap-1 text-small font-semibold text-brand-dark hover:underline"
-                  >
-                    Request this service <ArrowRight size={14} weight="bold" />
-                  </Link>
+              <article key={service.id} className="flex flex-col overflow-hidden rounded-card border border-line bg-paper">
+                {service.image_url && (
+                  <div className="aspect-[16/9] overflow-hidden border-b border-line bg-surface">
+                    <img
+                      src={service.image_url}
+                      alt={service.title}
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-1 flex-col p-5 md:p-6">
+                  <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-ink text-gold">
+                    <Wrench size={20} weight="fill" />
+                  </span>
+                  <h2 className="font-display text-[22px] font-semibold leading-tight tracking-[-0.03em] text-ink">
+                    {service.title}
+                  </h2>
+                  <p className="mt-1.5 text-small font-medium text-brand-dark">{service.summary}</p>
+                  <p className="mt-2 flex-1 text-small leading-relaxed text-body">{service.description}</p>
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+                    <p className="text-caption text-muted">Quoted after assessment</p>
+                    <Link
+                      to={`/contact?service=${encodeURIComponent(service.title)}`}
+                      className="inline-flex items-center gap-1 text-small font-semibold text-brand-dark hover:underline"
+                    >
+                      Request this service <ArrowRight size={14} weight="bold" />
+                    </Link>
+                  </div>
                 </div>
               </article>
             ))}

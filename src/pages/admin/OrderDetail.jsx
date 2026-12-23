@@ -5,11 +5,9 @@ import {
   CheckCircle,
   Clock,
   EnvelopeSimple,
-  MapPin,
   Package,
   Phone,
   ShieldCheck,
-  Storefront,
   Truck,
   UserCircle,
   XCircle,
@@ -237,7 +235,7 @@ export default function OrderDetail() {
                         <ApprovalBadge status={item.approval_status} />
                         {item.approval_status === 'approved' && (
                           <span className="text-caption text-muted tnum">
-                            In batches: {item.batch_quantity ?? 0} · Collected: {item.collected_quantity ?? 0}
+                            In batches: {item.batch_quantity ?? 0} of {item.quantity}
                           </span>
                         )}
                       </div>
@@ -379,30 +377,17 @@ export default function OrderDetail() {
             <h2 className="mb-3 text-[16px] font-semibold text-ink">Fulfilment</h2>
             <dl className="space-y-3 text-small">
               <div className="flex items-start gap-2.5">
-                {order.fulfilment_method === 'pickup' ? (
-                  <Storefront size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                ) : (
-                  <Truck size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                )}
+                <Truck size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                 <div>
-                  <dt className="font-medium text-ink">
-                    {order.fulfilment_method === 'pickup' ? 'Collection' : 'Delivery'}
-                  </dt>
+                  <dt className="font-medium text-ink">Delivery</dt>
                   <dd className="text-body">
-                    {order.fulfilment_method === 'pickup'
-                      ? [
-                          order.collection_location,
-                          order.city,
-                          order.state,
-                        ]
-                          .filter(Boolean)
-                          .join(', ') || 'Collection location to be confirmed'
-                      : [order.delivery_address, order.city, order.state].filter(Boolean).join(', ')}
+                    {[order.delivery_address, order.city, order.state].filter(Boolean).join(', ') ||
+                      'Delivery address to be confirmed'}
                   </dd>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <MapPin size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+                <Clock size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                 <div>
                   <dt className="font-medium text-ink">Placed</dt>
                   <dd className="text-body">{formatDate(order.created_at)}</dd>
