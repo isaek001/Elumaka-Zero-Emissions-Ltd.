@@ -12,7 +12,7 @@ import {
   X,
 } from '@phosphor-icons/react'
 import { Header } from './Header'
-import { Footer } from './Footer'
+import { Footer, FooterBottomBar } from './Footer'
 import { IS_LOCAL } from '../../data'
 import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
@@ -130,7 +130,13 @@ export function StoreLayout() {
       <main className="flex-1 page-enter" key={location.pathname}>
         <Outlet />
       </main>
-      {!location.pathname.startsWith('/contact') && <Footer />}
+      {location.pathname.startsWith('/contact') ? (
+        <footer>
+          <FooterBottomBar />
+        </footer>
+      ) : (
+        <Footer />
+      )}
       <MobileTabBar />
     </div>
   )

@@ -292,32 +292,40 @@ export function Footer() {
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-night-line">
-        <div className="page-container flex flex-col items-start justify-between gap-4 py-5 pb-[calc(80px+env(safe-area-inset-bottom,0px))] text-[12px] text-cream/55 md:flex-row md:items-center lg:pb-5">
-          <p>
-            © {new Date().getFullYear()} {settings.company_name}. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span>Prices in Nigerian Naira (₦)</span>
-            <Link to="/about" className="transition-colors hover:text-cream">
-              Terms &amp; conditions
-            </Link>
-            <Link to="/about" className="transition-colors hover:text-cream">
-              Privacy policy
-            </Link>
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="inline-flex items-center gap-2 text-cream/75 transition-colors hover:text-cream"
-            >
-              Let&apos;s go top
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-cream/25">
-                <ArrowUp size={14} weight="bold" />
-              </span>
-            </button>
-          </div>
+      <FooterBottomBar />
+    </footer>
+  )
+}
+
+/** Legal / utility bottom bar, also shown on its own where the full footer is hidden. */
+export function FooterBottomBar() {
+  const { settings } = useSettings()
+  return (
+    <div className="border-t border-night-line bg-night text-cream">
+      <div className="page-container flex flex-col items-start justify-between gap-4 py-5 pb-[calc(80px+env(safe-area-inset-bottom,0px))] text-[12px] text-cream/55 md:flex-row md:items-center lg:pb-5">
+        <p>
+          © {new Date().getFullYear()} {settings.company_name}. All rights reserved.
+        </p>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <span>Prices in Nigerian Naira (₦)</span>
+          <Link to="/about" className="transition-colors hover:text-cream">
+            Terms &amp; conditions
+          </Link>
+          <Link to="/about" className="transition-colors hover:text-cream">
+            Privacy policy
+          </Link>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="inline-flex items-center gap-2 text-cream/75 transition-colors hover:text-cream"
+          >
+            Let&apos;s go top
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-cream/25">
+              <ArrowUp size={14} weight="bold" />
+            </span>
+          </button>
         </div>
       </div>
-    </footer>
+    </div>
   )
 }
