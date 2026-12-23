@@ -130,7 +130,7 @@ export function StoreLayout() {
       <main className="flex-1 page-enter" key={location.pathname}>
         <Outlet />
       </main>
-      <Footer />
+      {!location.pathname.startsWith('/contact') && <Footer />}
       <MobileTabBar />
     </div>
   )
