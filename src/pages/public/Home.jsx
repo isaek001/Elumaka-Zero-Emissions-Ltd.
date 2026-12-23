@@ -372,7 +372,12 @@ export default function Home() {
                       >
                         0{index + 1}
                       </span>
-                      <h3 className="mt-3 max-w-[11ch] font-display text-[24px] font-semibold leading-[1.02] tracking-[-0.035em] md:text-[27px]">
+                      <h3
+                        className={cn(
+                          'mt-3 max-w-[11ch] font-display text-[24px] font-semibold leading-[1.02] tracking-[-0.035em] md:text-[27px]',
+                          dark ? 'text-cream' : 'text-ink',
+                        )}
+                      >
                         {category.name}
                       </h3>
                     </div>
