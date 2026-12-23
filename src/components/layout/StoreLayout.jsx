@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import {
+  BookOpen,
   Buildings,
   House,
   Info,
   Phone,
-  ShoppingCart,
-  Storefront,
   UserCircle,
   Wrench,
   X,
@@ -14,33 +13,25 @@ import {
 import { Header } from './Header'
 import { Footer, FooterBottomBar } from './Footer'
 import { IS_LOCAL } from '../../data'
-import { useCart } from '../../context/CartContext'
+import { useScrollReveal } from '../../hooks/useMotion'
 import { useAuth } from '../../context/AuthContext'
 import { cn } from '../../lib/utils'
 
 export function MobileTabBar() {
   const location = useLocation()
-  const { count } = useCart()
   const { isAuthenticated } = useAuth()
   const path = location.pathname
   const tabs = [
     { to: '/', label: 'Home', icon: House, active: path === '/' },
     { to: '/about', label: 'About', icon: Buildings, active: path.startsWith('/about') },
-    {
-      to: '/shop',
-      label: 'Products',
-      icon: Storefront,
-      active: path.startsWith('/shop') || path.startsWith('/category') || path.startsWith('/product'),
-    },
     { to: '/services', label: 'Services', icon: Wrench, active: path.startsWith('/services') },
-    { to: '/contact', label: 'Contact', icon: Phone, active: path.startsWith('/contact') },
     {
-      to: '/cart',
-      label: 'Cart',
-      icon: ShoppingCart,
-      active: path.startsWith('/cart') || path.startsWith('/checkout'),
-      badge: count,
+      to: '/technical-guidance',
+      label: 'Guidance',
+      icon: BookOpen,
+      active: path.startsWith('/technical-guidance'),
     },
+    { to: '/contact', label: 'Contact', icon: Phone, active: path.startsWith('/contact') },
     {
       to: isAuthenticated ? '/account' : '/login',
       label: isAuthenticated ? 'Account' : 'Sign in',
@@ -56,7 +47,7 @@ export function MobileTabBar() {
   return (
     <nav className="app-tabbar lg:hidden" aria-label="Mobile app navigation">
       <div className="mx-auto flex max-w-lg items-stretch px-0.5">
-        {tabs.map(({ to, label, icon: Icon, active, badge }) => (
+        {tabs.map(({ to, label, icon: Icon, active }) => (
           <Link
             key={label}
             to={to}
@@ -65,14 +56,6 @@ export function MobileTabBar() {
           >
             <span className="relative">
               <Icon size={21} weight={active ? 'fill' : 'regular'} aria-hidden="true" />
-              {badge > 0 && (
-                <span
-                  key={badge}
-                  className="badge-pop absolute -right-2.5 -top-1.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[9.5px] font-bold leading-none text-cream tnum"
-                >
-                  {badge > 99 ? '99+' : badge}
-                </span>
-              )}
             </span>
             <span className="max-w-full truncate">{label}</span>
           </Link>
@@ -84,6 +67,8 @@ export function MobileTabBar() {
 
 export function StoreLayout() {
   const location = useLocation()
+  const pageRef = useRef(null)
+  useScrollReveal(pageRef)
   const [showNotice, setShowNotice] = useState(() => {
     try {
       return sessionStorage.getItem('elumaka.devNoticeDismissed') !== '1'
@@ -93,8 +78,10 @@ export function StoreLayout() {
   })
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [location.pathname])
+    const target = location.hash && document.getElementById(location.hash.slice(1))
+    if (target) target.scrollIntoView({ behavior: 'instant' })
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [location.pathname, location.hash])
 
   const dismissNotice = () => {
     setShowNotice(false)
@@ -106,10 +93,10 @@ export function StoreLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream">
+    <div ref={pageRef} className="flex min-h-screen flex-col bg-white">
       {IS_LOCAL && showNotice && (
-        <div className="border-b border-night-line bg-night text-cream/85" role="status">
-          <div className="page-container flex items-center justify-center gap-2 py-2 text-center text-[11.5px] leading-snug">
+        <div className="border-b border-night-line bg-night text-white/85" role="status">
+          <div className="page-container flex items-center justify-center gap-2 py-2 text-center text-micro leading-snug">
             <Info size={14} weight="fill" className="hidden shrink-0 text-gold sm:block" aria-hidden="true" />
             <span>
               Demo mode: data is saved in this browser only.
@@ -119,7 +106,7 @@ export function StoreLayout() {
               type="button"
               onClick={dismissNotice}
               aria-label="Dismiss demo notice"
-              className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-btn text-cream/70 transition-colors hover:bg-cream/10 hover:text-cream"
+              className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-btn text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
               <X size={13} weight="bold" />
             </button>
@@ -127,7 +114,7 @@ export function StoreLayout() {
         </div>
       )}
       <Header />
-      <main className="flex-1 page-enter" key={location.pathname}>
+      <main className="page-enter flex-1" key={location.pathname}>
         <Outlet />
       </main>
       {location.pathname.startsWith('/contact') ? (

@@ -88,6 +88,9 @@ export const reviewSchema = z.object({
     .max(1200, 'Keep your review under 1200 characters'),
 })
 
+/** Leaves room for the daily usage line inside the 2000 characters the server keeps. */
+export const MESSAGE_MAX = 1900
+
 export const contactSchema = z.object({
   name: z.string().trim().min(3, 'Enter your name'),
   email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
@@ -97,8 +100,25 @@ export const contactSchema = z.object({
     .min(1, 'Phone number is required')
     .refine((value) => phoneRegex.test(value.replace(/[\s-]/g, '')), 'Enter a valid Nigerian phone number'),
   subject: z.string().trim().min(3, 'Add a short subject'),
-  message: z.string().trim().min(20, 'Tell us a little more (at least 20 characters)').max(2000),
+  message: z
+    .string()
+    .trim()
+    .min(20, 'Tell us a little more (at least 20 characters)')
+    .max(MESSAGE_MAX, `Keep your message under ${MESSAGE_MAX} characters`),
+  dailyUsage: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === '' || (/^\d+(\.\d+)?$/.test(value) && Number(value) > 0 && Number(value) <= 100000),
+      'Enter a number in kWh, for example 12.5',
+    )
+    .default(''),
 })
+
+/** The daily usage figure travels below the message text, so it reaches the inbox and the saved record. */
+export function contactMessageText({ message, dailyUsage }) {
+  return dailyUsage ? `${message}\n\nDaily power usage: ${dailyUsage} kWh` : message
+}
 
 export const batchSchema = z.object({
   name: z.string().trim().min(3, 'Give the batch a name'),

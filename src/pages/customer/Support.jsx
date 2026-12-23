@@ -108,7 +108,7 @@ export default function Support() {
                   <h3 className="text-small font-semibold text-ink">{title}</h3>
                   <p className="mt-1 flex-1 text-caption leading-relaxed text-body">{text}</p>
                   <Link to={to} className="mt-3 text-caption font-semibold text-brand-dark hover:underline">
-                    {link} →
+                    {link}
                   </Link>
                 </article>
               ))}
@@ -252,7 +252,7 @@ export default function Support() {
               ].map((item) => (
                 <li key={item.to}>
                   <Link to={item.to} className="font-medium text-brand-dark hover:underline">
-                    {item.label} →
+                    {item.label}
                   </Link>
                 </li>
               ))}

@@ -10,6 +10,7 @@
 import { seedCategories, seedProducts, seedServices, seedSettings, seedCoupons } from './seed'
 import { discountPercent } from '../lib/utils'
 import { blobToDataUrl, prepareImageFile } from '../lib/imageUpload'
+import { contactMessageText } from '../lib/schemas'
 
 const STORAGE_KEY = 'elumaka.local.v2'
 const SESSION_KEY = 'elumaka.session.v1'
@@ -533,7 +534,7 @@ export const localBackend = {
       store.users.push(user)
       store.roles.push({ id: uid('role'), user_id: user.id, role: 'customer' })
       logActivity(user, 'register', 'auth', user.id)
-      notify(user.id, 'system', 'Welcome to Elumaka', 'Your account is ready. Browse solar products and track every order from payment to delivery.', { link: '/shop' })
+      notify(user.id, 'system', 'Welcome to Elumaka', 'Your account is ready. Track every order, payment and delivery from here.', { link: '/account' })
       writeSession({ userId: user.id, created_at: nowIso() })
       persist()
       return this.getSession()
@@ -704,7 +705,7 @@ export const localBackend = {
     },
 
     async submitContact(payload) {
-      store.contact_messages.unshift({ id: uid('msg'), ...payload, created_at: nowIso() })
+      store.contact_messages.unshift({ id: uid('msg'), ...payload, message: contactMessageText(payload), created_at: nowIso() })
       const admin = store.users.find((u) => rolesFor(u.id).includes('admin'))
       if (admin) {
         notify(admin.id, 'system', 'New contact message', `${payload.name}: ${payload.subject}`, { link: '/admin/settings' })

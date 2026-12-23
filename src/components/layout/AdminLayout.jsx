@@ -55,15 +55,15 @@ export function AdminLayout() {
   const roleLabel = ROLE_LABELS.admin
 
   const sidebar = (
-    <div className="flex h-full flex-col bg-paper">
-      <div className="flex h-16 shrink-0 items-center border-b border-line px-4">
-        <Logo size="sm" />
+    <div className="flex h-full flex-col bg-night text-white">
+      <div className="flex h-20 shrink-0 items-center border-b border-night-line px-4">
+        <Logo size="sm" tone="light" />
       </div>
 
       <nav className="flex-1 overflow-y-auto px-2.5 py-3 scrollbar-thin" aria-label="Administration">
         {nav.map((group, index) => (
           <div key={group.group} className={cn(index > 0 && 'mt-4')}>
-            <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.1em] text-muted">
+            <p className="mb-1.5 px-3 text-micro font-semibold text-white/65">
               {group.group}
             </p>
             <div className="space-y-0.5">
@@ -74,11 +74,11 @@ export function AdminLayout() {
                   end={item.end}
                   className={({ isActive }) =>
                     cn(
-                      'group relative flex items-center gap-2.5 rounded-btn px-3 py-2 text-[13px] leading-snug',
+                      'group relative flex items-center gap-2.5 rounded-btn px-3 py-2 text-caption leading-snug',
                       'transition-colors duration-150',
                       isActive
-                        ? 'bg-ink font-semibold text-cream'
-                        : 'text-body hover:bg-mint hover:text-ink',
+                        ? 'bg-white font-semibold text-brand-dark'
+                        : 'text-white/85 hover:bg-night-soft hover:text-white',
                     )
                   }
                 >
@@ -89,7 +89,7 @@ export function AdminLayout() {
                         size={17}
                         className={cn(
                           'shrink-0 transition-colors',
-                          isActive ? 'text-gold' : 'text-muted group-hover:text-body',
+                          isActive ? 'text-brand' : 'text-white/65 group-hover:text-white',
                         )}
                       />
                       <span className="truncate">{item.label}</span>
@@ -102,27 +102,27 @@ export function AdminLayout() {
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-line p-3">
-        <div className="mb-2.5 flex items-center gap-2.5 rounded-card bg-cream px-3 py-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-[11px] font-bold text-brand-deep">
+      <div className="shrink-0 border-t border-night-line p-3">
+        <div className="mb-2.5 flex items-center gap-2.5 px-1 py-1">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint text-micro font-bold text-brand-dark">
             {initials(profile?.full_name) || <UserCircle size={18} />}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12px] font-semibold text-ink">{profile?.full_name}</p>
-            <p className="truncate text-[10px] text-muted">{roleLabel}</p>
+            <p className="truncate text-caption font-semibold text-white">{profile?.full_name}</p>
+            <p className="truncate text-micro text-white/75">{roleLabel}</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-1.5">
           <Link
             to="/"
-            className="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-line bg-white text-[11px] font-medium text-body transition-all duration-150 hover:border-brand hover:bg-mint hover:text-brand-dark active:scale-[0.97]"
+            className="flex h-10 items-center justify-center gap-1.5 rounded-btn border border-night-line text-caption font-medium text-white transition-colors hover:bg-night-soft"
           >
-            <Storefront size={14} /> Store
+            <Storefront size={16} /> Website
           </Link>
           <button
             type="button"
             onClick={signOut}
-            className="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-line bg-white text-[11px] font-medium text-danger transition-all duration-150 hover:border-danger/40 hover:bg-danger-soft/40 active:scale-[0.97]"
+            className="flex h-10 items-center justify-center gap-1.5 rounded-btn border border-night-line text-caption font-medium text-white transition-colors hover:bg-night-soft"
           >
             <SignOut size={14} /> Sign out
           </button>
@@ -135,27 +135,27 @@ export function AdminLayout() {
     <div className="min-h-screen bg-cream">
       <a
         href="#admin-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-btn focus:bg-brand focus:px-4 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-cream"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-btn focus:bg-brand focus:px-4 focus:py-2 focus:text-caption focus:font-semibold focus:text-white"
       >
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[250px] border-r border-line bg-paper lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[250px] lg:block">
         {sidebar}
       </aside>
 
       <div className="lg:pl-[250px]">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-paper/95 px-3 backdrop-blur-md md:gap-3 md:px-5">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-white px-3 md:gap-3 md:px-5">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ink transition-all hover:bg-mint hover:text-brand-dark active:scale-95 lg:hidden"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ink transition-all hover:bg-mint hover:text-brand-dark lg:hidden"
             aria-label="Open administration menu"
           >
             <List size={20} />
           </button>
 
-          <div className="flex min-w-0 flex-1 items-center gap-2 text-[13px]">
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-caption">
             <span className="hidden text-muted sm:inline">Administration</span>
             <span className="hidden text-line-strong sm:inline" aria-hidden="true">
               /
@@ -165,20 +165,20 @@ export function AdminLayout() {
 
           <Link
             to="/"
-            className="hidden h-9 items-center gap-1.5 rounded-xl border border-line px-3 text-[12px] font-medium text-body transition-all duration-150 hover:border-brand hover:bg-mint hover:text-brand-dark sm:flex"
+            className="hidden h-9 items-center gap-1.5 rounded-xl border border-line px-3 text-caption font-medium text-body transition-all duration-150 hover:border-brand hover:bg-mint hover:text-brand-dark sm:flex"
           >
-            <Storefront size={15} /> View store
+            <Storefront size={15} /> View website
           </Link>
 
           {isAdmin && (
             <Link
               to="/admin/notifications"
-              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-body transition-all hover:bg-mint hover:text-brand-dark active:scale-95"
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-body transition-all hover:bg-mint hover:text-brand-dark"
               aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
             >
               <Bell size={19} />
               {unread > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white tnum badge-pulse">
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white tnum">
                   {unread > 9 ? '9+' : unread}
                 </span>
               )}
@@ -186,19 +186,19 @@ export function AdminLayout() {
           )}
 
           <div className="flex shrink-0 items-center gap-2.5 border-l border-line pl-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-[11px] font-bold text-brand-deep">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-mint text-micro font-bold text-brand-dark">
               {initials(profile?.full_name) || <UserCircle size={18} />}
             </span>
             <div className="hidden md:block">
-              <p className="max-w-[140px] truncate text-[12px] font-semibold leading-tight text-ink">
+              <p className="max-w-[140px] truncate text-caption font-semibold leading-tight text-ink">
                 {profile?.full_name}
               </p>
-              <p className="text-[10px] leading-tight text-muted">{roleLabel}</p>
+              <p className="text-micro leading-tight text-muted">{roleLabel}</p>
             </div>
           </div>
         </header>
 
-        <main id="admin-main" className="page-enter px-3 py-4 md:px-5 md:py-5 xl:px-6" key={location.pathname}>
+        <main id="admin-main" className="page-enter px-4 py-5 md:px-6 md:py-7 xl:px-8" key={location.pathname}>
           <Outlet />
         </main>
       </div>

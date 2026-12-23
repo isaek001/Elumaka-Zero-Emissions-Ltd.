@@ -2,7 +2,7 @@
 
 A complete solar storefront and back-office workspace for **Elumaka Zero Emissions Ltd.**, built with **React + Vite**, **Tailwind CSS v4**, **Supabase**, and **Paystack**.
 
-Customers can browse the catalogue, search and filter products, manage a cart and wishlist, check out with nationwide delivery, pay online, and follow every unit they buy from approval to their door — including partial shipments across multiple batches. Administrators manage the catalogue, stock, orders, payments, shipping batches, deliveries, reports, settings and activity logs.
+The public site presents the company, its services and technical guidance, and takes enquiries through the contact form. The online shop (product pages, cart, checkout and wishlist) is retired: old links redirect to Services, while product records stay in the admin. Signed-in customers can still follow existing orders, payments and shipments. Administrators manage the catalogue, stock, orders, payments, shipping batches, deliveries, reports, settings and activity logs.
 
 The UI follows `DESIGN.md`: white and green identity, Inter typography, Phosphor icons only, Nigerian Naira (₦) throughout, and responsive layouts for mobile and desktop.
 
@@ -208,7 +208,7 @@ The exact browser-to-backend contract is implemented in `src/data/supabaseBacken
 
 | Role | Label | Access |
 | --- | --- | --- |
-| `customer` | Customer | Storefront, cart, wishlist, checkout, own orders / purchases / payments / notifications, support requests and verified-purchase reviews |
+| `customer` | Customer | Public site, own orders / purchases / payments / notifications, support requests and verified-purchase reviews |
 | `admin` | Administrator | Full workspace: products, categories, inventory, orders, payments, customers, shipping batches, reviews, services, notifications, reports, activity logs, settings |
 
 Enforcement layers:
@@ -293,8 +293,8 @@ src/
     localBackend.js        localStorage backend with the same contract
     seed.js                Local demo catalogue, settings, users
   lib/                     constants, schemas (Zod), utils, supabase client
-  context/                 Auth, Cart, Wishlist, Settings, Toast providers
-  hooks/                   useAsync, useAddToCart
+  context/                 Auth, Cart, Settings, Toast providers
+  hooks/                   useAsync, useReveal
   components/
     layout/                StoreLayout, CustomerLayout, AdminLayout, AuthLayout (route guards)
     ui/                    Button, Form controls, Modal/ConfirmDialog, States, Toast, Icon
@@ -302,11 +302,11 @@ src/
     admin/                 Tables, stat cards, status badges, date range filter
     order/                 Tracking timeline and order summary pieces
   pages/
-    public/                Home, Shop/listing, ProductDetail, Cart, Checkout,
+    public/                Home, TechnicalGuidance,
                            PaymentSimulate, PaymentCallback, Services, About, Contact, …
     auth/                  Login, Register, VerifyEmail, ForgotPassword, ResetPassword
     customer/              Overview, Orders, OrderDetail, Purchases, Payments,
-                           Shipping, Wishlist, Notifications, Profile, Support
+                           Shipping, Notifications, Profile, Support
     admin/                 Dashboard, Products, ProductForm, Categories, Inventory,
                            Orders, OrderDetail, Payments, Customers, CustomerDetail,
                            Batches, BatchDetail, Reviews, Notifications, Services,

@@ -6,7 +6,7 @@ export function Badge({ tone = 'neutral', children, className, dot = false, size
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-badge font-semibold whitespace-nowrap',
-        size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-caption',
+        size === 'sm' ? 'px-2 py-0.5 text-micro' : 'px-2.5 py-1 text-caption',
         TONE_CLASSES[tone] ?? TONE_CLASSES.neutral,
         className,
       )}

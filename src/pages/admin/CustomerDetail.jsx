@@ -83,15 +83,15 @@ export default function CustomerDetail() {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
             <div className="rounded-card border border-line bg-white p-3.5">
-              <p className="text-[12px] font-medium text-body">Orders</p>
+              <p className="text-caption font-medium text-body">Orders</p>
               <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{customer.orders.length}</p>
             </div>
             <div className="rounded-card border border-line bg-white p-3.5">
-              <p className="text-[12px] font-medium text-body">Verified spend</p>
+              <p className="text-caption font-medium text-body">Verified spend</p>
               <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{formatNaira(paidTotal)}</p>
             </div>
             <div className="col-span-2 rounded-card border border-line bg-white p-3.5 md:col-span-1">
-              <p className="text-[12px] font-medium text-body">Payment attempts</p>
+              <p className="text-caption font-medium text-body">Payment attempts</p>
               <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{customer.payments.length}</p>
             </div>
           </div>

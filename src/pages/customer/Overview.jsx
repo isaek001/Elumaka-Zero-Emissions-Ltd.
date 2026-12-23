@@ -4,9 +4,8 @@ import {
   Bell,
   ClipboardText,
   Headset,
-  Heart,
   Package,
-  ShoppingCart,
+  EnvelopeSimple,
   UserCircle,
   Wallet,
 } from '@phosphor-icons/react'
@@ -26,7 +25,6 @@ import { formatDate, formatNaira } from '../../lib/utils'
 const QUICK_LINKS = [
   { to: '/account/orders', label: 'My orders', icon: ClipboardText, text: 'Review every order, its payment and approval status.' },
   { to: '/account/purchases', label: 'My purchases', icon: Package, text: 'Track each product unit from approval to delivery.' },
-  { to: '/account/wishlist', label: 'Wishlist', icon: Heart, text: 'Products you saved for later.' },
   { to: '/account/payments', label: 'Payments', icon: Wallet, text: 'Every payment attempt and verified receipt.' },
   { to: '/account/profile', label: 'My profile', icon: UserCircle, text: 'Update your name, phone and delivery address.' },
   { to: '/account/support', label: 'Customer support', icon: Headset, text: 'Get help with an order, payment or delivery.' },
@@ -53,8 +51,8 @@ export default function Overview() {
         title={`Welcome back, ${firstName}`}
         description="Here is a summary of your orders and deliveries."
         actions={
-          <Button to="/account/shop" icon={ShoppingCart}>
-            Continue shopping
+          <Button to="/contact" icon={EnvelopeSimple}>
+            Request a quote
           </Button>
         }
       />
@@ -160,12 +158,12 @@ export default function Overview() {
                 </div>
                 {data.orders.length === 0 ? (
                   <EmptyState
-                    icon={ShoppingCart}
+                    icon={ClipboardText}
                     title="You have not placed an order yet"
-                    description="Browse our solar panels, inverters, batteries and accessories to get started."
+                    description="Tell us what you need to power and we will send you a quotation."
                     action={
-                      <Button to="/account/shop" icon={ShoppingCart}>
-                        Browse products
+                      <Button to="/contact" icon={EnvelopeSimple}>
+                        Request a quote
                       </Button>
                     }
                   />

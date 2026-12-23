@@ -22,7 +22,7 @@ export const seedCategories = [
     id: 'cat-inverters',
     name: 'Solar Inverters',
     slug: 'solar-inverters',
-    description: 'Hybrid and pure sine wave inverters sized for Nigerian homes and offices.',
+    description: 'Hybrid and pure sine wave inverters sized for homes and offices.',
     parent_id: null,
     image_url: '/products/inverter.jpg',
     sort_order: 2,
@@ -91,7 +91,7 @@ export const seedProducts = [
     sku: 'ELM-PNL-450M',
     short_description: 'High-efficiency half-cell module for residential and small commercial arrays.',
     description:
-      'A 450W monocrystalline half-cell module built for steady output in high-temperature conditions. Half-cell architecture reduces resistive losses and improves shade tolerance, making it a practical choice for rooftop arrays in Nigerian climates. Supplied with pre-attached cables and MC4-compatible connectors. Installation by a qualified solar technician is recommended.',
+      'A 450W monocrystalline half-cell module built for steady output in high-temperature conditions. Half-cell architecture reduces resistive losses and improves shade tolerance, making it a practical choice for rooftop arrays in hot climates. Supplied with pre-attached cables and MC4-compatible connectors. Installation by a qualified solar technician is recommended.',
     price: 185000,
     compare_at_price: 210000,
     stock_quantity: 42,
@@ -421,9 +421,10 @@ export const seedServices = [
 
 export const seedSettings = {
   company_name: 'Elumaka Zero Emissions Ltd.',
-  tagline: 'Reliable solar power for Nigerian homes and businesses',
+  rc_number: '',
+  tagline: 'Solar power systems you can rely on',
   about_short:
-    'Elumaka Zero Emissions Ltd. supplies solar panels, inverters, batteries and installation services for homes, businesses and community projects across Nigeria.',
+    'Elumaka Zero Emissions Ltd. supplies solar panels, hybrid inverters, battery storage systems and installation services for homes, businesses and community projects.',
   email: 'elumakazeltd@gmail.com',
   phone: '09131718924',
   whatsapp: '09131718924',
@@ -436,39 +437,38 @@ export const seedSettings = {
   free_delivery_threshold: 1500000,
   announcement: 'Verified payments via Paystack · Delivery nationwide',
   hero: {
-    title: 'Solar power you can plan around',
-    subtitle:
-      'Genuine panels, inverters and batteries with clear specifications, verified payments and tracked delivery across Nigeria.',
-    cta_label: 'View products',
-    cta_link: '/shop',
+    title: 'Solar power systems you can rely on',
+    subtitle: 'Solar panels, hybrid inverters and battery storage systems.',
+    cta_label: 'Request a quote',
+    cta_link: '/contact',
   },
   promo: {
     title: 'Build your system with confidence',
-    body: 'Compare real specifications, confirm stock before you pay, and follow every unit from approval to delivery.',
-    cta_label: 'Browse special offers',
-    cta_link: '/shop?offer=true',
+    body: 'Tell us what you need to power and we will recommend a system to match.',
+    cta_label: 'Request a quote',
+    cta_link: '/contact',
   },
   testimonials: [],
   faqs: [
     {
-      q: 'How do I know a product is in stock?',
-      a: 'Stock levels shown on each product page come directly from our inventory records. If a product is unavailable, the add-to-cart action is disabled until stock is replenished.',
+      q: 'How do I find my daily power usage?',
+      a: 'Multiply each appliance’s watts by the hours it runs, add them up and divide by 1,000 to get kWh a day. Our Technical Guidance page has a worked example.',
     },
     {
-      q: 'When is my order approved?',
-      a: 'Payment confirmation is automatic, but every order is reviewed by our team before it enters shipping. You will see the approval status in My Orders and receive a notification when it changes.',
+      q: 'How do I get a quotation?',
+      a: 'Send the contact form with your location, what you want to power and your daily usage in kWh if you know it. After an assessment, you receive a written scope of work and quotation.',
     },
     {
-      q: 'Can my order be shipped in parts?',
-      a: 'Yes. If you buy several units, they can travel in different shipping batches. Each batch is tracked separately, and your purchase page shows exactly how many units are assigned, shipped, arrived and delivered.',
+      q: 'Who installs the system?',
+      a: 'Our accredited solar panels installer is Star Innovation Energy (RC 7823055).',
     },
     {
-      q: 'How is my order delivered?',
-      a: 'Orders are delivered to the address you provide at checkout. We confirm dispatch and arrival through your account notifications, and you can follow each shipping batch from your purchases page.',
+      q: 'Can you work on a system I already have?',
+      a: 'Yes. We offer maintenance, performance checks, fault diagnosis and component replacement for existing systems. Repair work is quoted after diagnosis.',
     },
     {
-      q: 'Are payments verified?',
-      a: 'Every Paystack transaction is verified on our backend before an order is marked as paid. A browser success message alone is never treated as proof of payment.',
+      q: 'Do you supply high voltage batteries?',
+      a: 'Yes. We specify, install and commission high voltage lithium battery systems with compatible inverters, and set up monitoring so you can follow charge, usage and alarms.',
     },
   ],
   terms_note:

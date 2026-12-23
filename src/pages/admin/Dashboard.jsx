@@ -36,8 +36,8 @@ import { ErrorState, EmptyState } from '../../components/ui/States'
 import { formatNaira, formatNairaCompact, formatNumber, resolveDateRange } from '../../lib/utils'
 import { BATCH_STATUS } from '../../lib/constants'
 
-const PIE_COLORS = ['#1f4d3c', '#6fa583', '#a9cfae', '#416a73', '#a3483c']
-const CHART_COLORS = ['#1f4d3c', '#6fa583', '#a9cfae', '#416a73', '#a3483c', '#876a25']
+const PIE_COLORS = ['#1a5c38', '#f7b928', '#3b8fc4', '#8cc39b', '#b42f26']
+const CHART_COLORS = ['#1a5c38', '#f7b928', '#3b8fc4', '#8cc39b', '#b42f26', '#647269']
 
 function ChartTooltip({ active, payload, label, money = true }) {
   if (!active || !payload?.length) return null
@@ -208,21 +208,21 @@ export default function Dashboard() {
                     <AreaChart data={salesData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                       <defs>
                         <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#2e6b55" stopOpacity={0.28} />
-                          <stop offset="100%" stopColor="#2e6b55" stopOpacity={0.02} />
+                          <stop offset="0%" stopColor="#1a5c38" stopOpacity={0.28} />
+                          <stop offset="100%" stopColor="#1a5c38" stopOpacity={0.02} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#d8e1d3" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#dfe6e1" vertical={false} />
                       <XAxis
                         dataKey="label"
-                        tick={{ fontSize: 11, fill: '#667b6e' }}
+                        tick={{ fontSize: 11, fill: '#647269' }}
                         tickLine={false}
-                        axisLine={{ stroke: '#d8e1d3' }}
+                        axisLine={{ stroke: '#dfe6e1' }}
                         minTickGap={24}
                       />
                       <YAxis
                         tickFormatter={(value) => formatNairaCompact(value)}
-                        tick={{ fontSize: 11, fill: '#667b6e' }}
+                        tick={{ fontSize: 11, fill: '#647269' }}
                         tickLine={false}
                         axisLine={false}
                         width={54}
@@ -232,7 +232,7 @@ export default function Dashboard() {
                         type="monotone"
                         dataKey="revenue"
                         name="Revenue"
-                        stroke="#2e6b55"
+                        stroke="#1a5c38"
                         strokeWidth={2}
                         fill="url(#revenueFill)"
                       />
@@ -337,9 +337,9 @@ export default function Dashboard() {
                   <div className="h-[160px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={inventoryData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#d8e1d3" vertical={false} />
-                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#667b6e' }} tickLine={false} axisLine={{ stroke: '#d8e1d3' }} />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#667b6e' }} tickLine={false} axisLine={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#dfe6e1" vertical={false} />
+                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#647269' }} tickLine={false} axisLine={{ stroke: '#dfe6e1' }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#647269' }} tickLine={false} axisLine={false} />
                         <Tooltip content={<ChartTooltip money={false} />} cursor={{ fill: 'rgba(46,107,85,0.08)' }} />
                         <Bar dataKey="value" name="Products" radius={[6, 6, 0, 0]} maxBarSize={48}>
                           {inventoryData.map((entry) => (
@@ -354,7 +354,7 @@ export default function Dashboard() {
                       {formatNumber(m.lowStock)} low stock · {formatNumber(m.outOfStock)} out of stock
                     </span>
                     <Link to="/admin/inventory" className="font-semibold text-brand-dark hover:underline">
-                      Manage inventory →
+                      Manage inventory
                     </Link>
                   </div>
                 </>

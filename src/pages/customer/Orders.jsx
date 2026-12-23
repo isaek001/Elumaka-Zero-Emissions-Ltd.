@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ClipboardText, MagnifyingGlass, ShoppingCart } from '@phosphor-icons/react'
+import { ClipboardText, MagnifyingGlass, EnvelopeSimple } from '@phosphor-icons/react'
 import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
 import { cn } from '../../lib/utils'
@@ -71,8 +71,8 @@ export default function Orders() {
         title="My orders"
         description="Every order you have placed, with its payment and approval status."
         actions={
-          <Button to="/account/shop" variant="secondary" icon={ShoppingCart}>
-            Browse products
+          <Button to="/contact" variant="secondary" icon={EnvelopeSimple}>
+            Request a quote
           </Button>
         }
       />
@@ -97,7 +97,7 @@ export default function Orders() {
               {item.label}
               <span
                 className={cn(
-                  'tnum rounded-full px-1.5 text-[11px] font-semibold',
+                  'tnum rounded-full px-1.5 text-micro font-semibold',
                   tab === item.id ? 'bg-white/20 text-white' : 'bg-surface text-body',
                 )}
               >
@@ -143,8 +143,8 @@ export default function Orders() {
               }
               action={
                 (orders ?? []).length === 0 ? (
-                  <Button to="/account/shop" icon={ShoppingCart}>
-                    Browse products
+                  <Button to="/contact" icon={EnvelopeSimple}>
+                    Request a quote
                   </Button>
                 ) : (
                   <Button

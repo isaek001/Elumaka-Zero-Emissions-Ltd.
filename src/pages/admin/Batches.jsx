@@ -110,21 +110,21 @@ export default function Batches() {
 
       <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Batches in view</p>
+          <p className="text-caption font-medium text-body">Batches in view</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{formatNumber(list.length)}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Active pipeline</p>
+          <p className="text-caption font-medium text-body">Active pipeline</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-brand-dark tnum">{formatNumber(active.length)}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Units loaded</p>
+          <p className="text-caption font-medium text-body">Units loaded</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">
             {formatNumber(list.reduce((sum, batch) => sum + Number(batch.assigned_quantity ?? 0), 0))}
           </p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Delivered batches</p>
+          <p className="text-caption font-medium text-body">Delivered batches</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-success tnum">{formatNumber(delivered.length)}</p>
         </div>
       </div>
@@ -249,7 +249,7 @@ export default function Batches() {
                             </div>
                             <ProgressBar value={batch.assigned_quantity} max={batch.max_capacity} />
                           </div>
-                          <p className="mt-1 text-[11px] text-muted">{batch.items.length} product line(s)</p>
+                          <p className="mt-1 text-micro text-muted">{batch.items.length} product line(s)</p>
                         </Td>
                         <Td align="right" className="tnum font-medium">
                           {batch.customer_count}

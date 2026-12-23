@@ -42,22 +42,22 @@ export default function Notifications() {
 
       <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-3">
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Notifications sent</p>
+          <p className="text-caption font-medium text-body">Notifications sent</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{(data ?? []).length}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Unread by customers</p>
+          <p className="text-caption font-medium text-body">Unread by customers</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-brand-dark tnum">{unread}</p>
         </div>
         <div className="col-span-2 rounded-card border border-line bg-white p-3.5 md:col-span-1">
-          <p className="text-[12px] font-medium text-body">Matching filters</p>
+          <p className="text-caption font-medium text-body">Matching filters</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{rows.length}</p>
         </div>
       </div>
 
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="w-full max-w-md flex-1">
-          <label className="mb-1 block text-[11px] font-medium text-muted" htmlFor="adminNotificationSearch">
+          <label className="field-label" htmlFor="adminNotificationSearch">
             Search notifications
           </label>
           <div className="relative">

@@ -10,7 +10,7 @@ export function LoadingBlock({ label = 'Loading…', className, rows = 3 }) {
   return (
     <div className={cn('flex flex-col items-center justify-center gap-3 py-14', className)} role="status">
       <Spinner size={30} />
-      <p className="text-caption font-medium uppercase tracking-[0.14em] text-muted">{label}</p>
+      <p className="text-small text-body">{label}</p>
       <span className="sr-only">{label}</span>
       {rows > 0 && (
         <div className="mt-3 w-full max-w-md space-y-2.5">
@@ -56,16 +56,16 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-paper px-6 text-center',
-        compact ? 'py-10' : 'py-16',
+        'flex flex-col items-center justify-center px-6 text-center',
+        compact ? 'py-8' : 'rounded-card border border-line bg-white py-16',
         className,
       )}
     >
-      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-line bg-white text-brand">
+      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-mint text-brand">
         <Icon size={26} weight="regular" aria-hidden="true" />
       </div>
       <h3 className="font-display text-[19px] font-semibold tracking-[-0.02em] text-ink">{title}</h3>
-      {description && <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-body">{description}</p>}
+      {description && <p className="mt-2 max-w-sm text-caption leading-relaxed text-body">{description}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   )
@@ -84,7 +84,7 @@ export function ErrorState({ title = 'Something went wrong', message, onRetry, c
         <WarningCircle size={26} weight="bold" aria-hidden="true" />
       </div>
       <h3 className="font-display text-[19px] font-semibold tracking-[-0.02em] text-ink">{title}</h3>
-      {message && <p className="mt-2 max-w-md text-[13px] leading-relaxed text-body">{message}</p>}
+      {message && <p className="mt-2 max-w-md text-caption leading-relaxed text-body">{message}</p>}
       {onRetry && (
         <Button variant="secondary" size="sm" className="mt-5" onClick={onRetry} icon={ArrowClockwise}>
           Try again
@@ -103,7 +103,7 @@ export function InlineNotice({ tone = 'info', title, children, className, action
   }
   return (
     <div className={cn('flex flex-wrap items-start gap-3 rounded-card border px-4 py-3', tones[tone], className)}>
-      <div className="min-w-0 flex-1 text-[13px]">
+      <div className="min-w-0 flex-1 text-caption">
         {title && <p className="font-semibold">{title}</p>}
         <div className={title ? 'mt-0.5' : ''}>{children}</div>
       </div>

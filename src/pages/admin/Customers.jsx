@@ -25,15 +25,15 @@ export default function Customers() {
 
       <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-3">
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Customers shown</p>
+          <p className="text-caption font-medium text-body">Customers shown</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{formatNumber((customers ?? []).length)}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Have placed orders</p>
+          <p className="text-caption font-medium text-body">Have placed orders</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{formatNumber(withOrders)}</p>
         </div>
         <div className="col-span-2 rounded-card border border-line bg-white p-3.5 md:col-span-1">
-          <p className="text-[12px] font-medium text-body">Verified spend (shown)</p>
+          <p className="text-caption font-medium text-body">Verified spend (shown)</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{formatNaira(totalSpent)}</p>
         </div>
       </div>

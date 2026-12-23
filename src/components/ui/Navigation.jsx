@@ -60,14 +60,14 @@ export function Tabs({ tabs, value, onChange, className }) {
             onClick={() => onChange(tab.id)}
             className={cn(
               'relative whitespace-nowrap px-3 py-2.5 text-small font-medium transition-colors',
-              active ? 'text-brand-dark' : 'text-body hover:text-ink',
+              active ? 'font-semibold text-brand' : 'text-body hover:text-ink',
             )}
           >
             {tab.label}
             {tab.count !== undefined && (
               <span
                 className={cn(
-                  'ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tnum',
+                  'ml-1.5 rounded-full px-1.5 py-0.5 text-micro font-semibold tnum',
                   active ? 'bg-soft text-brand-dark' : 'bg-surface text-muted',
                 )}
               >
@@ -100,7 +100,7 @@ export function ProgressBar({ value, max = 100, tone = 'brand', label, className
         </div>
       )}
       <div className="h-2 w-full overflow-hidden rounded-full bg-surface" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
-        <div className={cn('h-full rounded-full transition-[width] duration-300', tones[tone])} style={{ width: `${pct}%` }} />
+        <div className={cn('bar-grow h-full rounded-full transition-[width] duration-500', tones[tone])} style={{ width: `${pct}%` }} />
       </div>
     </div>
   )

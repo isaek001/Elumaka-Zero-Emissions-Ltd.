@@ -1,21 +1,26 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { CheckCircle, Clock, EnvelopeSimple, MapPin, Phone, WhatsappLogo } from '@phosphor-icons/react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Clock, EnvelopeSimple, MapPin, Phone, WhatsappLogo } from '@phosphor-icons/react'
 import { api } from '../../data'
 import { useSettings } from '../../context/SettingsContext'
-import { contactSchema, validate } from '../../lib/schemas'
+import { contactSchema, MESSAGE_MAX, validate } from '../../lib/schemas'
 import { Input, Textarea } from '../../components/ui/Form'
 import { Button } from '../../components/ui/Button'
 import { InlineNotice } from '../../components/ui/States'
-import { SectionHeader } from '../../components/ui/Card'
 
-const EMPTY = { name: '', email: '', phone: '', subject: '', message: '' }
+const EMPTY = { name: '', email: '', phone: '', subject: '', message: '', dailyUsage: '' }
 
 export default function Contact() {
   const { settings } = useSettings()
   const [params] = useSearchParams()
   const prefill = params.get('service')
-  const [values, setValues] = useState({ ...EMPTY, subject: prefill ? `Service enquiry: ${prefill}` : '' })
+  // Carried over from the estimator on the home page.
+  const usage = /^\d{1,3}$/.test(params.get('usage') ?? '') ? params.get('usage') : ''
+  const [values, setValues] = useState({
+    ...EMPTY,
+    subject: prefill ? `Service enquiry: ${prefill}` : usage ? 'System sizing' : '',
+    dailyUsage: usage,
+  })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -51,32 +56,35 @@ export default function Contact() {
     ? `234${rawWhatsAppNumber.slice(1)}`
     : rawWhatsAppNumber
 
+  const contacts = [
+    { icon: Phone, label: 'Call us', value: settings.phone, href: `tel:${settings.phone}` },
+    whatsappNumber && {
+      icon: WhatsappLogo,
+      label: 'WhatsApp',
+      value: settings.whatsapp,
+      href: `https://wa.me/${whatsappNumber}`,
+      external: true,
+    },
+    { icon: EnvelopeSimple, label: 'Email', value: settings.email, href: `mailto:${settings.email}` },
+    { icon: Clock, label: 'Support hours', value: settings.support_hours },
+    { icon: MapPin, label: 'Office', value: settings.address },
+  ].filter((item) => item && item.value)
+
   return (
     <div>
-      <section className="border-b border-line bg-paper">
-        <div className="page-container py-10 md:py-16">
-          <p className="eyebrow mb-4 inline-flex items-center gap-2.5">
-            <span className="h-px w-6 bg-brand-dark" aria-hidden="true" />
-            Customer support
-          </p>
-          <h1 className="font-display text-[36px] font-semibold leading-[0.98] tracking-[-0.045em] text-ink sm:text-[48px] lg:text-[60px]">
-            How can we help?
-          </h1>
-          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-body">
-            Questions about a product, an order, a payment or a service request? Send us a message and our team
-            will respond during support hours.
-          </p>
-        </div>
+      <section className="page-container stagger py-10 md:py-16">
+        <h1 className="page-title">How can we help?</h1>
+        <p className="lead mt-4 max-w-2xl">
+          Ask about a solar system, a quotation or a service. Our team replies during support hours.
+        </p>
       </section>
 
-      <div className="page-container grid gap-5 py-10 lg:grid-cols-[1.2fr_1fr] lg:gap-7">
-        <section className="rounded-card border border-line bg-paper p-5 md:p-7">
-          <SectionHeader
-            eyebrow="Send a message"
-            title="Contact form"
-            description="Fields marked with * are required. We will reply using the contact details you provide."
-            className="mb-5"
-          />
+      <div className="page-container grid gap-10 pb-16 md:pb-24 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+        <section aria-labelledby="contact-form-title">
+          <h2 id="contact-form-title" className="mb-1 text-[26px]">
+            Send a message
+          </h2>
+          <p className="mb-6 text-[15px] text-body">Fields marked with * are required.</p>
 
           {submitted ? (
             <div className="space-y-4">
@@ -140,83 +148,57 @@ export default function Contact() {
                 value={values.message}
                 onChange={update('message')}
                 error={errors.message}
-                placeholder="Tell us about your system, your order or the service you need."
-                hint={`${values.message.length}/2000 characters`}
-                maxLength={2000}
+                placeholder="Tell us what you want to power, or the service you need."
+                hint={`${values.message.length}/${MESSAGE_MAX} characters`}
+                maxLength={MESSAGE_MAX}
               />
-              <Button type="submit" loading={submitting} icon={EnvelopeSimple}>
+              <Input
+                label="Daily power usage in kWh"
+                optional
+                inputMode="decimal"
+                value={values.dailyUsage}
+                onChange={update('dailyUsage')}
+                error={errors.dailyUsage}
+                placeholder="e.g. 12.5"
+                hint="Used to size your panels, inverter and battery. Leave blank if you are not sure."
+              />
+              <Button type="submit" size="lg" loading={submitting}>
                 Send message
               </Button>
             </form>
           )}
         </section>
 
-        <aside className="space-y-4">
-          <section className="rounded-card border border-line bg-paper p-5 md:p-6">
-            <h2 className="font-display text-[22px] font-semibold tracking-[-0.025em] text-ink">
-              Reach us directly
-            </h2>
-            <ul className="mt-4 space-y-4 text-small">
-              <li className="flex items-start gap-2.5">
-                <Phone size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                <div>
-                  <p className="font-medium text-ink">Call us</p>
-                  <a href={`tel:${settings.phone}`} className="text-body tnum hover:text-brand-dark">
-                    {settings.phone}
-                  </a>
-                </div>
-              </li>
-              {whatsappNumber && (
-                <li className="flex items-start gap-2.5">
-                  <WhatsappLogo size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                  <div>
-                    <p className="font-medium text-ink">WhatsApp</p>
+        <aside data-reveal className="self-start rounded-panel bg-night p-6 text-white md:p-8 lg:sticky lg:top-28">
+          <h2 className="text-[24px] text-white">Reach us directly</h2>
+          <ul className="mt-6 space-y-5">
+            {contacts.map(({ icon: Icon, label, value, href, external }) => (
+              <li key={label} className="flex items-start gap-4">
+                <Icon size={24} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-small text-white/75">{label}</p>
+                  {href ? (
                     <a
-                      href={`https://wa.me/${whatsappNumber}`}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="text-body tnum hover:text-brand-dark"
+                      href={href}
+                      className="break-words text-[17px] font-medium underline-offset-4 tnum hover:underline"
+                      {...(external ? { target: '_blank', rel: 'noreferrer noopener' } : {})}
                     >
-                      {settings.whatsapp}
+                      {value}
                     </a>
-                  </div>
-                </li>
-              )}
-              <li className="flex items-start gap-2.5">
-                <EnvelopeSimple size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                <div>
-                  <p className="font-medium text-ink">Email</p>
-                  <a href={`mailto:${settings.email}`} className="break-all text-body hover:text-brand-dark">
-                    {settings.email}
-                  </a>
+                  ) : (
+                    <p className="text-[17px] font-medium">{value}</p>
+                  )}
                 </div>
               </li>
-              <li className="flex items-start gap-2.5">
-                <Clock size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                <div>
-                  <p className="font-medium text-ink">Support hours</p>
-                  <p className="text-body">{settings.support_hours}</p>
-                </div>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <MapPin size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                <div>
-                  <p className="font-medium text-ink">Office</p>
-                  <p className="text-body">{settings.address}</p>
-                </div>
-              </li>
-            </ul>
-          </section>
-
-          <section className="rounded-card border border-success/20 bg-success-soft/50 p-4">
-            <p className="flex items-center gap-1.5 text-small font-semibold text-brand-deep">
-              <CheckCircle size={17} weight="fill" /> Before you write to us
-            </p>
-            <p className="mt-1 text-caption leading-relaxed text-body">
-              Many questions about delivery, approvals and partial shipments are answered in the frequently asked
-              questions on our home page. For order-specific issues, include your order number in your message.
-            </p>
-          </section>
+            ))}
+          </ul>
+          <p className="mt-7 border-t border-night-line pt-6 text-[15px] leading-relaxed text-white/85">
+            Not sure of your daily power usage? Our{' '}
+            <Link to="/technical-guidance#daily-usage" className="font-semibold text-gold-soft underline underline-offset-4">
+              technical guidance
+            </Link>{' '}
+            shows how to work it out. If you already have an order, include its number in your message.
+          </p>
         </aside>
       </div>
     </div>

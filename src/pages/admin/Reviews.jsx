@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { CheckCircle, MagnifyingGlass, Star, XCircle } from '@phosphor-icons/react'
 import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
@@ -62,19 +61,19 @@ export default function Reviews() {
 
       <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Reviews in view</p>
+          <p className="text-caption font-medium text-body">Reviews in view</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{summary.total}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Approved</p>
+          <p className="text-caption font-medium text-body">Approved</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-success tnum">{summary.approved}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Pending</p>
+          <p className="text-caption font-medium text-body">Pending</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-warning tnum">{summary.pending}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Rejected</p>
+          <p className="text-caption font-medium text-body">Rejected</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-danger tnum">{summary.rejected}</p>
         </div>
       </div>
@@ -171,12 +170,9 @@ export default function Reviews() {
                           />
                           <div className="min-w-0">
                             {review.product?.slug ? (
-                              <Link
-                                to={`/product/${review.product.slug}`}
-                                className="block max-w-[190px] truncate text-small font-medium text-ink hover:text-brand-dark"
-                              >
+                              <span className="block max-w-[190px] truncate text-small font-medium text-ink">
                                 {review.product.name}
-                              </Link>
+                              </span>
                             ) : (
                               <span className="text-caption text-muted">Product removed</span>
                             )}

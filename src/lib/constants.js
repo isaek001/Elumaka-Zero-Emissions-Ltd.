@@ -128,8 +128,8 @@ export const TONE_CLASSES = {
   warning: 'bg-warning-soft text-warning',
   danger: 'bg-danger-soft text-danger',
   info: 'bg-info-soft text-info',
-  neutral: 'bg-surface text-ink',
-  brand: 'bg-soft text-ink',
+  neutral: 'bg-surface text-body',
+  brand: 'bg-mint text-brand-dark',
 }
 
 export const ADMIN_NAV = [
@@ -179,12 +179,17 @@ export const ADMIN_NAV = [
   },
 ]
 
+/** Accredited installation partner credited across the public site. */
+export const ACCREDITED_INSTALLER = {
+  role: 'Accredited Solar Panels Installer',
+  name: 'Star Innovation Energy',
+  rc: '7823055',
+}
+
 export const CUSTOMER_NAV = [
   { to: '/account', label: 'Overview', icon: 'House', end: true },
-  { to: '/account/shop', label: 'Shop', icon: 'Storefront' },
   { to: '/account/orders', label: 'My Orders', icon: 'ClipboardText' },
   { to: '/account/purchases', label: 'My Purchases', icon: 'Package' },
-  { to: '/account/wishlist', label: 'Wishlist', icon: 'Heart' },
   { to: '/account/payments', label: 'Payments', icon: 'Wallet' },
   { to: '/account/shipping', label: 'Shipping & Tracking', icon: 'Truck' },
   { to: '/account/notifications', label: 'Notifications', icon: 'Bell' },

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeft, MagnifyingGlass, Sun } from '@phosphor-icons/react'
+import { ArrowLeft, Sun, Wrench } from '@phosphor-icons/react'
 import { Button } from '../../components/ui/Button'
 
 export default function NotFound() {
@@ -8,19 +8,19 @@ export default function NotFound() {
       <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-mint text-brand">
         <Sun size={32} weight="duotone" aria-hidden="true" />
       </span>
-      <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-dark">Error 404</p>
+      <p className="text-caption font-semibold text-brand-dark">Error 404</p>
       <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink md:text-[34px]">
         We could not find that page
       </h1>
       <p className="mt-2 max-w-md text-small leading-relaxed text-body">
-        The page may have been moved, renamed or never existed. Let's get you back to the solar catalogue.
+        The page may have been moved, renamed or never existed. Let's get you back on track.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2.5">
         <Button to="/" icon={ArrowLeft}>
           Back to home
         </Button>
-        <Button to="/shop" variant="secondary" icon={MagnifyingGlass}>
-          Browse products
+        <Button to="/services" variant="secondary" icon={Wrench}>
+          View services
         </Button>
       </div>
       <p className="mt-5 text-caption text-muted">

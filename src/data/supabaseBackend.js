@@ -8,6 +8,7 @@
  */
 import { supabase, SITE_URL, errorMessage } from '../lib/supabase'
 import { prepareImageFile } from '../lib/imageUpload'
+import { contactMessageText } from '../lib/schemas'
 
 function fail(error) {
   throw new Error(errorMessage(error))
@@ -324,7 +325,7 @@ export const supabaseBackend = {
           email: payload.email,
           phone: payload.phone,
           subject: payload.subject,
-          message: payload.message,
+          message: contactMessageText(payload),
           kind: payload.kind ?? 'contact',
         },
       })

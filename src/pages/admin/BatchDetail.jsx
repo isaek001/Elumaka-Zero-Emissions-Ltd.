@@ -412,15 +412,15 @@ export default function BatchDetail() {
           <ProgressBar value={batch.assigned_quantity} max={batch.max_capacity} />
           <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
             <div className="rounded-md bg-surface p-2">
-              <dt className="text-[11px] text-muted">Capacity left</dt>
+              <dt className="text-micro text-muted">Capacity left</dt>
               <dd className="mt-0.5 text-small font-bold text-ink tnum">{formatNumber(batch.remaining_capacity)}</dd>
             </div>
             <div className="rounded-md bg-surface p-2">
-              <dt className="text-[11px] text-muted">Customers</dt>
+              <dt className="text-micro text-muted">Customers</dt>
               <dd className="mt-0.5 text-small font-bold text-ink tnum">{batch.customer_count}</dd>
             </div>
             <div className="rounded-md bg-surface p-2">
-              <dt className="text-[11px] text-muted">Product lines</dt>
+              <dt className="text-micro text-muted">Product lines</dt>
               <dd className="mt-0.5 text-small font-bold text-ink tnum">{formatNumber(items.length)}</dd>
             </div>
           </dl>

@@ -237,9 +237,9 @@ export default function Reports() {
         body: list.map((row) => exportColumns.map((column) => pdfValue(row[column.key], column.format))),
         startY: 76,
         margin: { left: 28, right: 28, top: 40, bottom: 36 },
-        styles: { fontSize: 7.5, cellPadding: 4, overflow: 'linebreak', textColor: [31, 41, 55] },
-        headStyles: { fillColor: [22, 163, 74], textColor: 255, fontStyle: 'bold', fontSize: 7.5 },
-        alternateRowStyles: { fillColor: [240, 253, 244] },
+        styles: { fontSize: 7.5, cellPadding: 4, overflow: 'linebreak', textColor: [19, 33, 26] },
+        headStyles: { fillColor: [26, 92, 56], textColor: 255, fontStyle: 'bold', fontSize: 7.5 },
+        alternateRowStyles: { fillColor: [245, 248, 246] },
         didDrawPage: () => {
           const pageWidth = doc.internal.pageSize.getWidth()
           doc.setFontSize(7)
@@ -300,19 +300,19 @@ export default function Reports() {
 
       <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-3">
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Records in report</p>
+          <p className="text-caption font-medium text-body">Records in report</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{formatNumber(list.length)}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">{report.totalLabel}</p>
+          <p className="text-caption font-medium text-body">{report.totalLabel}</p>
           <p className="mt-1.5 text-[20px] font-bold leading-none text-ink tnum">
             {report.totalFormat === 'money' ? formatNaira(total) : formatNumber(total)}
           </p>
         </div>
         <div className="col-span-2 rounded-card border border-line bg-white p-3.5 md:col-span-1">
-          <p className="text-[12px] font-medium text-body">Reporting period</p>
+          <p className="text-caption font-medium text-body">Reporting period</p>
           <p className="mt-1.5 text-small font-semibold leading-tight text-ink">{periodLabel}</p>
-          <p className="mt-1 text-[11px] leading-snug text-muted">
+          <p className="mt-1 text-micro leading-snug text-muted">
             {report.dated
               ? 'Records are filtered by their transaction date.'
               : 'Current snapshot — the date range does not filter this report.'}

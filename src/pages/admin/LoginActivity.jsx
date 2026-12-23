@@ -33,15 +33,15 @@ export default function LoginActivity() {
 
       <div className="mb-4 grid grid-cols-3 gap-2.5">
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Attempts shown</p>
+          <p className="text-caption font-medium text-body">Attempts shown</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{rows.length}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Successful</p>
+          <p className="text-caption font-medium text-body">Successful</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-success tnum">{successful}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Failed</p>
+          <p className="text-caption font-medium text-body">Failed</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-danger tnum">{failed}</p>
         </div>
       </div>

@@ -84,7 +84,7 @@ export default function Orders() {
               {topCounts[tab.id] !== null && (
                 <span
                   className={cn(
-                    'tnum rounded-full px-1.5 text-[11px] font-semibold',
+                    'tnum rounded-full px-1.5 text-micro font-semibold',
                     status === tab.id ? 'bg-white/20 text-white' : 'bg-surface text-body',
                   )}
                 >
@@ -97,7 +97,7 @@ export default function Orders() {
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <div className="relative w-full max-w-md flex-1">
-            <span className="mb-1 block text-[11px] font-medium text-muted">Search orders</span>
+            <span className="field-label">Search orders</span>
             <MagnifyingGlass
               size={17}
               className="pointer-events-none absolute left-3 top-[30px] text-muted"

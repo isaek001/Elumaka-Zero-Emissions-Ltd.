@@ -15,22 +15,16 @@ export function Card({ children, className, as: Component = 'div', hover = false
   )
 }
 
-export function SectionHeader({ eyebrow, title, description, action, className, level = 'h2' }) {
+export function SectionHeader({ title, description, action, className, level = 'h2' }) {
   const Heading = level
   return (
     <div className={cn('mb-7 flex flex-wrap items-end justify-between gap-4', className)}>
       <div className="min-w-0 max-w-3xl">
-        {eyebrow && (
-          <p className="eyebrow mb-3 inline-flex items-center gap-2.5">
-            <span className="h-px w-6 bg-brand-dark" aria-hidden="true" />
-            {eyebrow}
-          </p>
-        )}
-        <Heading className="font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.035em] text-ink md:text-[38px]">
+        <Heading className="section-title">
           {title}
         </Heading>
         {description && (
-          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-body md:text-[15px]">{description}</p>
+          <p className="mt-3 max-w-2xl text-md leading-relaxed text-body">{description}</p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}
@@ -44,11 +38,11 @@ export function PageHeader({ title, description, actions, breadcrumb, className 
       {breadcrumb}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-[30px] font-semibold leading-[1.06] tracking-[-0.035em] text-ink md:text-[42px]">
+          <h1 className="font-display text-[26px] font-bold leading-tight tracking-[-0.02em] text-ink md:text-[32px]">
             {title}
           </h1>
           {description && (
-            <p className="mt-2.5 max-w-2xl text-[14px] leading-relaxed text-body">{description}</p>
+            <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-body">{description}</p>
           )}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -64,8 +58,8 @@ export function Divider({ className }) {
 export function KeyValue({ label, value, className, valueClassName }) {
   return (
     <div className={cn('flex flex-wrap items-baseline justify-between gap-2 py-2.5', className)}>
-      <dt className="text-[13px] text-body">{label}</dt>
-      <dd className={cn('text-[13px] font-medium text-ink', valueClassName)}>{value}</dd>
+      <dt className="text-caption text-body">{label}</dt>
+      <dd className={cn('text-caption font-medium text-ink', valueClassName)}>{value}</dd>
     </div>
   )
 }
@@ -88,14 +82,14 @@ export function StatCard({ label, value, icon: Icon, trend, tone = 'neutral', cl
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{label}</p>
-          <p className="mt-2 font-display text-[26px] font-semibold leading-none tracking-[-0.03em] text-ink tnum">
+          <p className="text-micro font-semibold text-muted">{label}</p>
+          <p className="mt-2 font-display text-[26px] font-semibold leading-none tracking-[-0.02em] text-ink tnum">
             {value}
           </p>
           {trend && (
             <p
               className={cn(
-                'mt-1.5 text-[12px] font-medium',
+                'mt-1.5 text-caption font-medium',
                 trend > 0 ? 'text-success' : trend < 0 ? 'text-danger' : 'text-muted',
               )}
             >

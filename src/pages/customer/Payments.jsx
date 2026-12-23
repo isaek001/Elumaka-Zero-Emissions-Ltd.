@@ -44,19 +44,19 @@ export default function Payments() {
         <>
           <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
             <div className="rounded-card border border-line bg-white p-3.5">
-              <p className="text-[12px] font-medium text-body">Total verified</p>
+              <p className="text-caption font-medium text-body">Total verified</p>
               <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{formatNaira(totals.paid)}</p>
             </div>
             <div className="rounded-card border border-line bg-white p-3.5">
-              <p className="text-[12px] font-medium text-body">Successful payments</p>
+              <p className="text-caption font-medium text-body">Successful payments</p>
               <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{totals.count}</p>
             </div>
             <div className="rounded-card border border-line bg-white p-3.5">
-              <p className="text-[12px] font-medium text-body">Pending</p>
+              <p className="text-caption font-medium text-body">Pending</p>
               <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{totals.pending}</p>
             </div>
             <div className="rounded-card border border-line bg-white p-3.5">
-              <p className="text-[12px] font-medium text-body">Failed</p>
+              <p className="text-caption font-medium text-body">Failed</p>
               <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{totals.failed}</p>
             </div>
           </div>

@@ -339,14 +339,14 @@ export default function ProductForm() {
                         className="aspect-[4/3] w-full"
                       />
                       {index === 0 ? (
-                        <span className="absolute left-2 top-2 rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-cream">
+                        <span className="absolute left-2 top-2 rounded-full bg-ink px-2 py-0.5 text-micro font-semibold text-white">
                           Main photo
                         </span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => makeMain(index)}
-                          className="absolute left-2 top-2 rounded-full border border-line bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-ink shadow-sm transition-colors hover:border-ink"
+                          className="absolute left-2 top-2 rounded-full border border-line bg-white/95 px-2 py-0.5 text-micro font-semibold text-ink shadow-sm transition-colors hover:border-ink"
                         >
                           Make main
                         </button>
@@ -380,7 +380,7 @@ export default function ProductForm() {
             )}
 
             <div className="mt-4 border-t border-line pt-4">
-              <p className="mb-2 text-caption font-semibold uppercase tracking-wide text-muted">Image library</p>
+              <p className="mb-2 text-caption font-semibold text-muted">Image library</p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {IMAGE_LIBRARY.map((item) => {
                   const selected = images.some((row) => row.url.trim() === item.url)

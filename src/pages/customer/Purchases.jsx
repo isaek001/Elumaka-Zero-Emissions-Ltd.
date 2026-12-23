@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Package, ShoppingCart } from '@phosphor-icons/react'
+import { ArrowRight, Package, EnvelopeSimple } from '@phosphor-icons/react'
 import { api } from '../../data'
 import { useAsync } from '../../hooks/useAsync'
 import { cn, formatDate, formatDateTime, formatNaira } from '../../lib/utils'
@@ -51,8 +51,8 @@ export default function Purchases() {
         title="My purchases"
         description="Every product unit you have bought, tracked step by step from approval to delivery — including partial shipments."
         actions={
-          <Button to="/account/shop" variant="secondary" icon={ShoppingCart}>
-            Browse products
+          <Button to="/contact" variant="secondary" icon={EnvelopeSimple}>
+            Request a quote
           </Button>
         }
       />
@@ -73,7 +73,7 @@ export default function Purchases() {
             {option.label}
             <span
               className={cn(
-                'tnum rounded-full px-1.5 text-[11px] font-semibold',
+                'tnum rounded-full px-1.5 text-micro font-semibold',
                 filter === option.id ? 'bg-white/20 text-white' : 'bg-surface text-body',
               )}
             >
@@ -99,8 +99,8 @@ export default function Purchases() {
               }
               action={
                 (purchases ?? []).length === 0 ? (
-                  <Button to="/account/shop" icon={ShoppingCart}>
-                    Browse products
+                  <Button to="/contact" icon={EnvelopeSimple}>
+                    Request a quote
                   </Button>
                 ) : (
                   <Button variant="secondary" onClick={() => setFilter('all')}>
@@ -198,11 +198,11 @@ export default function Purchases() {
                         {isOpen && item.stage !== 'rejected' && (
                           <div className="mt-3 grid gap-4 rounded-card border border-line bg-surface p-3 lg:grid-cols-2">
                             <div>
-                              <p className="mb-2 text-caption font-semibold uppercase tracking-wide text-muted">Progress</p>
+                              <p className="mb-2 text-caption font-semibold text-muted">Progress</p>
                               <TrackingTimeline stage={item.stage} timeline={item.timeline ?? {}} />
                             </div>
                             <div>
-                              <p className="mb-2 text-caption font-semibold uppercase tracking-wide text-muted">Batch details</p>
+                              <p className="mb-2 text-caption font-semibold text-muted">Batch details</p>
                               {inBatches.length === 0 ? (
                                 <p className="text-small text-body">
                                   Not yet assigned to a shipping batch. You will be notified as soon as it is assigned.

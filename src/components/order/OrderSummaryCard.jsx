@@ -12,21 +12,21 @@ export function OrderSummaryCard({ order, href, showCustomer = false, className 
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <div>
-            <p className="text-[11px] uppercase tracking-wide text-muted">Order</p>
+            <p className="text-micro text-muted">Order</p>
             <p className="text-small font-semibold text-ink">{order.order_number}</p>
           </div>
           <div>
-            <p className="text-[11px] uppercase tracking-wide text-muted">Placed</p>
+            <p className="text-micro text-muted">Placed</p>
             <p className="text-small text-ink">{new Date(order.placed_at ?? order.created_at).toLocaleDateString('en-NG', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
           </div>
           {showCustomer && (
             <div>
-              <p className="text-[11px] uppercase tracking-wide text-muted">Customer</p>
+              <p className="text-micro text-muted">Customer</p>
               <p className="text-small text-ink">{order.customer_name}</p>
             </div>
           )}
           <div>
-            <p className="text-[11px] uppercase tracking-wide text-muted">Items</p>
+            <p className="text-micro text-muted">Items</p>
             <p className="text-small text-ink tnum">{itemCount}</p>
           </div>
         </div>

@@ -216,7 +216,7 @@ export default function OrderDetail() {
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleItem(item.id)}
-                        className="mt-1 h-[18px] w-[18px] shrink-0 cursor-pointer rounded border-line-strong accent-[#1f4d3c]"
+                        className="mt-1 h-[18px] w-[18px] shrink-0 cursor-pointer rounded border-line-strong accent-[#1a5c38]"
                         aria-label={`Select ${item.product_name} for approval`}
                       />
                     )}
@@ -396,7 +396,7 @@ export default function OrderDetail() {
             </dl>
             {order.delivery_notes && (
               <div className="mt-3 rounded-md bg-surface p-3">
-                <p className="text-caption font-semibold uppercase tracking-wide text-muted">Customer notes</p>
+                <p className="text-caption font-semibold text-muted">Customer notes</p>
                 <p className="mt-1 text-small text-body">{order.delivery_notes}</p>
               </div>
             )}

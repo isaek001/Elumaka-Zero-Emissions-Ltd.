@@ -317,7 +317,7 @@ export default function OrderDetail() {
             </dl>
             {order.delivery_notes && (
               <div className="mt-3 rounded-md bg-surface p-3">
-                <p className="text-caption font-semibold uppercase tracking-wide text-muted">Order notes</p>
+                <p className="text-caption font-semibold text-muted">Order notes</p>
                 <p className="mt-1 text-small text-body">{order.delivery_notes}</p>
               </div>
             )}

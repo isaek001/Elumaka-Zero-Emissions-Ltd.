@@ -13,7 +13,7 @@ export function Th({ children, className, align = 'left', ...rest }) {
     <th
       scope="col"
       className={cn(
-        'whitespace-nowrap border-b border-line bg-surface px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-muted',
+        'whitespace-nowrap border-b border-line bg-surface px-4 py-3 text-caption font-semibold text-body',
         align === 'right' && 'text-right',
         align === 'center' && 'text-center',
         className,
@@ -29,7 +29,7 @@ export function Td({ children, className, align = 'left', ...rest }) {
   return (
     <td
       className={cn(
-        'border-b border-line/70 px-3 py-3 align-middle text-ink',
+        'border-b border-line px-4 py-3.5 align-middle text-ink',
         align === 'right' && 'text-right',
         align === 'center' && 'text-center',
         className,
@@ -43,7 +43,7 @@ export function Td({ children, className, align = 'left', ...rest }) {
 
 export function TableRow({ children, className, ...rest }) {
   return (
-    <tr className={cn('transition-colors hover:bg-mint/30', className)} {...rest}>
+    <tr className={cn('transition-colors last:[&>td]:border-b-0 hover:bg-cream', className)} {...rest}>
       {children}
     </tr>
   )

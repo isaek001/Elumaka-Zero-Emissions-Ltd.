@@ -205,8 +205,8 @@ export default function Products() {
                           >
                             {formatNumber(product.stock_quantity)}
                           </span>
-                          {low && <span className="block text-[11px] text-warning">Low stock</span>}
-                          {out && <span className="block text-[11px] text-danger">Out of stock</span>}
+                          {low && <span className="block text-micro text-warning">Low stock</span>}
+                          {out && <span className="block text-micro text-danger">Out of stock</span>}
                         </Td>
                         <Td>
                           <div className="flex flex-col items-start gap-1">

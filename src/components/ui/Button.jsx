@@ -3,33 +3,23 @@ import { CircleNotch } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 
 const VARIANTS = {
-  primary:
-    'bg-brand text-cream border border-brand hover:bg-brand-dark hover:border-brand-dark active:bg-[#173d2e] disabled:bg-brand/40 disabled:border-brand/30',
-  secondary:
-    'bg-white text-ink border border-line hover:border-ink/55 hover:bg-paper active:bg-mint disabled:text-muted disabled:hover:border-line',
-  outline:
-    'bg-transparent text-ink border border-ink/45 hover:border-ink hover:bg-ink hover:text-cream disabled:text-muted disabled:hover:bg-transparent disabled:hover:text-muted',
-  ghost:
-    'bg-transparent text-body border border-transparent hover:bg-mint hover:text-ink disabled:text-muted',
-  gold:
-    'bg-gold text-brand-deep border border-gold hover:bg-gold-soft hover:border-gold-soft active:bg-fresh disabled:bg-gold/50 disabled:border-gold/40',
-  light:
-    'bg-cream text-ink border border-cream hover:bg-gold hover:border-gold active:bg-fresh disabled:bg-cream/50 disabled:border-cream/30',
-  'outline-light':
-    'bg-transparent text-cream border border-cream/45 hover:border-cream hover:bg-cream hover:text-ink disabled:text-cream/50',
-  danger:
-    'bg-danger text-white border border-danger hover:bg-[#84362d] hover:border-[#84362d] disabled:bg-danger/45',
-  'danger-outline':
-    'bg-white text-danger border border-danger/40 hover:bg-danger-soft disabled:text-danger/50',
-  success:
-    'bg-success text-white border border-success hover:bg-[#24573f] hover:border-[#24573f] disabled:bg-success/45',
-  link: 'bg-transparent text-brand-dark border-0 hover:text-ink hover:underline px-0',
+  primary: 'btn-shine bg-brand text-white border border-brand hover:bg-brand-dark hover:border-brand-dark active:bg-brand-deep',
+  secondary: 'bg-white text-ink border border-line-strong hover:border-ink hover:bg-surface active:bg-mint',
+  outline: 'bg-transparent text-brand border border-brand hover:bg-mint active:bg-soft',
+  ghost: 'bg-transparent text-body border border-transparent hover:bg-surface hover:text-ink',
+  gold: 'btn-shine bg-gold text-brand-deep border border-gold hover:bg-gold-soft hover:border-gold-soft',
+  light: 'bg-white text-ink border border-white hover:bg-mint hover:border-mint',
+  'outline-light': 'bg-transparent text-white border border-white/60 hover:border-white hover:bg-white/10',
+  danger: 'bg-danger text-white border border-danger hover:bg-danger/90',
+  'danger-outline': 'bg-white text-danger border border-danger/40 hover:border-danger hover:bg-danger-soft',
+  success: 'bg-success text-white border border-success hover:bg-success/90',
+  link: 'bg-transparent text-brand border-0 hover:underline px-0',
 }
 
 const SIZES = {
   sm: 'h-9 px-4 text-nav gap-1.5 rounded-btn',
   md: 'h-11 px-5 text-small gap-2 rounded-btn',
-  lg: 'h-[52px] px-7 text-md gap-2 rounded-btn',
+  lg: 'h-[52px] px-6 text-md gap-2.5 rounded-btn',
   icon: 'h-10 w-10 justify-center rounded-btn',
   'icon-sm': 'h-8 w-8 justify-center rounded-btn',
 }
@@ -54,7 +44,7 @@ export function Button({
   ...rest
 }) {
   const classes = cn(
-    'inline-flex select-none items-center justify-center whitespace-nowrap font-semibold tracking-[0.01em]',
+    'inline-flex select-none items-center justify-center whitespace-nowrap font-semibold',
     VARIANTS[variant] ?? VARIANTS.primary,
     SIZES[size] ?? SIZES.md,
     fullWidth && 'w-full',
@@ -72,7 +62,7 @@ export function Button({
             size={size === 'sm' ? 15 : 18}
             weight="bold"
             aria-hidden="true"
-            className="shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
+            className="shrink-0"
           />
         )
       )}
@@ -82,7 +72,7 @@ export function Button({
           size={16}
           weight="bold"
           aria-hidden="true"
-          className="shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+          className="shrink-0"
         />
       )}
     </>
@@ -90,20 +80,20 @@ export function Button({
 
   if (to && !disabled && !loading) {
     return (
-      <Link to={to} className={cn('app-button group', classes)} {...rest}>
+      <Link to={to} className={cn('app-button', classes)} {...rest}>
         {content}
       </Link>
     )
   }
   if (href) {
     return (
-      <a href={href} className={cn('app-button group', classes)} {...rest}>
+      <a href={href} className={cn('app-button', classes)} {...rest}>
         {content}
       </a>
     )
   }
   return (
-    <button type={type} className={cn('group', classes)} disabled={disabled || loading} {...rest}>
+    <button type={type} className={classes} disabled={disabled || loading} {...rest}>
       {content}
     </button>
   )

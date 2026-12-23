@@ -175,16 +175,16 @@ export default function PaymentSimulate() {
               </span>
               <div>
                 <p className="text-small font-semibold text-ink">{providerName} Checkout</p>
-                <p className="text-[11px] text-muted">Simulated payment page</p>
+                <p className="text-micro text-muted">Simulated payment page</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success">
+            <span className="inline-flex items-center gap-1 text-micro font-medium text-success">
               <LockKey size={13} weight="fill" /> Secure
             </span>
           </div>
 
           <div className="p-5">
-            <p className="text-caption uppercase tracking-wide text-muted">Amount due</p>
+            <p className="text-caption text-muted">Amount due</p>
             <p className="mt-1 text-[32px] font-bold leading-none text-ink tnum">{formatNaira(data.amount)}</p>
 
             <dl className="mt-4 space-y-2 rounded-card border border-line bg-surface p-3.5 text-small">
@@ -202,7 +202,7 @@ export default function PaymentSimulate() {
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-body">Reference</dt>
-                <dd className="max-w-[240px] truncate font-mono text-[12px] font-medium text-ink">{data.reference}</dd>
+                <dd className="max-w-[240px] truncate font-mono text-caption font-medium text-ink">{data.reference}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-body">Status</dt>
@@ -279,7 +279,7 @@ export default function PaymentSimulate() {
             )}
           </div>
 
-          <div className="flex items-center justify-center gap-1.5 border-t border-line bg-surface px-4 py-2.5 text-[11px] text-muted">
+          <div className="flex items-center justify-center gap-1.5 border-t border-line bg-surface px-4 py-2.5 text-micro text-muted">
             <ShieldCheck size={13} weight="fill" className="text-success" /> Secured by {providerName} · Naira (NGN)
           </div>
         </div>

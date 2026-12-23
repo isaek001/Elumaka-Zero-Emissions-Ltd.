@@ -121,19 +121,19 @@ export default function Inventory() {
 
       <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Products shown</p>
+          <p className="text-caption font-medium text-body">Products shown</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{formatNumber(summary.products)}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Units in stock</p>
+          <p className="text-caption font-medium text-body">Units in stock</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">{formatNumber(summary.units)}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Stock value</p>
+          <p className="text-caption font-medium text-body">Stock value</p>
           <p className="mt-1.5 text-[20px] font-bold leading-none text-ink tnum">{formatNaira(summary.stockValue)}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Alerts</p>
+          <p className="text-caption font-medium text-body">Alerts</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-ink tnum">
             {summary.low + summary.out}
             <span className="ml-1.5 text-caption font-medium text-muted">

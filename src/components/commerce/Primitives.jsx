@@ -13,7 +13,7 @@ export function ProductImage({ src, alt = 'Product image', className, imageClass
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand">
             <Sun size={24} weight="duotone" aria-hidden="true" />
           </span>
-          <span className="text-[11px] font-medium leading-tight">Image unavailable</span>
+          <span className="text-micro font-medium leading-tight">Image unavailable</span>
         </div>
       ) : (
         <img
@@ -48,7 +48,7 @@ export function PriceTag({ price, compareAtPrice, size = 'md', className, showDi
             {formatNaira(compareAtPrice)}
           </span>
           {showDiscount && (
-            <span className="rounded-full bg-gold px-2 py-0.5 text-[10.5px] font-bold text-brand-deep">
+            <span className="rounded-full bg-gold px-2 py-0.5 text-micro font-bold text-brand-deep">
               -{discount}%
             </span>
           )}

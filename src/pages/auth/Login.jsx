@@ -134,9 +134,9 @@ export default function Login() {
 
       {IS_LOCAL && (
         <div className="mt-6 rounded-card border border-dashed border-line-strong bg-surface p-3.5">
-          <p className="text-caption font-semibold uppercase tracking-wide text-muted">Demo accounts (development)</p>
+          <p className="text-caption font-semibold text-muted">Demo accounts (development)</p>
           <p className="mt-1 text-caption text-body">
-            All demo accounts use the password <code className="rounded bg-white px-1 font-mono text-[11px]">Password123!</code>
+            All demo accounts use the password <code className="rounded bg-white px-1 font-mono text-micro">Password123!</code>
           </p>
           <div className="mt-2.5 grid gap-1.5">
             {DEMO_ACCOUNTS.map(({ label, email, icon: Icon }) => (

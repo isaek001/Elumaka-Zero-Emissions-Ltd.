@@ -46,26 +46,26 @@ export default function Payments() {
 
       <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Verified in this view</p>
+          <p className="text-caption font-medium text-body">Verified in this view</p>
           <p className="mt-1.5 text-[20px] font-bold leading-none text-ink tnum">{formatNaira(summary.verified)}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Successful payments</p>
+          <p className="text-caption font-medium text-body">Successful payments</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-success tnum">{formatNumber(summary.paidCount)}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Pending</p>
+          <p className="text-caption font-medium text-body">Pending</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-warning tnum">{formatNumber(summary.pending)}</p>
         </div>
         <div className="rounded-card border border-line bg-white p-3.5">
-          <p className="text-[12px] font-medium text-body">Failed</p>
+          <p className="text-caption font-medium text-body">Failed</p>
           <p className="mt-1.5 text-[22px] font-bold leading-none text-danger tnum">{formatNumber(summary.failed)}</p>
         </div>
       </div>
 
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="w-full max-w-md flex-1">
-          <label className="mb-1 block text-[11px] font-medium text-muted" htmlFor="paymentSearch">
+          <label className="field-label" htmlFor="paymentSearch">
             Search payments
           </label>
           <div className="relative">

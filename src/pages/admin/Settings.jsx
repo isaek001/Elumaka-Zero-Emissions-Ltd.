@@ -142,6 +142,13 @@ export default function Settings() {
                 onChange={(event) => set('company_name', event.target.value)}
               />
               <Input
+                label="RC number"
+                containerClassName="sm:col-span-2"
+                value={values.rc_number ?? ''}
+                onChange={(event) => set('rc_number', event.target.value)}
+                hint="Company registration number, digits only. Shown beside the logo and in the footer; hidden while blank."
+              />
+              <Input
                 label="Tagline"
                 containerClassName="sm:col-span-2"
                 value={values.tagline}

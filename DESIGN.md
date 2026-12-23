@@ -26,74 +26,44 @@ Do not make the application look like an Apple product launch page. Avoid oversi
 
 ## 2. Colour Tokens
 
-White is the dominant surface. Green is the brand and action colour. Use neutral grays for text, borders, and secondary surfaces.
+Colours come from the company logo picture (`public/logo.jpeg`): the deep green of the lettering, the sun and the sky. White is the dominant surface. The values live in `src/index.css`.
 
-| Name | Value | Token | Role |
-|---|---|---|---|
-| Pure White | `#FFFFFF` | `--color-white` | Main page and card backgrounds |
-| Mint White | `#F0FDF4` | `--color-mint-white` | Soft section backgrounds and subtle highlights |
-| Soft Green | `#DCFCE7` | `--color-soft-green` | Selected category backgrounds and subtle status surfaces |
-| Fresh Green | `#86EFAC` | `--color-fresh-green` | Decorative accents and supporting highlights |
-| Emerald Green | `#16A34A` | `--color-primary` | Primary buttons, links, active navigation, key actions |
-| Forest Green | `#166534` | `--color-primary-dark` | Hover states, strong brand headings, emphasis |
-| Graphite | `#1F2937` | `--color-text` | Main body text and headings |
-| Slate | `#475569` | `--color-text-secondary` | Supporting copy and descriptions |
-| Muted Gray | `#64748B` | `--color-muted` | Secondary labels and metadata |
-| Border Gray | `#E2E8F0` | `--color-border` | Card borders, dividers, input borders |
-| Surface Gray | `#F8FAFC` | `--color-surface` | Table backgrounds, secondary panels |
-| Success Green | `#15803D` | `--color-success` | Successful payment and completed actions |
-| Warning Amber | `#D97706` | `--color-warning` | Pending states and attention notices |
-| Error Red | `#DC2626` | `--color-danger` | Failed payments, errors, destructive actions |
-| Info Blue | `#2563EB` | `--color-info` | Informational messages and neutral guidance |
+| Role | Value | Token |
+|---|---|---|
+| Main surface | `#FFFFFF` | `--color-white` |
+| Quiet band, account and admin background | `#F5F8F6` | `--color-cream` |
+| Selected items, soft highlight | `#E8F3EB` | `--color-mint` |
+| Primary actions and links | `#1A5C38` | `--color-brand` |
+| Hover | `#12472A` | `--color-brand-dark` |
+| Dark bands, footer, admin sidebar | `#0D3520` | `--color-night` |
+| Sun amber: highlight on dark green, sliders, moving power | `#F7B928` | `--color-gold` |
+| Headings and body text | `#13211A`, `#435149` | `--color-ink`, `--color-body` |
+| Borders | `#DFE6E1` | `--color-line` |
 
-### Colour usage rules
+- Use amber sparingly, and never as text on white.
+- Red is for errors and destructive actions, amber-brown for pending, blue for information.
 
-- Keep most pages white or very light.
-- Use Emerald Green for the most important action on a page, such as **Add to Cart**, **Continue to Checkout**, or **Save Changes**.
-- Use Forest Green for hover and active states.
-- Use Mint White and Soft Green for subtle backgrounds, not large blocks of saturated colour.
-- Use status colours consistently and only when their meaning is clear.
-- Red is reserved for errors and destructive actions. Amber is reserved for pending or caution states.
-- Do not introduce unrelated bright colours into the brand palette.
-- Do not use green text on green backgrounds unless contrast remains accessible.
+### Logo
+
+Always show `logo.jpeg` whole, never cropped to the emblem. Where it is small, set the company name beside it as text. Use the shared `Logo` and `LogoMark` components.
 
 ## 3. Typography
 
-Use **Inter** as the primary typeface. It is suitable for product listings, prices, technical specifications, tables, and dashboards.
+Red Hat Display for headings and figures, Red Hat Text for everything else.
 
-Fallback stack:
+- Use `page-title`, `section-title` and `lead` for public pages, and `PageHeader` in the account and admin.
+- Sentence case everywhere. No all-caps labels and no small label above headings.
+- Tabular figures (`tnum`) for prices, quantities, dates and metrics.
 
-`Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`
+### Motion
 
-Use a clear, practical typographic hierarchy. Avoid extremely tight tracking and oversized all-caps text.
+Motion shows solar power at work or answers what the person did.
 
-### Type scale
-
-| Role | Weight | Size | Line Height | Token |
-|---|---:|---:|---:|---|
-| Micro label | 600 | 11px | 1.35 | `--text-micro` |
-| Navigation | 500 | 13px | 1.4 | `--text-nav` |
-| Caption | 400 | 12px | 1.45 | `--text-caption` |
-| Small body | 400 | 14px | 1.55 | `--text-small` |
-| Body | 400 | 15px | 1.6 | `--text-body` |
-| Strong body | 600 | 15px | 1.45 | `--text-body-strong` |
-| Product title | 500/600 | 15–17px | 1.4 | `--text-product-title` |
-| Card heading | 600 | 18px | 1.35 | `--text-card-heading` |
-| Section heading | 700 | 24–28px | 1.25 | `--text-section-heading` |
-| Page heading | 700 | 30–36px | 1.2 | `--text-page-heading` |
-| Hero heading | 700 | 38–48px | 1.1 | `--text-hero` |
-| Price | 700 | 20–24px | 1.25 | `--text-price` |
-| Dashboard metric | 700 | 28–36px | 1.15 | `--text-metric` |
-
-### Typography rules
-
-- Use sentence case for headings and buttons.
-- Use bold weights to establish hierarchy, not excessive font sizes.
-- Product names should be readable and may occupy two or three lines.
-- Prices should be visually prominent on product cards and detail pages.
-- Technical specifications and order references should use clear, consistent labels.
-- Use tabular numerals for prices, quantities, dates, and dashboard metrics where supported.
-- Avoid tiny text for important product details, payment information, and status labels.
+- `SolarDay`: a home through a day and a night. It has a pause button and stops when off screen.
+- `SystemEstimator`: panels and battery modules drop in as the daily kWh changes.
+- `data-reveal` (rise, `left`, `wipe`): plays once on scroll in the public pages.
+- Dashboards count figures up and stagger their cards once, on load.
+- Every animation is off when the visitor's device asks for reduced motion.
 
 ## 4. Spacing and Layout
 

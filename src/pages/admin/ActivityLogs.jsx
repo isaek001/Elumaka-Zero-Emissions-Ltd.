@@ -125,14 +125,14 @@ export default function ActivityLogs() {
                         <Td className="font-medium">{row.user_name || 'System'}</Td>
                         <Td>
                           <span className="text-small font-medium text-ink">{humanize(row.action)}</span>
-                          <span className="block font-mono text-[11px] text-muted">{row.action}</span>
+                          <span className="block font-mono text-micro text-muted">{row.action}</span>
                         </Td>
                         <Td>
                           <Badge tone={ENTITY_TONES[row.entity_type] ?? 'neutral'} size="sm">
                             {humanize(row.entity_type)}
                           </Badge>
                           {row.entity_id && (
-                            <span className="mt-0.5 block max-w-[120px] truncate font-mono text-[10px] text-muted" title={row.entity_id}>
+                            <span className="mt-0.5 block max-w-[120px] truncate font-mono text-micro text-muted" title={row.entity_id}>
                               {row.entity_id}
                             </span>
                           )}

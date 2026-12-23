@@ -84,7 +84,7 @@ export function ImageDropzone({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="inline-flex h-10 items-center gap-1.5 rounded-btn border border-line bg-white px-4 text-small font-semibold text-ink transition-[background-color,border-color,transform] hover:border-ink active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex h-10 items-center gap-1.5 rounded-btn border border-line bg-white px-4 text-small font-semibold text-ink transition-[background-color,border-color,transform] hover:border-ink disabled:cursor-wait disabled:opacity-60"
         >
           {busy ? (
             <SpinnerGap size={16} className="animate-spin" aria-hidden="true" />

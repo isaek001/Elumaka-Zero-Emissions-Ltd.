@@ -86,7 +86,7 @@ export function Modal({
           <div className="min-w-0">
             <h2
               id="modal-title"
-              className="font-display text-[20px] font-semibold leading-tight tracking-[-0.025em] text-ink"
+              className="font-display text-[20px] font-semibold leading-tight tracking-[-0.02em] text-ink"
             >
               {title}
             </h2>
@@ -151,7 +151,7 @@ export function Drawer({ open, onClose, title, children, footer, side = 'right',
           </div>
         )}
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5">
-          <h2 className="font-display text-[18px] font-semibold tracking-[-0.025em] text-ink">{title}</h2>
+          <h2 className="font-display text-[18px] font-semibold tracking-[-0.02em] text-ink">{title}</h2>
           <button
             type="button"
             onClick={onClose}

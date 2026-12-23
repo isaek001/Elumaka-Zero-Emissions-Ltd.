@@ -8,7 +8,7 @@ export function DateRangeFilter({ value, onChange, className }) {
   return (
     <div className={cn('flex flex-wrap items-end gap-2', className)}>
       <label className="block">
-        <span className="mb-1 block text-[11px] font-medium text-muted">Date range</span>
+        <span className="field-label">Date range</span>
         <span className="relative block">
           <CalendarBlank
             size={15}
@@ -18,7 +18,7 @@ export function DateRangeFilter({ value, onChange, className }) {
           <select
             value={value.key}
             onChange={(event) => setKey(event.target.value)}
-            className="h-9 rounded-input border border-line bg-white pl-8 pr-8 text-[13px] text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
+            className="h-9 rounded-input border border-line bg-white pl-8 pr-8 text-caption text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
           >
             {DATE_RANGE_OPTIONS.map((option) => (
               <option key={option.id} value={option.id}>
@@ -31,21 +31,21 @@ export function DateRangeFilter({ value, onChange, className }) {
       {value.key === 'custom' && (
         <>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-muted">From</span>
+            <span className="field-label">From</span>
             <input
               type="date"
               value={value.from ?? ''}
               onChange={(event) => onChange({ ...value, from: event.target.value })}
-              className="h-9 rounded-input border border-line bg-white px-2.5 text-[13px] text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
+              className="h-9 rounded-input border border-line bg-white px-2.5 text-caption text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-muted">To</span>
+            <span className="field-label">To</span>
             <input
               type="date"
               value={value.to ?? ''}
               onChange={(event) => onChange({ ...value, to: event.target.value })}
-              className="h-9 rounded-input border border-line bg-white px-2.5 text-[13px] text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
+              className="h-9 rounded-input border border-line bg-white px-2.5 text-caption text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
             />
           </label>
         </>
